@@ -902,3 +902,24 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 下一步 || Next
 所以這是你的組合：{x}。 || So this is your portfolio: {x}.
 最上面也有實心的：全部放現金會不夠，但那只是那幾點裡的 1 種。 || Some of the top ones are solid too: all cash is not enough, but it is only 1 of the portfolios in those dots.
+20 次有 1 次會跌 {n}% 左右，哪一年都可能。 || 1 time in 20 it falls about {n}%, and it can happen in any year.
+要付的錢變多 || more has to be paid
+要付的錢變少 || less has to be paid
+每個月留下來的錢變多 || more is left each month
+每個月留下來的錢變少 || less is left each month
+這筆錢晚一點才出去，先放在組合裡久一點 || the money leaves later and stays in the portfolio longer
+這筆錢早一點就出去，放在組合裡的時間變短 || the money leaves earlier and stays in the portfolio for a shorter time
+這筆錢不用付了，留在組合裡 || this is no longer paid and stays in the portfolio
+頭期款和貸款不用付了，但是房租要一直付下去 || no down payment and no loan, but the rent goes on
+頭期款晚一點才付，但是房租要多付幾年 || the down payment is later, but rent is paid for more years
+頭期款早一點就要付，但是房租少付幾年 || the down payment is earlier, but rent is paid for fewer years
+多領幾年薪水，也少花幾年存款 || more years of pay and fewer years of living on savings
+少領幾年薪水，也多花幾年存款 || fewer years of pay and more years of living on savings
+那段時間沒有薪水，要先用存款過日子 || no pay in that time, so savings cover the living costs
+多付了一筆錢，後面能長大的錢變少 || one more cost, so less money is left to grow
+東西變貴，一樣的錢能買的變少 || things cost more, so the same money buys less
+東西沒漲那麼快，一樣的錢能買的比較多 || prices rise more slowly, so the same money buys more
+一開始放進去的錢比較多，一起長大 || more money at the start, and it grows too
+一開始放進去的錢比較少 || less money at the start
+只是算到不同的歲數 || only the end age is different
+換了組合，漲跌和成長都不一樣 || another portfolio, so falls and growth are different
