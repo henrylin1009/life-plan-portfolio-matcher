@@ -1,0 +1,12 @@
+# keys
+.env
+*.env
+# raw data and tables made from it
+data/*
+!data/README.md
+*.npy
+*.npz
+# built
+built/
+__pycache__/
+.DS_Store
