@@ -50,7 +50,7 @@ def pair(s, x, y):
     plus = lambda k, i: say[k][i]+amount(k) if k else rest; out = []
     for r, n, title, good, cost, kind in ((x, A, t[0], plus(up, 0), plus(down, 1), up), (y, B, t[1], plus(down, 0), plus(up, 1), down)): out.append(dict(title=title, good=good, cost=cost, kind=kind, fan=fan(s, lines(s, r)), **{k: v for k, v in words(s, n).items() if k in ('small', 'then', 'feel')}))
     got = lambda k: big(abs(d[k])) if k else None
-    return dict(sides=out, same=not up and not down, kinds=[up, down], amounts=[got(up), got(down)], base=base(s), look=look(s))
+    return dict(sides=out, same=not up and not down, kinds=[up, down], amounts=[got(up), got(down)], raw=[abs(d[up]) if up else None, abs(d[down]) if down else None], base=base(s), look=look(s))
 def own(s, row): n = nums(s, lines(s, row), s.F[int(row)]); return dict(words(s, n), fan=fan(s, lines(s, row)))
 def board(s, b):
     """The picture to pick on, in words. b: what film.board worked out."""
@@ -68,7 +68,7 @@ def told(s):
     for q in s.log:
         if q['y'] == 5: continue
         p = pair(s, q['a'], q['b']); k = 0 if q['y'] in (0, 1, 4) else 1
-        if not p['same']: a, b = p['sides'][k], p['sides'][1-k]; out.append(dict(took=a['kind'], gave=b['kind'], good=a['good'], cost=a['cost'], got=p['amounts'][k], lost=p['amounts'][1-k]))
+        if not p['same']: a, b = p['sides'][k], p['sides'][1-k]; out.append(dict(took=a['kind'], gave=b['kind'], good=a['good'], cost=a['cost'], got=p['amounts'][k], lost=p['amounts'][1-k], a=p['raw'][k], b=p['raw'][1-k], n=q['n'], turned=bool(q.get('turned'))))
     return out
 def why(s):
     """Card 1. Only what was really chosen."""

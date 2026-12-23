@@ -3,7 +3,7 @@ Demo only, not investment advice. Made-up numbers only."""
 import functools, hashlib, http.server, json, os, secrets, sys, threading, time, urllib.parse, webbrowser
 from collections import OrderedDict
 import numpy as np
-import market as M, engine as E, words as T, session as S, ai, cards, film, gate, say, spans, learn, probe, record, ending
+import market as M, engine as E, words as T, session as S, ai, cards, film, gate, say, spans, learn, probe, record, ending, askai, lang
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLORS = ['#4f9d88', '#1f5b4e', '#9cc3ea', '#c3b3ee', '#ffb629', '#f2a9c9']      # one colour for each asset, the same on every screen
 CLOUD = bool(os.environ.get('IGM_CLOUD'))                           # online: a password, limits, and work only while a request is waiting
@@ -68,7 +68,7 @@ def job_for(c, wait=False):
 
 class Room:
     """One talk. state: working, gap, question, result or error."""
-    def __init__(self, client, like=None): self.like = like; self.id = secrets.token_urlsafe(12); self.lock = threading.Lock(); self.film = threading.Lock(); self.tries = self.board = None; self.cards = {}; self.pairs = {}; self.texts = {}; self.ailock = threading.Lock(); self.chat = []; self.form = None; self.doubt = None; self.hints = {}; self.told = {}; self.known = (None, None); self.free = False; self.begin(client)
+    def __init__(self, client, like=None): self.like = like; self.id = secrets.token_urlsafe(12); self.lock = threading.Lock(); self.film = threading.Lock(); self.tries = self.board = None; self.cards = {}; self.pairs = {}; self.texts = {}; self.ailock = threading.Lock(); self.chat = []; self.form = None; self.doubt = None; self.hints = {}; self.told = {}; self.questions = []; self.guess = []; self.known = (None, None); self.free = False; self.begin(client)
     def begin(self, client): self.pairs = {}; self.texts = {}; self.hints = {}; self.told = {}; self.cards = {}; self.doubt = None; self.client = client; self.s = None; self.state = 'working'; self.part = 0.; self.stage = 'mixes'; self.dropped = False; threading.Thread(target=self.work, daemon=True).start()
     def tick(self, v):
         self.part = max(self.part, v)                             # it can run twice, see below, and never goes back
@@ -96,13 +96,14 @@ class Room:
     def fit(self, s):
         if self.known[0] is not s: self.known = (s, say.fit(s))
         return self.known[1]
-    def move(self): self.state = 'result' if self.like else 'pick' if self.s.mine is None and not self.s.log and not self.free and not self.s.done else 'question' if self.s.next() else 'reach' if not self.s.rounds and self.s.took is None and self.s.offer() else 'fine' if not self.s.fine else 'told' if not self.s.told else 'result'
+    def move(self): self.state = 'result' if self.like else 'pick' if self.s.mine is None and not self.s.log and not self.free and not self.s.done else 'question' if self.s.next() else 'reach' if not self.s.rounds and self.s.took is None and self.s.offer() else 'who' if not self.s.who and not self.s.rounds else 'fine' if not self.s.fine else 'told' if not self.s.told else 'result'
     def answers(self): return tuple((q['pair'], q['y']) for q in self.s.log)
     def person(self): return record.make(self.s, self.chat, self.form)
     def view(self):
         out = dict(id=self.id, state=self.state, trial=bool(self.like))
-        if self.s and self.state in ('question', 'reach', 'fine', 'told', 'result') and len(self.s.ok): out['learned'] = learn.last(self.s); out['asked'] = len(self.s.log)
+        if self.s and self.state in ('question', 'reach', 'who', 'fine', 'told', 'result') and len(self.s.ok): out['learned'] = learn.last(self.s); out['asked'] = len(self.s.log)
         if self.state in ('fine', 'told', 'result'): out.update(rounds=self.s.rounds, bumpy=self.s.rounds < self.s.ROUNDS and cards.others(self.s, self.s.shown())['calm'] is not None, more=self.s.one_more() is not None)
+        if self.state == 'who': out.update(who=learn.who(self.s), more=self.s.one_more() is not None)
         if self.doubt: out['doubt'] = self.doubt
         if self.state == 'working': out.update(part=self.part, stage=self.stage)
         if self.state != 'working' and self.s: out.update(light=self.s.light, weak=[E.PRESS[k] for k in self.s.weak], calm=self.s.calm, zone=self.s.zone, cash=T.chance(self.s.cash), best_says=T.chance(self.s.best) if self.s.best else None, total=self.s.total, cut_now=bool(E._soft(self.client)) and bool(E.need_line(self.client)[0]*E.SPARE > self.client['money']))
@@ -186,6 +187,7 @@ def start(d):
     with ROOMS_LOCK:
         old = ROOMS.pop(d.get('drop'), None) if isinstance(d.get('drop'), str) else None; ROOMS[r.id] = r; gone = [old] if old else []
         while len(ROOMS) > KEEP: gone.append(ROOMS.popitem(last=False)[1])
+    if old: r.questions, r.guess = list(old.questions), list(old.guess)      # what was asked stays in the record when the plan is changed
     for g in gone: g.dropped = True
     end = time.time()+2.5                                         # nearly there: no page to wait on
     while r.state == 'working' and time.time() < end: time.sleep(.03)
@@ -201,7 +203,7 @@ def back(d):
     with r.lock:
         s = r.s
         if r.doubt: r.doubt = None; s.doubts[-1]['reply'] = '退回去重看'      # nothing was counted yet: the same question again
-        elif r.state in ('question', 'confirm', 'reach', 'fine', 'told', 'result') and not r.like:
+        elif r.state in ('question', 'confirm', 'reach', 'who', 'fine', 'told', 'result') and not r.like:
             if s.undo(): r.move()
             elif r.free: r.free = False; s.now = None; r.move()      # before the first comparison: back to the picture
         return r.view()
@@ -227,16 +229,17 @@ def two(r, kind):
 def compare(d):
     """The compare screen, see spans.py. ai: the words of the AI for it, which take longer and come on their own."""
     r = room(d)
+    if d.get('ai') is True and (r.state not in ('question', 'reach') or d.get('key') and d['key'] != '-'.join(map(str, sorted(map(int, two(r, d.get('kind'))))))): return dict(texts=None, why='past')      # the page has moved on while the words were asked for: no words, no error
     with r.lock:
         s = r.s; s.heard = r.chat; pair = tuple(map(int, two(r, d.get('kind')))); k = tuple(sorted(pair))
         if k not in r.pairs: r.pairs[k] = spans.make(s, *pair)
         got = r.pairs[k]
         if d.get('ai') is True:                                   # the questions back that could be needed after this answer are written in the same call
-            h = (k, r.answers()); left = got['cards'][0]['row']; q = s.now if r.state == 'question' else None; back = {f'{y}-{"x" if p is None else p}': (b, '左邊' if probe.taken(q, y)[0] == left else '右邊') for (y, p), b in probe.ahead(s, got).items()} if q else {}; person = r.person(); hint = r.hints.setdefault(h, dict(over=threading.Event(), texts={}))
+            tongue = lang.of(d); h = (k, r.answers(), tongue); left = got['cards'][0]['row']; q = s.now if r.state == 'question' else None; back = {f'{y}-{"x" if p is None else p}': (b, '左邊' if probe.taken(q, y)[0] == left else '右邊') for (y, p), b in probe.ahead(s, got).items()} if q else {}; person = r.person(); hint = r.hints.setdefault(h, dict(over=threading.Event(), texts={}))
     if d.get('ai') is True:
         with r.ailock:
             if h not in r.texts:
-                try: r.texts[h], hint['texts'] = spans.talk(s, got, person, back)
+                try: r.texts[h], hint['texts'] = spans.talk(s, got, person, back, tongue)
                 except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(texts=None, why=e.why)
                 finally: hint['over'].set()
             texts = r.texts[h]
@@ -257,12 +260,12 @@ def answer(d):
         if r.state == 'question' and d.get('n') == s.now['n'] and y in (4, 5, 6) and not r.doubt:
             a, b = s.now['a'], s.now['b']; k = tuple(sorted((a, b))); got = r.pairs.get(k)
             if got and (ask := probe.look(s, got, y, seen)):      # nothing counts yet: first the client says whether it stays
-                side = '左邊' if probe.taken(s.now, y)[0] == got['cards'][0]['row'] else '右邊'; hint = r.hints.get((k, r.answers())); key = f'{y}-{"x" if ask["kind"] == "clash" else ask["page"]}'
+                side = '左邊' if probe.taken(s.now, y)[0] == got['cards'][0]['row'] else '右邊'; tongue = lang.of(d); hint = r.hints.get((k, r.answers(), tongue)); key = f'{y}-{"x" if ask["kind"] == "clash" else ask["page"]}'
                 s.doubts.append(dict(n=s.now['n'], pair=s.now['pair'], kind=ask['kind'], text=probe.text(ask, side))); r.doubt = dict(n=s.now['n'], y=y, kind=ask['kind'], page=ask.get('page'), text=s.doubts[-1]['text']); held = r.doubt; note = s.doubts[-1]
     if ask:                                                       # the words of the AI are usually there already; at most two seconds more
         text = hint['texts'].get(key) if hint and hint['over'].wait(2.) else None; DOUBTS['asked'] += 1; DOUBTS['fixed'] += text is None
         if text is None: print(f'質疑用固定句型：{DOUBTS["fixed"]} / {DOUBTS["asked"]}', file=sys.stderr)
-        else: held['text'] = note['text'] = text
+        else: held['said'] = {tongue: text}; note['text'] = text
         held['ai'] = text is not None; threading.Thread(target=rehearse, args=(r, y), daemon=True).start()
         with r.lock: return r.view()
     with r.lock:
@@ -307,7 +310,7 @@ def story(d):
     with r.lock:
         if r.state not in ('fine', 'told', 'result'): raise S.Bad('id', '還沒有推薦')
         k = (r.s.shown(), r.answers(), r.s.took)
-        if k not in r.cards: c = cards.make(r.s); page = say.ending(r.s, c); page['why'] = {**page['why'], 'learned': learn.end(r.s)}; page.update(ending.make(r.s, int(r.s.ok[r.s.shown()])), back_for=ending.back_for(r.s)); r.cards[k] = dict(c, page=page)
+        if k not in r.cards: c = cards.make(r.s); page = say.ending(r.s, c); page['why'] = {**page['why'], 'learned': learn.end(r.s)}; page['who'] = learn.who(r.s); page['tries'] = [t for t, _ in askai.tries(r.form)] if (r.form or {}).get('plan') else []; page.update(ending.make(r.s, int(r.s.ok[r.s.shown()])), back_for=ending.back_for(r.s)); r.cards[k] = dict(c, page=page)
         if d.get('words') is True: return r.cards[k]['page']
         return dict({n: v for n, v in r.cards[k].items() if n != 'page'}, film=film.own(r.s, r.s.MX[r.s.ok[r.s.shown()]])['base'])
 def accept(d):
@@ -320,13 +323,15 @@ def accept(d):
             elif not r.s.kept: j = cards.others(r.s, r.s.shown())['calm'] if what == 'calm' else None; r.s.accept('keep' if what == 'calm' and j is None else what, j) if what != 'mine' or r.s.mine is not None else None
         return r.view()
 def step(d):
-    """After the comparisons. fine = the bad year is acceptable, bumpy = compare with a calmer one, told = the weakest spot is clear, more = one more comparison."""
-    r = room(d); what = d.get('what'); need = dict(fine='fine', bumpy='fine', told='told')
-    if what not in ('fine', 'bumpy', 'told', 'more'): raise S.Bad('what', '請選其中一個')
+    """After the comparisons. who = yes, that is me, fine = the bad year is acceptable, bumpy = compare with a calmer one, told = the weakest spot is clear, more = one more comparison.
+    guess: what the client thought is left of 100,000 after a bad year. Kept for the record."""
+    r = room(d); what = d.get('what'); need = dict(who='who', fine='fine', bumpy='fine', told='told'); g = d.get('guess')
+    if what not in ('who', 'fine', 'bumpy', 'told', 'more'): raise S.Bad('what', '請選其中一個')
     with r.lock:
         s = r.s
-        if r.state == need.get(what) or what == 'more' and r.state in ('told', 'result'):
-            if what in ('fine', 'told'): s.save(); setattr(s, what, True)
+        if r.state == need.get(what) or what == 'more' and r.state in ('who', 'told', 'result'):
+            if r.state == 'fine' and isinstance(g, (int, float)) and not isinstance(g, bool) and 0 <= g <= 11: r.guess.append(dict(guess=round(float(g), 1), real=round(10*(1+min(float(s.F[int(s.ok[s.shown()]), 9]), 0)), 1), then=what))
+            if what in ('who', 'fine', 'told'): s.save(); setattr(s, what, True)
             elif what == 'bumpy':
                 if s.rounds < s.ROUNDS and (j := cards.others(s, s.shown())['calm']) is not None: s.put(j, s.shown(), 'calm')
             elif (pair := s.one_more()): s.put(*pair, 'more')
@@ -335,15 +340,67 @@ def step(d):
 def tell(d):
     """The words of the AI for the weakest spot and for who the client is, from the whole record. One call for both."""
     r = room(d); story(dict(id=r.id))
-    with r.lock: k = (r.s.shown(), r.answers(), r.s.took); weak = r.cards[k]['page']['weak'] if k in r.cards else None; person = r.person()
+    with r.lock: tongue = lang.of(d); c = (r.s.shown(), r.answers(), r.s.took); k = (*c, tongue); weak = r.cards[c]['page']['weak'] if c in r.cards else None; person = r.person()
     if weak is None: raise S.Bad('id', '這一頁已經過了')
     with r.ailock:
         if k not in r.told:
-            try: got = ending.tell(person, weak)
+            try: got = ending.tell(person, weak, tongue)
             except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(why=e.why)
-            if len(got) < 2: return got                           # not kept, so it is asked again next time
+            if not got: return got                           # not kept, so it is asked again next time
             r.told[k] = got
         return r.told[k]
+def helper(d):
+    """A "what if" on the last page, see askai.py. pick: one of the three questions that are ready, needs no AI. text: typed by the client. past: the question before, when something was asked back."""
+    r = room(d); text = d.get('text'); tongue = lang.of(d); past = d.get('past'); n = d.get('pick'); form = r.form; key = None
+    if r.state != 'result' or not isinstance(form, dict) or not form.get('plan'): raise S.Bad('id', '這一頁已經過了')
+    page = story(dict(id=r.id, words=True)); s = r.s
+    if n is not None:
+        T = askai.tries(form)
+        if type(n) is not int or not 0 <= n < len(T): raise S.Bad('pick', '請選其中一個')
+        text, ch = T[n]; kind = 'change'; back = ''
+    else:
+        if not isinstance(text, str) or not text.strip(): raise S.Bad('text', '先寫一句')
+        if len(text) > 300: raise S.Bad('text', '太長了，請寫短一點')
+        if past is not None and not (isinstance(past, list) and len(past) == 2 and all(isinstance(t, str) and len(t) <= 300 for t in past)): raise S.Bad('text', '資料的格式不對')
+        text = text.strip()
+        try: kind, ch, back = askai.hear(form, text, past, tongue)
+        except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(kind='off', why=e.why)
+        except (TypeError, ValueError, AttributeError): kind, ch, back = 'unclear', [], ''
+    if kind == 'change' and not ch: kind = 'unclear'
+    out = dict(kind=kind); eg = askai.tries(form)[0][0]
+    if kind == 'change':
+        got = askai.work(s, form, ch); f = got.pop('form', None)
+        if got.get('no') == 'unclear': kind = 'unclear'
+        elif got.get('no'): out = dict(kind='no', say=got['no'])
+        else: out.update(got, causes=askai.causes(ch, form), ref=len(r.questions), more=f is not None)
+    if kind == 'unclear': out = dict(kind='unclear', **(dict(say=back, own=True) if back.strip() and past is None and bool(lang.ZH.search(back)) == (tongue == 'zh') and len(back) < 200 else dict(say=askai.LOST.format(eg))))
+    if kind == 'adviser': out['say'] = askai.ADVISER
+    if kind == 'other': out['say'] = askai.OFF
+    if kind == 'page':
+        try: out['say'] = askai.page_says(s, page, text, tongue); out['own'] = True
+        except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(kind='off', why=e.why)
+        if not out['say']: return dict(kind='off', why='no')
+    with r.lock: r.questions.append(dict(out, text=text, own=out.get('own', False), typed=n is None, row=int(s.ok[s.shown()]), form=f if kind == 'change' and out.get('more') else None)); r.questions = r.questions[-40:]; out['ref'] = len(r.questions)-1
+    return out
+def helped(d):
+    """What comes after the numbers of a "what if". what: words = why it changes, from the AI; other = whether another portfolio would be chosen now, which takes a few seconds."""
+    r = room(d); k = d.get('ref'); q = r.questions[k] if type(k) is int and 0 <= k < len(r.questions) else None; tongue = lang.of(d)
+    if q is None or q['kind'] != 'change': raise S.Bad('id', '這一頁已經過了')
+    if d.get('what') == 'other':
+        if q.get('form') is None: return dict(say=None)
+        if 'other' not in q:
+            c = settle(S.clean(q['form'])); job = job_for(c, True); job.over.wait(40)
+            with JOBS_LOCK: job.waiting -= 1
+            if job.bad or not job.over.is_set(): return dict(say=None)
+            table = job.with_goal(c['goal']); s = S.Session(c, like=r.s); good = s.run(None, table); row = int(s.ok[s.t.recommend()]) if good else None
+            q['other'] = '這樣改，沒有一種組合夠安全。' if not good else '這個組合就不夠穩了，會換成另一個組合。' if q['unsafe'] else '改了以後，照你的喜好會換成另一個組合。' if r.s.took is None and not np.array_equal(s.MX[row], r.s.MX[q['row']]) and abs(s.MX[row]-r.s.MX[q['row']]).sum() > .25 else None
+        return dict(say=q['other'])
+    with r.ailock:
+        h = 'why_'+tongue
+        if h not in q:
+            try: q[h] = askai.why(q, tongue)
+            except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(say=None, why=e.why)
+        return dict(say=q[h])
 def ask(d):
     """A question before choosing, from the buttons. The talk itself never changes."""
     r = room(d); got = {k: d.get(k) for k in ('kind', 'year', 'years', 'amount', 'percent')}
@@ -428,7 +485,7 @@ def scale(d):
     lines = left[shares.index(4 if 4 in shares else shares[0])]; need = E.need_years(c); each = [float(paid[:, 0].max()) for _ in c['needs']]
     return dict(idle=say(idle), rows=rows, chance=float((ends >= c['goal']).mean(1).max()) if c['goal'] else None, needs=each, light=light, weak=[E.PRESS[w] for w in weak], calm=calm,
                 net=[float(f) for f in (flow-soft[0] if soft else flow)[::12]], need=need, asset=[[c['money'], *map(float, v)] for v in lines])          # net: a month, year by year; the lines: today and the end of each year
-GET = {'/api/setup': setup, '/api/state': state}; POST = {'/api/chat': chat, '/api/start': start, '/api/compare': compare, '/api/answer': answer, '/api/reel': reel, '/api/story': story, '/api/accept': accept, '/api/step': step, '/api/tell': tell, '/api/board': board, '/api/pick': pick, '/api/back': back, '/api/ready': ready, '/api/idle': idle, '/api/fix': fix, '/api/lean': lean, '/api/reach': reach, '/api/order': order, '/api/confirm': confirm, '/api/choose': choose, '/api/range': scale, '/api/goals': goals, '/api/ask': ask, '/api/whatif': what_if, '/api/keep': keep}
+GET = {'/api/setup': setup, '/api/state': state}; POST = {'/api/chat': chat, '/api/start': start, '/api/compare': compare, '/api/answer': answer, '/api/reel': reel, '/api/story': story, '/api/accept': accept, '/api/step': step, '/api/tell': tell, '/api/board': board, '/api/pick': pick, '/api/back': back, '/api/ready': ready, '/api/idle': idle, '/api/fix': fix, '/api/lean': lean, '/api/reach': reach, '/api/order': order, '/api/confirm': confirm, '/api/choose': choose, '/api/range': scale, '/api/goals': goals, '/api/ask': ask, '/api/helper': helper, '/api/helped': helped, '/api/whatif': what_if, '/api/keep': keep}
 
 class Handler(http.server.BaseHTTPRequestHandler):
     timeout = 30

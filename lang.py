@@ -1,0 +1,60 @@
+"""The English of everything. One table for the page and the program: lang.txt, a line for each sentence, Chinese || English.
+In a line {$} is an amount, {n} a number, {x} anything, which is looked up again. A sentence that is not in the table is cut at its marks and looked up in parts. The page does the same, see mk22 / lang.js."""
+import functools, os, re
+HERE = os.path.dirname(os.path.abspath(__file__)); ZH = re.compile('[\u3400-\u9fff]')
+def table(): return [tuple(p.strip(' ') for p in l.rstrip('\n').split('||')) for l in open(os.path.join(HERE, 'lang.txt'), encoding='utf-8') if '||' in l and l[0] != '#']
+KIND = {'$': r'(-?\$?[\d,]+(?:\.\d+)?[KM]?(?: ?萬元?| ?元)?)', 'n': r'([\d,]+(?:\.\d+)?)', 'x': r'([^。；]+?)'}
+def build():
+    whole = {}; rules = []
+    for zh, en in table():
+        if '{' not in zh: whole[zh] = en; continue
+        names = []; out = ''
+        for t in re.split(r'(\{[$nx]\d?\})', zh):
+            if re.fullmatch(r'\{[$nx]\d?\}', t): names.append(t); out += KIND[t[1]]
+            else: out += re.escape(t)
+        rules.append((-len(re.sub(r'\{.*?\}', '', zh)), re.compile(out), names, en))
+    return whole, sorted(rules, key=lambda r: r[0])
+WHOLE, RULES = build(); MISS = set()
+def money(t):
+    m = re.fullmatch(r'(-?)\$?([\d,]+(?:\.\d+)?)([KM]?)(?: ?(萬)元?| ?元)?', t); v = float(m[2].replace(',', ''))*{'': 1, 'K': 1e3, 'M': 1e6}[m[3]]*(1e4 if m[4] else 1); return m[1]+'$'+(f'{v/1e6:.2f}'.rstrip('0').rstrip('.')+'M' if v >= 999500 else f'{round(v):,}')
+def many(t): return re.sub(r'(\d[\d,.]*)( [A-Za-z]+)?( [A-Za-z]+)\(s\)', lambda m: m[1]+(m[2] or '')+m[3]+('' if m[1] == '1' else 's'), t)
+def cap(t): return re.sub(r'^(["\'(]*)([a-z])', lambda m: m[1]+m[2].upper(), t)
+def low(t): return t[0].lower()+t[1:] if re.match(r"[A-Z][a-z' ]", t) and not re.match(r"(I|Alex|Sam|Google|Gemini|Canad|US|AI)\b|I'|Canad", t) else t
+def fine(v):
+    """What stands for {x}: something the table knows, or a short name of the client's own."""
+    if not ZH.search(v) or not ZH.search(en(v)): return True
+    return len(v) <= 14 and not re.search('[，：、。；（]', v)
+@functools.lru_cache(20000)
+def look(t):
+    """One piece from the table, None = not there."""
+    if not ZH.search(t): return t
+    if t in WHOLE: return WHOLE[t]
+    if re.fullmatch(r'-?\$?[\d,.]+ ?(萬元?|元)', t): return money(t)
+    if t[-1] != '。' and t+'。' in WHOLE: return WHOLE[t+'。'].rstrip('.')
+    for _, r, names, out in RULES:
+        m = r.fullmatch(t)
+        if not m or any(k[1] == 'x' and not fine(v) for k, v in zip(names, m.groups())): continue
+        for k, v in zip(names, m.groups()): out = out.replace(k, money(v) if k[1] == '$' else v if k[1] == 'n' else en(v))
+        return many(out)
+    if len(t) > 1 and t[-1] not in '。？！，、；：' and (o := look(t+'。')): return o.rstrip('.')
+    return None
+@functools.lru_cache(20000)
+def en(t):
+    out = whole(t); return re.sub(r'(?<=[a-z,(] )Age (?=\d)|(?<=\()Age (?=\d)', 'age ', out) if isinstance(out, str) else out
+def whole(t):
+    if not isinstance(t, str) or not ZH.search(t): return t
+    a, b, c = re.fullmatch(r'(\s*)(.*?)(\s*)', t, re.S).groups(); got = look(b)
+    if got is not None: return a+got+c
+    for marks, join in (('。？！', None), ('；', '; '), ('：', ': '), ('，', ', '), ('、', ', ')):
+        parts = [p for p in re.split(f'(?<=[{marks}])', b) if p]
+        if len(parts) < 2 and not (join is None and b[-1] in marks): continue
+        out = []
+        for p in parts:
+            end = p[-1] if p[-1] in marks else ''; p = p[:-1] if end else p; q = look(p+end) if end else None; full = q is not None; q = q if full else en(p)
+            out.append(cap(q)+('' if full else {'。': '.', '？': '?', '！': '.', '': ''}[end]) if join is None else q if not out else low(q))
+        return a+(' ' if join is None else join).join(out)+c
+    if (m := re.fullmatch('「(.+)」', b)): return a+'"'+en(m[1])+'"'+c
+    if (m := re.fullmatch('(.+)（(.+)）', b)): return a+en(m[1])+' ('+low(en(m[2]))+')'+c
+    MISS.add(b); return a+re.sub(r'-?[\d,.]*\d ?(?:萬元?|元)', lambda m: money(m[0]), b)+c
+def deep(v): return {en(k): deep(x) for k, x in v.items()} if isinstance(v, dict) else [deep(x) for x in v] if isinstance(v, (list, tuple)) else en(v)
+def of(d): return 'en' if isinstance(d, dict) and d.get('lang') == 'en' else 'zh'

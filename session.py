@@ -185,7 +185,7 @@ def as_form(c):
 
 class Session:
     """like: another talk with the same answers, whose tastes are kept (used by "what if")."""
-    def __init__(self, client, seed=1, R=None, like=None): self.c = client; self.seed = seed; self.R = R; self.like = like; self.log = []; self.now = None; self.gap = None; self.ok = []; self.known = {}; self.pinch = {}; self.idle = None; self.before = []; self.done = self.extra = False; self.crash = None; self.doubts = []; self.fine = self.told = False; self.rounds = self.more = 0; self.cap = None
+    def __init__(self, client, seed=1, R=None, like=None): self.c = client; self.seed = seed; self.R = R; self.like = like; self.log = []; self.now = None; self.gap = None; self.ok = []; self.known = {}; self.pinch = {}; self.idle = None; self.before = []; self.done = self.extra = False; self.crash = None; self.doubts = []; self.fine = self.told = self.who = False; self.rounds = self.more = 0; self.cap = None
     def run(self, tick=None, table=None, stage=lambda text: None):
         """The slow part. True = something is reachable, False = see gap. table: the big table if it was already worked out. stage: told what is being done now."""
         self.MX = E.build_mixes()
@@ -284,7 +284,7 @@ class Session:
         for n, y in self.years(): lo, mid = s['left'][:, y-1]; out[n[0]+'一般'] = f'{y} 年後一般有 {T.money(mid)}'; out[n[0]+'差'] = f'{y} 年後運氣差時剩 {T.money(lo)}'
         if E.has_need(c): out['gap'] = f'運氣差時，最緊那刻（大約第 {self.tight(row)} 年）的錢'+('剛好夠' if (g := T.show(2, self.V[row])) == '剛好' else '比需要的'+g)
         return {**out, '配息': f'每年配息 {f[4]*100:.1f}%，照現在的錢約 {f[4]*c["money"]:,.0f} 元', '跌兩成': f'途中跌超過兩成的機會是 {s["fifth"]*100:.0f}%', '回本': f'跌下去以後，最久一般要 {s["under"]:.1f} 年才回到原來的高點'}
-    def save(self): self.before.append(dict(kept=self.kept, shaky=self.shaky, mine=self.mine, at=self.at, stay=self.stay, heard=self.t.picked, final=self.final, guessed=self.guessed, picked=self.picked, first=self.first, fell=self.fell, back=self.back, lp=self.t.lp.copy(), asked=list(self.t.asked), log=list(self.log), now=self.now, done=self.done, extra=self.extra, crash=self.crash, asked_goal=self.asked_goal, took=self.took, fine=self.fine, told=self.told, rounds=self.rounds, more=self.more, cap=self.cap))
+    def save(self): self.before.append(dict(kept=self.kept, shaky=self.shaky, mine=self.mine, at=self.at, stay=self.stay, heard=self.t.picked, final=self.final, guessed=self.guessed, picked=self.picked, first=self.first, fell=self.fell, back=self.back, lp=self.t.lp.copy(), asked=list(self.t.asked), log=list(self.log), now=self.now, done=self.done, extra=self.extra, crash=self.crash, asked_goal=self.asked_goal, took=self.took, fine=self.fine, told=self.told, who=self.who, rounds=self.rounds, more=self.more, cap=self.cap))
     def board(self):
         """The picture to pick on, place by place: row numbers in ok."""
         if self.G is None: self.G = E.board(self.F[self.ok], self.MX[self.ok])

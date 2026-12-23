@@ -1,6 +1,6 @@
 # Portfolio preference demo
 
-A small web app that helps a made-up client see which mix of funds could suit them. The client lays out income, spending and big plans on one picture, compares a few pairs of portfolios, and gets one mix with the reasons for it. The interface is in Traditional Chinese.
+A small web app that helps a made-up client see which mix of funds could suit them. The client answers up to six questions with sliders, checks the plan as blocks on one picture, compares a few pairs of portfolios, and gets one mix with the reasons for it. The page is in English, with a button for Traditional Chinese.
 
 **This is a demo, not investment advice.** Use invented numbers only.
 
@@ -14,7 +14,9 @@ A small web app that helps a made-up client see which mix of funds could suit th
 
 The 2,000 futures are built from 12-month blocks of real monthly history. Long-run averages are moved to the 2026 FP Canada / Institute of Financial Planning guideline, before fees.
 
-A language model is optional. It only listens and puts finished numbers into words. It never picks a portfolio and never works out a number.
+On the last page the client can ask "what if", such as buying the home two years later. The same mix is run through the same 2,000 futures with the changed plan, and the page shows before and after. The real plan stays as it was.
+
+A language model is optional. It only turns what the client types into changes of the plan, and puts finished numbers into words. It never picks a portfolio and never works out a number.
 
 ## Run it
 
@@ -47,7 +49,8 @@ For the language model, set `GEMINI_API_KEY` in your environment. Without it the
 | `market.py`, `raw.py` | turns the raw data into six monthly series |
 | `session.py`, `learn.py`, `probe.py`, `blocks.py` | one client's run, from plan to answer |
 | `say.py`, `words.py`, `cards.py`, `spans.py`, `ending.py`, `film.py`, `record.py` | words and numbers for each screen |
-| `ai.py`, `chat.py` | the optional language model |
+| `ai.py`, `chat.py`, `askai.py` | the optional language model and the "what if" questions |
+| `lang.py`, `lang.txt` | Chinese to English, one line for each sentence |
 
 ## Data
 

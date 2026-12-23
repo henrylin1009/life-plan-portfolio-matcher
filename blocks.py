@@ -46,7 +46,7 @@ def check(d, bad):
     if len({b['id'] for b in B}) < len(B): bad('圖上有一塊不對')
     stop = d.get('stop')
     if type(stop) not in (int, type(None)) or stop is not None and not -1 <= stop <= end: bad('圖上停止工作的年紀不對')
-    return dict(age=age, end=end, stop=stop, income=pts(d.get('income'), True), living=pts(d.get('living'), True), blocks=[dict(id=b['id'], name=str(b.get('name') or '其他')[:8], dir=b['dir'], must=bool(b.get('must')), loan=bool(b.get('loan')), off=bool(b.get('off')), until=b.get('until'), points=pts(b.get('points'), False)) for b in B])
+    return dict(age=age, end=end, stop=stop, income=pts(d.get('income'), True), living=pts(d.get('living'), True), blocks=[dict(id=b['id'], name=str(b.get('name') or '其他')[:14], dir=b['dir'], must=bool(b.get('must')), loan=bool(b.get('loan')), off=bool(b.get('off')), until=b.get('until'), points=pts(b.get('points'), False)) for b in B])
 def rows(age, end, income, living, blocks, grow=2.1, stop=None):
     """The lines of the form. income, living: points from `age` to `end`. grow: how much prices rise, percent.
     A sum that must be paid is given at the price of its day. One that the client would like stays in today's prices, and brings along what follows: the payments after it, and the lines that end because of it (rent).

@@ -25,7 +25,7 @@ def plain(s):
     names = c.get('names') or []; out['大事'] = [f'{names[j] if j < len(names) else "大筆支出"}，{say.when(s, n["year"])}，{say.big(n["amount"])}，{"一定要" if n["must"] else "想要，錢夠不夠的計算沒有算進去"}' for j, n in enumerate(c['needs'])]
     return {k: v for k, v in out.items() if v}
 def held(s, r):
-    f = s.F[r]; return dict(內容=mix(s, r), 每年起伏=f'{f[8]*100:.0f}%', 每年配息和利息=f'{f[4]*100:.1f}%', 壞的一年=f'10 萬大約剩 {10*(1+min(float(f[9]), 0)):.1f} 萬')
+    f = s.F[r]; return dict(內容=mix(s, r), 每年起伏=f'{f[8]*100:.0f}%', 每年配息和利息=f'{f[4]*100:.1f}%', 壞的一年=f'10 萬大約剩 {10*(1+min(float(f[9]), 0)):.1f} 萬' if f[9] < -.005 else '幾乎不跌')
 def example(s):
     """One choice that shows what was learned about swings, in plain words: the clearest one that fits it."""
     m, d, up = learn.belief(s.t, s.t.lp, learn.SWING) if s.log else (.5, 0, 0); got = []

@@ -1,7 +1,7 @@
 """The part after the comparisons: the weakest spot of the portfolio, when things go wrong, and which one change helps most. All numbers come from the same 2,000 futures. The AI only puts the finished facts into words."""
 import json, re, sys
 import numpy as np
-import engine as E, session as S, say, ai, record, spans
+import engine as E, session as S, say, ai, record, spans, lang
 HOME = .40; TIGHT = .93; CALM = .30; WIDE = .99; PAYS = .03; LOST = .05      # one region from here; only just safe; hardly any stocks; very safe; a high yield; growth given up for it
 SPEND = 200; LATER = 2; HELPS = 1.                               # the changes that are tried, and the points of chance that count as a real help
 def trouble(s, row):
@@ -93,36 +93,49 @@ def back_for(s):
     if any(i.get('pay') and i['end'] < c['years'] for i in c['ins']): out.append('想早一點或晚一點退休')
     return out+['家裡多了人，或少了人', '跌的時候，發現自己睡不著']
 # ---------- the AI: two short texts from the same record, in one call
-HOW = f'''你幫客戶看懂自己的投資結果。只輸出 JSON：{{"weak": 文字, "who": 文字}}。
-- weak：這個組合最大的弱點。照「弱點」的事實說，至少用一個「弱點」裡的數字，再說碰上的時候，他的生活會怎樣，跟他說過的事或大事有關就提到。不要把「一句話」和「說明」照抄一次。
-- who：他是什麼樣的投資人。照「學到的」說，再說「可以舉的例子」，意思不能變；沒有例子就不說。不要寫「第幾題」「左邊」「右邊」。有聊天原話就引用短短一句，用「」框起來，沒有就不要假裝有。不要寫幾成把握，不要把整個組合的內容列出來。
+HOW = f'''你幫客戶看懂自己的投資結果。只輸出 JSON：{{"weak": 文字}}。
+- weak：這個組合最大的弱點。照「弱點」的事實說，至少用一個「弱點」裡的數字，再說碰上的時候，他的生活會怎樣，跟他填的事或大事有關就提到。不要把「一句話」和「說明」照抄一次。
 - 句子短，像坐在旁邊的朋友。不要寫「投資人」「這代表」「意思是」「考量」「面對」「組合之間」。
 - weak 好的樣子（只學語氣，內容不要抄）：「有六成的錢都在同一個國家。那邊要是不景氣，你的薪水和投資可能會一起變少。」不好的樣子：「你這個組合最大的弱點是 60%，這代表你的生活資金會受到波動影響。」
-- who 好的樣子：「你說過「跌一點就想賣」，選的也是這樣。一邊壞年剩 9.6 萬、一邊剩 8.1 萬，你拿了跌得少的。」不好的樣子：「你是一個偏向穩健的投資人，在起伏之間選擇了比較穩的組合。」
-- 每段兩句，最多三句，25 到 80 個字。台灣繁體中文，像朋友說話，稱呼「你」。
+- 兩句，最多三句，25 到 80 個字。台灣繁體中文，像朋友說話，稱呼「你」。
 - 數字用阿拉伯數字，原樣照抄，不要自己算。
 - 不要問問題，不要推薦，不要說哪個比較好，不要說保證，不要評論收入，不要猜性別、家庭或個性。
 - {record.RULE}'''
-FORM = dict(type='object', required=['weak', 'who'], properties=dict(weak=dict(type='string'), who=dict(type='string')))
+FORM = dict(type='object', required=['weak'], properties=dict(weak=dict(type='string')))
 def wrong(t, known):
     if not isinstance(t, str) or not 20 <= len(t.strip()) <= 150: return '長度要 30 到 100 個字'
     if (m := re.search(record.NO, t.replace('其他', ''))): return f'不要寫「{m[0]}」'
     if re.search('第 ?\\d+ ?題|左邊|右邊', t): return '不要寫第幾題、左邊、右邊'
     if '？' in t or '?' in t: return '不要問問題'
+    if re.search(r'次(?:的)?機會', t) or (re.search(r'\d ?次', t) and '100 次' not in t and '100次' not in t): return '次數要寫成「100 次裡約幾次」'
     if (x := spans.nums(t)-known): return f'這些數字不是給你的：{"、".join(f"{v:g}" for v in sorted(x))}'
     return None
-def tell(person, weak):
+HOW_EN = f'''You help a client understand their own investment result. Output JSON only: {{"weak": text}}.
+- weak: the weakest spot of this portfolio. Use the facts under "weak spot" and at least one number from it, then say what life would look like if it happens. Mention something the client filled in if it matters. Do not copy "in one line" or "explained".
+- Two sentences, three at most, 15 to 50 words. Plain English, like a friend. Say "you".
+- Good tone for weak: "Six tenths of the money sits in one country. If things go badly there, your pay and your investments could shrink together."
+- Copy numbers exactly as written, like $15,000 or $1.2M. Never calculate.
+- Ask nothing, recommend nothing, do not say what is better, promise nothing, do not judge income, do not guess gender, family or character.
+- {spans.RULE_EN}'''
+def wrong_en(t, known):
+    if not isinstance(t, str) or not 8 <= len(t.split()) <= 75: return 'write 15 to 50 words'
+    if lang.ZH.search(t): return 'English only'
+    if (m := re.search(r'\b(recommend|suggest|guarantee[ds]?|should|the left|the right|question \d+)\b', t, re.I)): return f'do not write "{m[0]}"'
+    if '?' in t: return 'do not ask anything'
+    if (x := spans.nums(t)-known): return f'these numbers were not given to you: {", ".join(f"{v:g}" for v in sorted(x))}'
+def tell(person, weak, tongue='zh'):
+    EN = tongue == 'en'; tr = lang.deep if EN else (lambda v: v)
     person = {k: v for k, v in person.items() if k not in ('每一題', '問過的')}
-    ask = json.dumps(dict(客戶紀錄=person, 弱點=dict(一句話=weak['title'], 說明=weak['text'], **{k: v for k, v in weak['facts'].items() if k != '弱點'})), ensure_ascii=False); known = spans.nums(ask) | {1., 2., 3.}; own = spans.nums(json.dumps([weak['title'], weak['text'], weak['facts'], person.get('客戶的情況（今天的錢）'), person.get('客戶在聊天說過的話（原文）')], ensure_ascii=False)) | {1., 2., 3.}; out = {}; bad = ''; must = spans.nums(json.dumps(list(weak['facts'].values()), ensure_ascii=False))
+    ask = json.dumps(tr(dict(客戶紀錄=person, 弱點=dict(一句話=weak['title'], 說明=weak['text'], **{k: v for k, v in weak['facts'].items() if k != '弱點'}))), ensure_ascii=False); known = spans.nums(ask) | {1., 2., 3.}; own = spans.nums(json.dumps(tr([weak['title'], weak['text'], weak['facts'], person.get('客戶的情況（今天的錢）'), person.get('客戶在聊天說過的話（原文）')]), ensure_ascii=False)) | {1., 2., 3.}; out = {}; bad = ''; must = spans.nums(json.dumps(tr(list(weak['facts'].values())), ensure_ascii=False))
     for turn in range(2):
-        try: got = json.loads(re.search(r'\{.*\}', ai.ask(HOW, ask+bad, tokens=700, form=FORM), re.S)[0])
+        try: got = json.loads(re.search(r'\{.*\}', ai.ask(HOW_EN if EN else HOW, ask+bad, tokens=700, form=FORM), re.S)[0])
         except (TypeError, ValueError, AttributeError): got = {}
         no = []
-        for k in ('weak', 'who'):
+        for k in ('weak',):
             if k in out: continue
-            t = got.get(k); why = wrong(t, own if k == 'weak' else known) or ('像報告，要像朋友說話' if not turn and re.search('投資人|這代表|意思是|考量|面對|組合之間', t) else None) or ('不要列出組合的比例' if k == 'who' and len(re.findall(r'\d+ ?%', t)) > 1 else None) or ('要用到一個給你的數字' if k == 'weak' and not spans.nums(t) & must else None)
+            t = got.get(k); why = (wrong_en if EN else wrong)(t, own if k == 'weak' else known) or ('像報告，要像朋友說話' if not turn and re.search('投資人|這代表|意思是|考量|面對|組合之間', t) else None) or ('不要列出組合的比例' if k == 'who' and len(re.findall(r'\d+ ?%', t)) > 1 else None) or ('要用到一個給你的數字' if k == 'weak' and not spans.nums(t) & must else None)
             if why: no.append(f'{k}：{why}')
-            else: out[k] = spans.neat(t)
+            else: out[k] = t.strip() if EN else spans.neat(t)
         if not no: break
         print('AI 結論，重寫：', '；'.join(no), file=sys.stderr); bad = '\n你剛才的回答不能用。'+'；'.join(no)+'。'
     return out

@@ -50,3 +50,34 @@ def end(s):
         out.append(dict(name=name, text='問過了，但還看不出來。' if w is None else f'你{LEVEL[k, w]}。', sure=None if w in (None, 2) else f'大約 {min(int(p*10+1e-9), 9)} 成把握', side=w))
     first = next((o for o in out if o['side'] is not None), None)
     return dict(title=first['text'] if first else '你沒有特別偏哪一邊。', parts=out)
+
+# ---------- the page after the last comparison: the trade this client made, and the choices that show it
+TASTE = {(1, 1): '你願意少賺一點，換少跌一點，也換每年多領一點。', (1, None): '你願意少賺一點，換少跌一點。', (0, 1): '你願意多跌一點，換多賺一點，也想每年多領一點。', (0, None): '你願意多跌一點，換多賺一點。', (2, 1): '你可以跌一點，但不要太多，也想每年多領一點。', (2, None): '你可以跌一點，但不要太多。', (None, 1): '你願意以後少一點，換每年多領一點。', (None, None): '你沒有特別偏哪一邊。'}
+SHOWS = {('fall', 'end'): '每少跌 1 元，要少賺約 {} 元，你還是選少跌。', ('end', 'fall'): '每多跌 1 元，能多賺約 {} 元，你選了多賺。', ('pay', 'end'): '每年多領 1 元，以後要少約 {} 元，你還是選多領。', ('end', 'pay'): '每年少領 1 元，以後能多約 {} 元，你選了以後多。', ('fall', 'pay'): '少跌和多領只能選一個，這次你選少跌。', ('pay', 'fall'): '少跌和多領只能選一個，這次你選多領。'}
+def said(kind, money, w):
+    """One side of a choice, as what it would have given."""
+    return {'end': f'{w}多 {money}', 'bad': f'運氣差時，{w}多 {money}', 'fall': f'壞的一年少跌 {money}', 'pay': f'每年多領 {money}'}[kind]
+def who(s):
+    """title: the trade in one sentence. rows: at most three real choices that show it best, one the other way when there is one. unsure: what is still not known. all: every real choice, for the adviser."""
+    import say
+    n = len(s.log); same = sum(q['y'] == 5 for q in s.log); L = {}
+    for k in (SWING, PAY): L[k] = side(*belief(s.t, s.t.lp, k)) if n > same and asked(s, k) else None      # always "about the same" = nothing was said, also when the first pick leans somewhere
+    title = '你沒有比，所以照你的情況選。' if not n else TASTE[L[SWING], 1 if L[PAY] == 1 else None]; w = say.when(s, say.look(s)); C = [dict(t, price=(t['b']/t['a'] if t['took'] in ('fall', 'pay') else t['a']/t['b']) if t['gave'] and t['took'] and t['a'] and t['b'] else None) for t in say.told(s)]; real = [t for t in C if t['gave'] and t['took']]
+    calm = [t for t in real if t['took'] in ('fall', 'bad') and t['gave'] == 'end']; bold = [t for t in real if t['took'] == 'end' and t['gave'] in ('fall', 'bad')]; more = [t for t in real if t['took'] == 'pay' and t['gave'] == 'end']; less = [t for t in real if t['took'] == 'end' and t['gave'] == 'pay']
+    top = lambda T: max(T, key=lambda t: t['price'], default=None); low = lambda T: min(T, key=lambda t: t['price'], default=None)      # the dearest price that was paid, the smallest gain that was enough
+    order = [low(bold), top(calm)] if L[SWING] == 0 else [top(calm), low(bold)]; order += [top(more) if L[PAY] == 1 else None, low(less) if L[PAY] == 1 else None]
+    if L[PAY] == 1 and L[SWING] is None: order = order[2:]+order[:2]
+    pick = []; backs = sorted(calm if L[SWING] == 1 else bold if L[SWING] == 0 else [], key=lambda t: -t['price'] if L[SWING] == 1 else t['price'])      # what is left is filled with choices that go with the title first
+    for t in order+backs+sorted(real, key=lambda t: t['n']):
+        if t is not None and t not in pick and len(pick) < 3: pick.append(t)
+    def row(t):
+        p = t['price']; k = (t['took'].replace('bad', 'fall'), t['gave'].replace('bad', 'fall')); num_ = None if p is None else f'{p:.0f}' if p >= 10 else f'{p:.1f}'
+        note = '' if 'bad' in (t['took'], t['gave']) or k not in SHOWS or '{}' in SHOWS[k] and p < .1 else SHOWS[k].format(num_)
+        return dict(n=t['n'], gave=said(t['gave'], t['lost'], w), got=said(t['took'], t['got'], w), note=note+('這題你看過提醒以後才改選。' if t['turned'] else ''), turned=t['turned'])
+    unsure = []
+    if n and same == n: unsure.append('每一題你都說差不多，所以照你一開始挑的位置。' if s.mine is not None else '每一題你都說差不多，所以選整體比較好的那個。')
+    elif n:
+        for k, name, a, b, one, two in ((SWING, '起伏', calm, bold, '選少跌', '選多賺'), (PAY, '配息', more, less, '選多領', '選以後多')):
+            if L[k] is not None: continue
+            unsure.append(f'{name}這次沒有問到，所以我不猜。' if not asked(s, k) else f'{name}還不清楚：{len(a)} 次{one}，{len(b)} 次{two}，所以我不猜。' if a and b else f'{name}還看不出來，所以我不猜。')
+    return dict(title=title, count=n, rows=[row(t) for t in pick], unsure=unsure[:2], all=[row(t) for t in real], same=same)
