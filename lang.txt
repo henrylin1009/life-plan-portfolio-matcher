@@ -3,7 +3,7 @@
 看看有什麼投資適合你 || See which investments fit you
 拖幾題，疊一疊積木，選幾次。大概 5 分鐘。 || Drag a few sliders, stack some blocks, pick a few times. About 5 minutes.
 看範例：小華 || Example: Alex
-看範例：小安（一定要買房） || Example: Sam (must buy a home)
+看範例：小安（要買房） || Example: Sam (buys a home)
 最後你會拿到一個組合，還有為什麼是它。 || At the end you get one portfolio, and why it is the one.
 例子。你的會照你的情況算。 || Just an example. Yours is worked out for you.
 開始 || Start
@@ -264,7 +264,7 @@
 錢要多用 {n} 年 || the money has to last {n} years longer
 物價每年漲 {n}% || prices rise {n}% a year
 或{x} || or {x}
-想要的（{x}）沒有算進來，最後會告訴你有多少機會。 || Nice-to-haves ({x}) are not counted here. You will see the odds at the end.
+{x}（錢不夠時可以不做）沒有算進來，最後會告訴你有多少機會。 || {x} (OK to skip if money is short): not counted here. You will see the odds at the end.
 回去調一調 || Go back and adjust
 先挑一個 || Pick one first
 接著剛才的 || Carry on
@@ -355,7 +355,7 @@
 每年花多少 || Yearly spending
 錢剩多少 || Money left
 {x}那年花 {$} || {x}: {$} that year
-{x}（想要） || {x} (nice to have)
+{x}（可以不做） || {x} (OK to skip)
 {n} {x}（想要） || {n} {x} (nice to have)
 {n} {x} || {n} {x}
 {n} {x} {$} || {n} {x} {$}
@@ -631,15 +631,15 @@ AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer
 停止工作 || stops working
 大事和其他 || big things and other
 {n} 歲每月 {$} || {$}/mo at age {n}
-{x}（一定要）：{n} 歲先付 {$1}，之後每月 {$2}，到 {n2} 歲 || {x} (must have): {$1} at age {n}, then {$2}/mo until age {n2}
-{x}（想要，錢夠不夠的計算沒有算進去）：{n} 歲先付 {$1}，之後每月 {$2}，到 {n2} 歲 || {x} (nice to have, not counted in the safety check): {$1} at age {n}, then {$2}/mo until age {n2}
-{x}（一定要）：{n} 歲一次 {$} || {x} (must have): {$} once at age {n}
-{x}（想要，錢夠不夠的計算沒有算進去）：{n} 歲一次 {$} || {x} (nice to have, not counted in the safety check): {$} once at age {n}
-{x}（一定要）：{n1} 歲到 {n2} 歲，每月 {$} || {x} (must have): {$}/mo from age {n1} to {n2}
-{x}（想要，錢夠不夠的計算沒有算進去）：{n1} 歲到 {n2} 歲，每月 {$} || {x} (nice to have, not counted in the safety check): {$}/mo from age {n1} to {n2}
+{x}（要付）：{n} 歲先付 {$1}，之後每月 {$2}，到 {n2} 歲 || {x} (to be paid): {$1} at age {n}, then {$2}/mo until age {n2}
+{x}（錢不夠時可以不做，錢夠不夠的計算沒有算進去）：{n} 歲先付 {$1}，之後每月 {$2}，到 {n2} 歲 || {x} (OK to skip if money is short, not counted in the safety check): {$1} at age {n}, then {$2}/mo until age {n2}
+{x}（要付）：{n} 歲一次 {$} || {x} (to be paid): {$} once at age {n}
+{x}（錢不夠時可以不做，錢夠不夠的計算沒有算進去）：{n} 歲一次 {$} || {x} (OK to skip if money is short, not counted in the safety check): {$} once at age {n}
+{x}（要付）：{n1} 歲到 {n2} 歲，每月 {$} || {x} (to be paid): {$}/mo from age {n1} to {n2}
+{x}（錢不夠時可以不做，錢夠不夠的計算沒有算進去）：{n1} 歲到 {n2} 歲，每月 {$} || {x} (OK to skip if money is short, not counted in the safety check): {$}/mo from age {n1} to {n2}
 {x}（收入）：{n1} 歲到 {n2} 歲，每月 {$} || {x} (income): {$}/mo from age {n1} to {n2}
-{n} 歲，一定要 || age {n}, must have
-{n} 歲，想要，這裡的數字沒有算進去 || age {n}, nice to have, not counted in these numbers
+{n} 歲，要付 || age {n}, to be paid
+{n} 歲，錢不夠時可以不做，這裡的數字沒有算進去 || age {n}, OK to skip if money is short, not counted in these numbers
 內容 || holds
 名稱 || name
 每年起伏 || yearly ups and downs
@@ -828,7 +828,7 @@ AI 說 || The AI says
 突然要付的錢 || Sudden cost
 {x}一般有 || Typical at {x}
 {x}運氣差有 || Bad luck at {x}
-{x}（想要）付得出來，後面也夠用 || {x} (nice to have): paid, and enough later
+{x}（可以不做）付得出來，後面也夠用 || {x} (OK to skip): paid, and enough later
 {x}晚兩年呢？ || {x} two years later?
 每月少花 200 呢？ || Spend $200 less a month?
 早兩年退休呢？ || Retire two years earlier?
@@ -948,7 +948,7 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 每 100 元，這樣放 || How each $100 is split
 {x} {n} 元 || ${n} {x}
 路上會遇到什麼 || What comes along the way
-想要的，沒有算進去。 || Nice to have, not counted.
+錢不夠時可以不做，沒有算進去。 || OK to skip if money is short. Not counted.
 先付 {$1}，之後每月 {$2}。 || {$1} up front, then {$2} a month.
 一次 {$}。 || {$}, once.
 每月 {$}，到 {n} 歲。 || {$} a month, until age {n}.
@@ -1020,7 +1020,7 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 先猜的 || our guess
 改過的答案 || Changed answers
 不算進去 || Left out
-{n} 歲，{$}，想要的 || Age {n}, {$}, nice to have
+{n} 歲，{$}，錢不夠時可以不做 || Age {n}, {$}, OK to skip if money is short
 退休後每月的收入 || Monthly income in retirement
 退休後每月的花費 || Monthly spending in retirement
 退休後每月的生活費 || Monthly living costs in retirement
@@ -1110,7 +1110,7 @@ TFSA、RRSP 還是一般帳戶。稅沒有算進去。 || TFSA, RRSP or a regula
 客戶一開始挑的 || Client's first pick
 先假設的：{x}。 || Assumed: {x}.
 拖一下就是你的。 || Drag it to make it yours.
-一定要付，還是想要就好？ || Must it be paid, or is it nice to have?
+錢不夠時可以不做 || OK to skip if money is short
 一定要付 || Must have
 想要就好 || Nice to have
 還沒選要不要緊 || must or nice?
@@ -1331,7 +1331,7 @@ AI 現在沒有回應。 || The AI isn't responding right now.
 今天的錢，要付的都扣掉了。 || Today's dollars, after everything you pay.
 運氣好：約 10 次比這更好。 || Good luck: about 10 times it is better.
 適合的組合：夠用的次數，還要離最好的那個不到 2 次。 || A portfolio fits only if it also comes within 2 times of the best one.
-想要的沒有算進夠不夠，只說有多少機會。 || Things you want but do not need are left out of "enough". We only show their chance.
+錢不夠時可以不做的，沒有算進夠不夠，只說有多少機會。 || Things that are OK to skip are left out of "enough". We only show their chance.
 運氣差和運氣好：100 次裡，約 10 次比這更差，約 10 次比這更好。 || Bad and good luck: about 10 times in 100 it is worse, and about 10 times better.
 AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text is written by Google Gemini. All numbers come from the model.
 碰上任何一種，就沒有組合夠穩： || No portfolio is safe enough if any of these happens: 
@@ -1346,7 +1346,7 @@ AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text 
 退休後 || once retired
 生活費，不含下面的大事 || living costs, without the big expenses below
 多少 || how much
-要不要緊 || must or want
+要不要緊 || to be paid or OK to skip
 想要，沒有算進夠不夠 || nice to have, not counted in enough or not
 計畫撐不撐得住 || does the plan hold
 沒有一定要付的錢 || nothing that must be paid
@@ -1395,7 +1395,7 @@ AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text 
 今天或這一分鐘用得太多了，請晚一點再試。 || Too many tries for now. Please try again later.
 現在太多人在用，請晚一點再試。 || Too many people are using it right now. Please try again later.
 不能從這裡打開 || This can't be opened from here
-這些數字不含想要的{x}。 || These numbers leave out what you only want: {x}.
+這些數字不含{x}（錢不夠時可以不做）。 || These numbers leave out {x} (OK to skip if money is short).
 連它一起算，100 次裡有 {n} 次付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid {n} times in 100, and at age {n2} there is typically {$} left.
 連它一起算，100 次裡不到 1 次付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid less than 1 time in 100, and at age {n2} there is typically {$} left.
 連它們一起算，100 次裡有 {n} 次付得出來，{n2} 歲一般剩 {$}。 || With them counted too, everything can be paid {n} times in 100, and at age {n2} there is typically {$} left.
@@ -1418,9 +1418,15 @@ AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text 
 買了就不用再付房租，所以沒有比較緊。 || Once the home is bought there is no more rent, so it is no tighter.
 連它一起算，100 次裡每一次都付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid every time, and at age {n2} there is typically {$} left.
 連它們一起算，100 次裡每一次都付得出來，{n2} 歲一般剩 {$}。 || With them counted too, everything can be paid every time, and at age {n2} there is typically {$} left.
-想要的{x}，這些數字裡錢夠時才付，不夠就先停。 || Nice to have: {x}. These numbers pay for it only when there is money.
-想要的，錢夠時才付。 || Nice to have, paid only when there is money.
-想要，沒有算進夠不夠。剩多少錢的數字裡，錢夠時才付，不夠就先停 || nice to have, not counted in enough or not. In the amounts left it is paid only while there is money
-想要，沒有算進夠不夠，剩多少錢的數字裡也沒有 || nice to have, not counted in enough or not, and not in the amounts left either
-想要的 || nice to have
+{x}（錢不夠時可以不做），這些數字裡錢夠時才付，不夠就先停。 || {x} (OK to skip if money is short): these numbers pay for it only when there is money.
+錢不夠時可以不做，錢夠時才付。 || OK to skip if money is short. Paid only when there is money.
+錢不夠時可以不做，沒有算進夠不夠。剩多少錢的數字裡，錢夠時才付，不夠就先停 || OK to skip if money is short, not counted in enough or not. In the amounts left it is paid only while there is money
+錢不夠時可以不做，沒有算進夠不夠，剩多少錢的數字裡也沒有 || OK to skip if money is short, not counted in enough or not, and not in the amounts left either
+錢不夠時可以不做的 || what is OK to skip if money is short
 每年一定要付的 || Must-pay costs a year
+要付 || to be paid
+錢不夠時先不買房 || Skip the home if money is short
+錢不夠時先不買車 || Skip the car if money is short
+錢不夠時先不付「{x}」 || Skip "{x}" if money is short
+，錢不夠時可以不做 || , OK to skip if money is short
+現在一年大約領到的配息和利息 || dividends and interest a year on what you have now

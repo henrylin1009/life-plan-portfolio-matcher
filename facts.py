@@ -17,7 +17,7 @@ def path(l, stop):
         out['退休後'] = month(after[-1][1] if after else last)
     return out
 def big(b):
-    l = b['points']; one = l[-1][0] <= l[0][0]+1; kind = '收入' if b['dir'] == 'in' else '一定要付' if b['must'] else '想要，沒有算進夠不夠。剩多少錢的數字裡，錢夠時才付，不夠就先停' if report.paid_when(b) else '想要，沒有算進夠不夠，剩多少錢的數字裡也沒有'
+    l = b['points']; one = l[-1][0] <= l[0][0]+1; kind = '收入' if b['dir'] == 'in' else '要付' if b['must'] else '錢不夠時可以不做，沒有算進夠不夠。剩多少錢的數字裡，錢夠時才付，不夠就先停' if report.paid_when(b) else '錢不夠時可以不做，沒有算進夠不夠，剩多少錢的數字裡也沒有'
     if len(l) > 2 and l[1][0] == l[0][0]+1 and l[2][0] == l[1][0]: pay = f'先付 {say.big(l[0][1]*12)}，之後每月 {round(l[2][1], -1):,.0f}，到 {l[-1][0]} 歲'
     elif one: pay = f'一次 {say.big(l[0][1]*12)}'
     else: pay = f'每月 {round(l[0][1], -1):,.0f}，到 {l[-1][0]} 歲'

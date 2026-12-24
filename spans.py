@@ -119,7 +119,7 @@ def said(s):
     if age: out['年齡'] = f'{age} 歲'
     if (y := stop(s)): out['停止工作'] = say.when(s, y)
     for j, n in enumerate(c['needs']):
-        if j < len(c.get('names') or []): out[re.sub(r'[^\w]', '', c['names'][j])[:8] or '大筆支出'] = f'{say.when(s, n["year"])}，{"一定要" if n["must"] else "想要，這裡的數字沒有算進去"}'
+        if j < len(c.get('names') or []): out[re.sub(r'[^\w]', '', c['names'][j])[:8] or '大筆支出'] = f'{say.when(s, n["year"])}，{"要付" if n["must"] else "錢不夠時可以不做，這裡的數字沒有算進去"}'
     return out
 def nums(t): return {float(v.replace(',', '')) for v in re.findall(r'\d[\d,]*(?:\.\d+)?', t)}
 def wrong(text, known, count=(45, 200)):

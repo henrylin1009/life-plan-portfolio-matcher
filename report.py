@@ -42,7 +42,7 @@ def wanted(s, form):
     """What the client would like, and how the amounts treat it. rent: it goes on and on because the home it waits for is not in them."""
     B = ((form or {}).get('plan') or {}).get('blocks') or []; ids = {b['id'] for b in B if not b.get('must') and not b.get('off')}
     L = [o for o in life(s, form) if not o['must'] and not o['inc']]; out, soft = ('、'.join(o['name'] for o in L if o['soft'] == v) for v in (False, True))
-    return dict(wants=[o['name'] for o in L], words=(f'這些數字不含想要的{out}。' if out else '')+(f'想要的{soft}，這些數字裡錢夠時才付，不夠就先停。' if soft else ''), rent=any(b['name'] == '房租' and b.get('until') in ids for b in B if b.get('until') is not None))
+    return dict(wants=[o['name'] for o in L], words=(f'這些數字不含{out}（錢不夠時可以不做）。' if out else '')+(f'{soft}（錢不夠時可以不做），這些數字裡錢夠時才付，不夠就先停。' if soft else ''), rent=any(b['name'] == '房租' and b.get('until') in ids for b in B if b.get('until') is not None))
 
 def apart(page):
     """Each wish on its own, only when it says more than the line about all of them: more than one, and no chance below the one for all, which happens when rent stops only with the home."""
@@ -118,13 +118,14 @@ def make(r, page, made, F):
 
 def told(form):
     """The plan in the client's words, only to see what was changed between two tries."""
+    import facts as sheet                                        # facts in this file is another thing
     p = (form or {}).get('plan'); o = {}
     if not p: return o
     stop = S_stop(p); at = lambda k, i: p[k][i][1]; o['可以投資的錢'] = say.big(form['money']); o['現在每月的收入'] = f'{at("income", 0):,.0f} 元'; o['現在每月的生活費'] = f'{at("living", 0):,.0f} 元'
-    if stop and (last := facts.path(p['income'], stop).get('退休前最後一年')): o['退休前最後一年每月的收入'] = last.replace('每月 ', '')+' 元'
+    if stop and (last := sheet.path(p['income'], stop).get('退休前最後一年')): o['退休前最後一年每月的收入'] = last.replace('每月 ', '')+' 元'
     if stop: o['退休'] = f'{stop:.0f} 歲'; o['退休後每月的收入'] = f'{at("income", -1):,.0f} 元'; o['退休後每月的生活費'] = f'{at("living", -1):,.0f} 元'
     for b in p.get('blocks') or []:
-        l = b['points']; v = b.get('price') or (l[0][1]*12 if l[1][0] <= l[0][0]+1 else l[0][1]); o[b['name']] = '不算進去' if b.get('off') else f'{l[0][0]:.0f} 歲，{say.big(v)}'+('' if b.get('must') else '，想要的')
+        l = b['points']; v = b.get('price') or (l[0][1]*12 if l[1][0] <= l[0][0]+1 else l[0][1]); o[b['name']] = '不算進去' if b.get('off') else f'{l[0][0]:.0f} 歲，{say.big(v)}'+('' if b.get('must') else '，錢不夠時可以不做')
     return o
 def diff(old, new):
     a, b = told(old), told(new); return [dict(n=k, a=a.get(k) or '沒有', b=b.get(k) or '沒有') for k in dict.fromkeys([*a, *b]) if a.get(k) != b.get(k)]

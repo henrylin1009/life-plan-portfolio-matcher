@@ -10,7 +10,7 @@ def situation(s, form):
     old = lambda a: f'{a} 歲'; month = lambda v: f'每月 {v:,.0f}'; path = lambda l: '、'.join(dict.fromkeys(f'{old(a)}{month(v)}' for a, v in l)); out = {'年齡': old(plan['age']), '拿來投資的錢': say.big(c['money']), '算到': old(plan['end']), '收入': path(plan['income']), '生活費': path(plan['living'])}; big = []
     for b in plan.get('blocks') or []:
         if b.get('off'): continue
-        l = b['points']; t = f'{b["name"]}（{"收入" if b["dir"] == "in" else "一定要" if b["must"] else "想要，錢夠不夠的計算沒有算進去"}）：'
+        l = b['points']; t = f'{b["name"]}（{"收入" if b["dir"] == "in" else "要付" if b["must"] else "錢不夠時可以不做，錢夠不夠的計算沒有算進去"}）：'
         if len(l) > 2 and l[1][0] == l[0][0]+1 and l[2][0] == l[1][0]: t += f'{old(l[0][0])}先付 {say.big(l[0][1]*12)}，之後{month(l[2][1])}，到 {old(l[-1][0])}'
         elif l[-1][0] <= l[0][0]+1: t += f'{old(l[0][0])}一次 {say.big(l[0][1]*12)}'
         else: t += f'{old(l[0][0])}到 {old(l[-1][0])}，{month(l[0][1])}'
@@ -22,7 +22,7 @@ def plain(s):
     out['拿來投資的錢'] = say.big(c['money']); out['算到'] = say.when(s, c['years'])
     row = lambda n: f'{at(n["start"])}到 {say.when(s, n["end"])}，每月約 {say.big(n["monthly"]*(n.get("shape") or [[0, 1]])[0][1])}'+(f'，之後慢慢變成約 {say.big(n["monthly"]*n["shape"][-1][1])}' if n.get('shape') else '')
     out['收入'] = [row(n) for n in c['ins']]; out['支出'] = [(f'{n["kind"]}：' if n.get('kind') else '')+row(n) for n in c['outs']]
-    names = c.get('names') or []; out['大事'] = [f'{names[j] if j < len(names) else "大筆支出"}，{say.when(s, n["year"])}，{say.big(n["amount"])}，{"一定要" if n["must"] else "想要，錢夠不夠的計算沒有算進去"}' for j, n in enumerate(c['needs'])]
+    names = c.get('names') or []; out['大事'] = [f'{names[j] if j < len(names) else "大筆支出"}，{say.when(s, n["year"])}，{say.big(n["amount"])}，{"要付" if n["must"] else "錢不夠時可以不做，錢夠不夠的計算沒有算進去"}' for j, n in enumerate(c['needs'])]
     return {k: v for k, v in out.items() if v}
 def held(s, r):
     f = s.F[r]; return dict(內容=mix(s, r), 每年起伏=f'{f[8]*100:.0f}%', 每年配息和利息=f'{f[4]*100:.1f}%', 壞的一年=f'10 萬大約剩 {10*(1+min(float(f[9]), 0)):.1f} 萬' if f[9] < -.005 else '幾乎不跌')
