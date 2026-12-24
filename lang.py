@@ -17,7 +17,7 @@ def build():
 WHOLE, RULES = build(); MISS = set()
 def money(t):
     m = re.fullmatch(r'(-?)\$?([\d,]+(?:\.\d+)?)([KM]?)(?: ?(萬)元?| ?元)?', t); v = float(m[2].replace(',', ''))*{'': 1, 'K': 1e3, 'M': 1e6}[m[3]]*(1e4 if m[4] else 1); return m[1]+'$'+(f'{v/1e6:.2f}'.rstrip('0').rstrip('.')+'M' if v >= 999500 else f'{round(v):,}')
-def many(t): return re.sub(r'(\d[\d,.]*)( [A-Za-z]+)?( [A-Za-z]+)\(s\)', lambda m: m[1]+(m[2] or '')+m[3]+('' if m[1] == '1' else 's'), t)
+def many(t): return re.sub(r'(\d[\d,.]*)( [A-Za-z]+)?( [A-Za-z]+)\(s\)', lambda m: m[1]+(m[2] or '')+m[3]+('' if m[1] == '1' else 's'), re.sub(r'\$(\d+\.\d)(?![\d.,KM])', r'$\g<1>0', t))
 def cap(t): return re.sub(r'^(["\'(]*)([a-z])', lambda m: m[1]+m[2].upper(), t)
 def low(t): return t[0].lower()+t[1:] if re.match(r"[A-Z][a-z' ]", t) and not re.match(r"(I|Alex|Sam|Google|Gemini|Canad|US|AI)\b|I'|Canad", t) else t
 def fine(v):

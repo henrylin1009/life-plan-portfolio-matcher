@@ -39,6 +39,23 @@ def wanted(s, form):
     B = ((form or {}).get('plan') or {}).get('blocks') or []; ids = {b['id'] for b in B if not b.get('must') and not b.get('off')}
     return dict(wants=[o['name'] for o in life(s, form) if not o['must'] and not o['inc']], rent=any(b['name'] == '房租' and b.get('until') in ids for b in B if b.get('until') is not None))
 
+def apart(page):
+    """Each wish on its own, only when it says more than the line about all of them: more than one, and no chance below the one for all, which happens when rent stops only with the home."""
+    t = page['together']; D = page['dreams']; n = lambda c: 100 if '全部' in c else 0 if '不到' in c else int(re.findall(r'\d+', c)[-1])
+    return D if t is None or len(D) > 1 and min(n(d['chance']) for d in D) >= t['n'] else []
+
+def together(s, form, row):
+    """The same portfolio in the same futures when everything the client would like must be paid too, and rent stops at the home. None = nothing is only wanted."""
+    import askai, copy
+    W = wanted(s, form); names = W['wants']
+    if not names: return None
+    f = copy.deepcopy(form)
+    for b in f['plan']['blocks']: b['must'] = True
+    try: c = S.clean(f)
+    except S.Bad: return None
+    L = min(say.look(s), c['years']); got, bad, _ = askai.numbers(s, c, s.MX[row], L, c['years']); n = 100-ending.missed(bad); was = 100-ending.missed(float((E.fates(S.futures(s.e['years']), s.MX[row], s.e)[1] > 0).mean())); when = say.when(s, L); them = '、'.join(names)
+    return dict(n=n, text=f'這些數字不含想要的{them}。', all=f'{"連它" if len(names) == 1 else "連它們"}一起算，100 次裡'+('每一次都' if n == 100 else f'有 {n} 次' if n else '不到 1 次')+f'付得出來，{when}一般剩 {got[when+"一般有"]}。', low=('買了就不用再付房租，所以沒有比較緊。' if W['rent'] and n > was else '') if n >= 100*s.e['sure'] else f'還沒到 {s.e["sure"]*100:.0f} 次，不夠穩。')
+
 def gap(s, net):
     """A month in retirement: how much has to come out of the savings. None = nobody retires in this plan."""
     e = s.e; stop = max((i['end'] for i in e['ins'] if i.get('pay') and i['end'] < e['years']), default=None)
@@ -90,7 +107,7 @@ def make(r, page, made, F):
     tests = [dict(t=f'{t}', v=f'{T.chance(base)} → {T.chance(base-g)}') for g, k, t in ways]; every = person.get('每一題') or []; seen = {q['n']: q for q in s.log}; back = {q['n']: q for q in s.doubts}; side = lambda x: x['內容'] if x else ''
     asked = [dict(n=q['題'], a=q['左邊'], b=q['右邊'], got=q['答案'], seen=q['打開看過的頁'], doubt=back[q['題']]['text'] if q['題'] in back else None, reply=back[q['題']].get('reply') if q['題'] in back else None) for q in every]
     who = page['who']; them = dict(who, title=they(who['title']), lines=[they(t) for t in who['lines']], all=[dict(x, note=they(x['note'])) for x in who['all']]); learned = page['why']['learned']; learned = learned and dict(learned, title=they(learned['title']), parts=[dict(p, text=they(p['text'])) for p in learned['parts']]); page = dict(page, who=dict(who, them=them), why=dict(page['why'], learned=learned))
-    return dict(must=must, ok=ok, cash=cash, okt=page['living']['title'], who=page['who'], learned=page['why']['learned'], mix=[dict(k=m['k'], name=m['name'], share=m['share'], job=m['job']) for m in page['mix']], me=page['me'], bad=page['bad'], best=page['best'], trouble=page['trouble'], life=life(s, r.form), net=net, age=s.c.get('age') or 0, gap=gap(s, net), dreams=page['dreams'], **wanted(s, r.form),
+    return dict(must=must, ok=ok, cash=cash, okt=page['living']['title'], who=page['who'], learned=page['why']['learned'], mix=[dict(k=m['k'], name=m['name'], share=m['share'], job=m['job']) for m in page['mix']], me=page['me'], bad=page['bad'], best=page['best'], trouble=page['trouble'], life=life(s, r.form), net=net, age=s.c.get('age') or 0, gap=gap(s, net), dreams=apart(page), together=page['together'], **wanted(s, r.form),
                 facts=F, ask=ask[:1]+you.ask(s, r.reason, s.no)+ask[1:], reason=r.reason, head=head(s, page, ok, cash, ask), worst=worst, saving=page['living']['lines'][1:], asked=asked, guess=r.guess[-1] if r.guess else None, talk=talked(r), why=stand(s, row, page, ok, cash), fee=made['mix']['fee'], money=say.big(s.e['money']), lives=dict(end=page['lives']['end'], last=page['lives']['last'], three=page['lives']['three'], when=page['lives']['when']), tests=tests, bars=[dict(name=b['name'], text=b['text'], small=b['small'], warn=b['warn']) for b in page['bars']],
                 weak=note, more=page['weak'].get('others') or [], back=page['back_for'], changed=r.changed, sure=round(s.e['sure']*100), mix_all=[[m['name'], m['share']] for m in page['mix']], situation=person['客戶的情況（今天的錢）'])
 

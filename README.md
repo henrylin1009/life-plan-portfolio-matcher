@@ -4,6 +4,10 @@ A small web app that helps a made-up client see which mix of funds could suit th
 
 **This is a demo, not investment advice.** Use invented numbers only.
 
+<p><img src="docs/plan.png" width="200" alt="The plan as blocks"> <img src="docs/fits.png" width="200" alt="Does the plan hold"> <img src="docs/compare.png" width="200" alt="Two portfolios side by side"> <img src="docs/result.png" width="200" alt="The result"></p>
+
+Beta. The pictures show a made-up client.
+
 ## How it works
 
 1. **Facts.** Money to invest, income (now and in the last year before retiring, a straight line between), spending and big one-time or monthly plans, by age.

@@ -316,7 +316,7 @@ def story(d):
     with r.lock:
         if r.state not in ('fine', 'told', 'result'): raise S.Bad('id', '還沒有推薦')
         k = (r.s.shown(), r.answers(), r.s.took)
-        if k not in r.cards: c = cards.make(r.s); page = say.ending(r.s, c); page['why'] = {**page['why'], 'learned': learn.end(r.s)}; page['who'] = learn.who(r.s); page['tries'] = [t for t, _ in askai.tries(r.form)] if (r.form or {}).get('plan') else []; page.update(ending.make(r.s, int(r.s.ok[r.s.shown()])), back_for=ending.back_for(r.s), **report.wanted(r.s, r.form)); r.cards[k] = dict(c, page=page)
+        if k not in r.cards: c = cards.make(r.s); page = say.ending(r.s, c); page['why'] = {**page['why'], 'learned': learn.end(r.s)}; page['who'] = learn.who(r.s); page['tries'] = [t for t, _ in askai.tries(r.form)] if (r.form or {}).get('plan') else []; page.update(ending.make(r.s, int(r.s.ok[r.s.shown()])), back_for=ending.back_for(r.s), together=report.together(r.s, r.form, int(r.s.ok[r.s.shown()])), **report.wanted(r.s, r.form)); r.cards[k] = dict(c, page=page)
         if d.get('words') is True: return r.cards[k]['page']
         return dict({n: v for n, v in r.cards[k].items() if n != 'page'}, film=film.own(r.s, r.s.MX[r.s.ok[r.s.shown()]])['base'])
 def reports(d):

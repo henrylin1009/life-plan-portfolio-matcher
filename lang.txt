@@ -882,8 +882,8 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 {n} 歲運氣差有 || Bad luck at age {n}
 壞的一年少跌 {$} || {$} less lost in a bad year
 每年多領 {$} || {$} more paid out a year
-每少跌 1 元，要少賺約 {n} 元，你還是選少跌。 || Each dollar less in falls cost about {n} dollars of growth, and you still chose to fall less.
-每多跌 1 元，能多賺約 {n} 元，你選了多賺。 || Each extra dollar of falls brought about {n} dollars of growth, and you chose growth.
+每少跌 1 元，要少賺約 {n} 元，你還是選少跌。 || Each dollar less in falls cost about ${n} of growth, and you still chose to fall less.
+每多跌 1 元，能多賺約 {n} 元，你選了多賺。 || Each extra dollar of falls brought about ${n} of growth, and you chose growth.
 每年多領 1 元，以後要少約 {n} 元，你還是選多領。 || Each extra dollar a year cost about {n} dollars later, and you still chose more each year.
 每年少領 1 元，以後能多約 {n} 元，你選了以後多。 || Each dollar less a year brought about {n} dollars later, and you chose later.
 少跌和多領只能選一個，這次你選少跌。 || Fall less or get more paid out: here you chose to fall less.
@@ -986,8 +986,8 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 客戶想多領一點配息。 || Likes more dividends.
 客戶沒有很在意配息。 || Doesn't care much about dividends.
 客戶覺得有一點配息就好。 || A few dividends are enough.
-每少跌 1 元，要少賺約 {n} 元，客戶還是選少跌。 || Each dollar less in falls cost about {n} dollars of growth, and the client still chose to fall less.
-每多跌 1 元，能多賺約 {n} 元，客戶選了多賺。 || Each extra dollar of falls brought about {n} dollars of growth, and the client chose growth.
+每少跌 1 元，要少賺約 {n} 元，客戶還是選少跌。 || Each dollar less in falls cost about ${n} of growth, and the client still chose to fall less.
+每多跌 1 元，能多賺約 {n} 元，客戶選了多賺。 || Each extra dollar of falls brought about ${n} of growth, and the client chose growth.
 每年多領 1 元，以後要少約 {n} 元，客戶還是選多領。 || Each extra dollar a year cost about {n} dollars later, and the client still chose more each year.
 每年少領 1 元，以後能多約 {n} 元，客戶選了以後多。 || Each dollar less a year brought about {n} dollars later, and the client chose later.
 少跌和多領只能選一個，這次客戶選少跌。 || Fall less or get more paid out: here the client chose to fall less.
@@ -1382,7 +1382,6 @@ AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text 
 100 次裡，大筆的錢 || times in 100, for the big sums
 到 {n} 歲付完{x}以前 || until {x} is paid at {n}
 不到 1 次不夠 || short less than 1 time
-約 {n} 次不夠 || short about {n} times
 退休前最後一年每月的收入 || Monthly pay in the last year before retiring
 開始有收入的年紀 || Age when pay starts
 剛開始每月的收入 || First monthly pay
@@ -1396,3 +1395,26 @@ AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text 
 今天或這一分鐘用得太多了，請晚一點再試。 || Too many tries for now. Please try again later.
 現在太多人在用，請晚一點再試。 || Too many people are using it right now. Please try again later.
 不能從這裡打開 || This can't be opened from here
+這些數字不含想要的{x}。 || These numbers leave out what you only want: {x}.
+連它一起算，100 次裡有 {n} 次付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid {n} times in 100, and at age {n2} there is typically {$} left.
+連它一起算，100 次裡不到 1 次付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid less than 1 time in 100, and at age {n2} there is typically {$} left.
+連它們一起算，100 次裡有 {n} 次付得出來，{n2} 歲一般剩 {$}。 || With them counted too, everything can be paid {n} times in 100, and at age {n2} there is typically {$} left.
+連它們一起算，100 次裡不到 1 次付得出來，{n2} 歲一般剩 {$}。 || With them counted too, everything can be paid less than 1 time in 100, and at age {n2} there is typically {$} left.
+還沒到 {n} 次，不夠穩。 || That is under {n}, so it is not safe enough.
+上面的數字裡，房租算成一直付下去。 || In the numbers above, rent goes on to the end.
+想要的，上面都沒有算進去 || what is only wanted, not counted in any number above
+{x}，{n} 歲：付得出來，後面也夠用的，100 種裡有 {n2} 種。 || {x} at {n}: you can pay for it and still have enough later in {n2} of 100 futures.
+{x}，{n} 歲：付得出來，後面也夠用的，100 種裡全部都夠。 || {x} at {n}: you can pay for it and still have enough later in all 100 futures.
+{x}，{n} 歲：付得出來，後面也夠用的，100 種裡不到 1 種。 || {x} at {n}: you can pay for it and still have enough later in less than 1 of 100 futures.
+100 種未來裡，你有 100 種都夠用 || In all 100 futures, you have enough
+全部放現金，100 種未來裡有 100 種夠用，所以投資多少是喜好，不是需要。 || All in cash, all 100 futures have enough, so how much to invest is a matter of taste, not need.
+只放現金，100 次裡 100 次夠用。 || Cash alone is enough every time.
+全部放現金，100 次裡 100 次夠用。 || All cash is enough every time.
+一定要付的錢，100 次裡約 {n} 次付不出來。 || What you must pay goes unpaid about {n} time(s) in 100.
+測試版。 || Beta.
+請不要填真實資料。 || Please do not enter real personal details.
+約 {n} 次不夠 || short about {n} time(s)
+0 次不夠 || never short
+買了就不用再付房租，所以沒有比較緊。 || Once the home is bought there is no more rent, so it is no tighter.
+連它一起算，100 次裡每一次都付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid every time, and at age {n2} there is typically {$} left.
+連它們一起算，100 次裡每一次都付得出來，{n2} 歲一般剩 {$}。 || With them counted too, everything can be paid every time, and at age {n2} there is typically {$} left.

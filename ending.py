@@ -17,7 +17,8 @@ def aged(s, y): return f'{y} 歲' if s.c.get('age') else f'第 {y} 年'
 def event(s, y):
     """The big thing that must be paid at that age, if it is one."""
     c = s.c; names = c.get('names') or []; return next((names[j] for j, n in enumerate(c['needs']) if n['must'] and n['year']+(c.get('age') or 0) == y and j < len(names)), None)
-def times(part): v = part*100; return '不到 1 次' if v < 1 else f'約 {v:.0f} 次'
+def missed(part): return int(np.ceil(part*100-1e-9))              # 100 minus the times that are enough, which are rounded down: the two always add up
+def times(part): k = missed(part); return f'約 {k} 次' if k else '0 次'
 def changes(s):
     """One thing changed at a time, the same portfolio: [(words, client)]. Only what this client has."""
     c = s.c; Y = c['years']; out = []; stop = next((i['end'] for i in c['ins'] if i.get('pay') and i['end'] < Y), None)
@@ -86,7 +87,7 @@ def lives(s, row):
     z = spans.Side(s, row); at = spans.steps(s, range(0, c['years']*12+1, 12)); low = {k: np.percentile(spans.before_paying(s, z, k-1), spans.LUCK) for k, pre in at if pre}      # just before a big sum is paid, from the same futures
     path = [[round(float(low[k][i])) if pre else l[k//12] for k, pre in at] for i, l in enumerate(fan)]
     return dict(at=[k/12 for k, _ in at], path=path, spend=spans.spend(s, c['years']), gone=spans.empty(s, np.percentile(z.v, 10, axis=0)), fan=fan, look=L, when=say.when(s, L), three=[say.big(l[L]) for l in fan], end=[say.big(l[-1]) for l in fan], last=say.when(s, c['years']), big=big, stop=spans.stop(s) or None)
-def make(s, row): tr = trouble(s, row); return dict(trouble=tr and dict(tr, says=times(tr['part']), **({'usual_says': aged(s, tr['usual']), 'first_says': aged(s, tr['first']), 'span': aged(s, tr['low'])+(event(s, tr['low']) or '') if tr['low'] == tr['high'] else f'{tr["low"]} 到 {tr["high"]} 歲' if s.c.get('age') else f'第 {tr["low"]} 到 {tr["high"]} 年'} if tr['count'] else {})), best=best(s, row, tr), weak=weakest(s, row, tr), lives=lives(s, row))
+def make(s, row): tr = trouble(s, row); return dict(trouble=tr and dict(tr, k=missed(tr['part']), says=times(tr['part']), **({'usual_says': aged(s, tr['usual']), 'first_says': aged(s, tr['first']), 'span': aged(s, tr['low'])+(event(s, tr['low']) or '') if tr['low'] == tr['high'] else f'{tr["low"]} 到 {tr["high"]} 歲' if s.c.get('age') else f'第 {tr["low"]} 到 {tr["high"]} 年'} if tr['count'] else {})), best=best(s, row, tr), weak=weakest(s, row, tr), lives=lives(s, row))
 def back_for(s):
     """What should bring the client back, in their own things."""
     c = s.c; names = [n for n in dict.fromkeys(c.get('names') or [])][:2]; out = ['收入或每月花費變了很多']+[f'{n}的時間或價錢變了' for n in names]

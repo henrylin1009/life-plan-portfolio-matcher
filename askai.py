@@ -366,13 +366,14 @@ def musts(s, r):
     """For each big thing that must be paid in one go: how often there is not enough in that year, with this portfolio."""
     _, year, _ = E.fates(S.futures(s.e['years']), s.MX[r], s.e); out = {}
     for j, n in enumerate(s.c['needs']):
-        if n['must'] and j < len(s.c.get('names') or []): v = 100*float(((year > 0) & (year <= n['year']+1)).mean()); out[f'到 {(s.c.get("age") or 0)+n["year"]} 歲付完{s.c["names"][j]}以前'] = '不到 1 次不夠' if v < 1 else f'約 {round(v)} 次不夠'
+        if n['must'] and j < len(s.c.get('names') or []): out[f'到 {(s.c.get("age") or 0)+n["year"]} 歲付完{s.c["names"][j]}以前'] = ending.times(float(((year > 0) & (year <= n['year']+1)).mean()))+'不夠'
     return out
 def shown(s, page):
     """What the page knows already."""
     r = int(s.ok[s.shown()]); t = page.get('trouble') or {}; l = page['lives']; out = {'組合': held(s, r), **({'最大的弱點': page['weak']['title']+page['weak']['text']} if page['weak'].get('kind') != 'fall' else {'最大的弱點': '壞的那一年會跌'}), f'{l["when"]}，運氣差、普通、運氣好': l['three'], f'{l["last"]}，運氣差、普通、運氣好': l['end']}
     if t: out['從現在到最後，100 次裡付不出一定要付的錢'] = t['says']
     if t.get('count'): out['這些不夠，多半發生在'] = t['span']
+    if page.get('together'): out['想要的，上面都沒有算進去'] = page['together']['all']+page['together']['low']
     if (m := musts(s, r)): out['100 次裡，大筆的錢'] = m
     if page.get('best'): out['改一件事'] = page['best']['title']+page['best']['more']
     if page.get('dip'): d = page['dip']; out['整段路最深的一次跌，20 種未來有 1 種會這樣'] = f'{d["top"]}會剩 {d["left"]}，約 {d["whole"]}回到原來'
