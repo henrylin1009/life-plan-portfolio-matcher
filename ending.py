@@ -76,9 +76,9 @@ def weakest(s, row, tr):
             r = int(max(j, key=lambda r: F[r, 0])); o = end(r); lost = 1-e['end']/max(o['end'], 1.)
             if lost >= LOST: got.append((min(lost/LOST/2, 2.), dict(kind='pay', title='多領的配息，是用以後的成長換的。', text=f'配息和利息一年 {f[4]*100:.1f}%。{when}一般會有 {say.big(e["end"])}，起伏差不多但配息少一點的，會有 {say.big(o["end"])}。', facts={'弱點': '配息多，但長得比較少', '每年配息和利息': f'{f[4]*100:.1f}%', f'{when}一般會有': say.big(e['end']), '起伏差不多、配息少一點的組合會有': say.big(o['end'])})))
     if must and tr['count']:
-        got.append((tr['part']/.05, dict(kind='age', title=f'如果會不夠，多半是 {aged(s, tr["usual"])}{event(s, tr["usual"])+"的時候" if event(s, tr["usual"]) else "前後"}。' if tr['share'] > .5 else '有些未來裡，錢會不夠。', text=f'100 次裡{times(tr["part"])}，一定要付的錢會付不出來，最早是 {aged(s, tr["first"])}。', facts={'弱點': '老了以後錢可能不夠', '100 次裡付不出一定要付的錢': times(tr['part']), '最早的年紀': aged(s, tr['first']), '最常見的年紀': aged(s, tr['usual'])})))
+        got.append((max(tr['part']/.05, 9.*(tr['part'] >= .01)), dict(kind='age', title=f'如果會不夠，多半是 {aged(s, tr["usual"])}{event(s, tr["usual"])+"的時候" if event(s, tr["usual"]) else "前後"}。' if tr['share'] > .5 else '有些未來裡，錢會不夠。', text=f'100 次裡{times(tr["part"])}，一定要付的錢會付不出來，最早是 {aged(s, tr["first"])}。', facts={'弱點': '老了以後錢可能不夠', '100 次裡付不出一定要付的錢': times(tr['part']), '最早的年紀': aged(s, tr['first']), '最常見的年紀': aged(s, tr['usual'])})))
     b = 10*(1+min(float(f[9]), 0)); got.append((.0, dict(kind='fall', title='最大的弱點，是壞的那一年。' if b < 9.95 else '沒有明顯的弱點，但是長得慢。', text=f'10 年裡大約 1 次，10 萬會剩 {b:.1f} 萬。' if b < 9.95 else f'{when}一般會有 {say.big(e["end"])}。', facts={'弱點': '壞的一年會跌' if b < 9.95 else '幾乎不跌，但長得慢', '10 年裡大約 1 次，10 萬會剩': f'{b:.1f} 萬', f'{when}一般會有': say.big(e['end'])})))
-    got.sort(key=lambda g: -g[0]); return dict(got[0][1], all=[(g['kind'], round(v, 2)) for v, g in got])
+    got.sort(key=lambda g: -g[0]); return dict(got[0][1], all=[(g['kind'], round(v, 2)) for v, g in got], others=[dict(title=g['title'], text=g['text']) for v, g in got[1:] if v >= .4])
 def lives(s, row):
     """The three lines to the end, the three amounts when the pay stops, and the big things on the way."""
     c = s.c; L = say.look(s); fan = say.fan(s, say.lines(s, row)); big = []; names = c.get('names') or []
@@ -125,8 +125,7 @@ def wrong_en(t, known):
     if (x := spans.nums(t)-known): return f'these numbers were not given to you: {", ".join(f"{v:g}" for v in sorted(x))}'
 def tell(person, weak, tongue='zh'):
     EN = tongue == 'en'; tr = lang.deep if EN else (lambda v: v)
-    person = {k: v for k, v in person.items() if k not in ('每一題', '問過的')}
-    ask = json.dumps(tr(dict(客戶紀錄=person, 弱點=dict(一句話=weak['title'], 說明=weak['text'], **{k: v for k, v in weak['facts'].items() if k != '弱點'}))), ensure_ascii=False); known = spans.nums(ask) | {1., 2., 3.}; own = spans.nums(json.dumps(tr([weak['title'], weak['text'], weak['facts'], person.get('客戶的情況（今天的錢）'), person.get('客戶在聊天說過的話（原文）')]), ensure_ascii=False)) | {1., 2., 3.}; out = {}; bad = ''; must = spans.nums(json.dumps(tr(list(weak['facts'].values())), ensure_ascii=False))
+    ask = json.dumps({'client record' if EN else '客戶紀錄': person, **tr(dict(弱點=dict(一句話=weak['title'], 說明=weak['text'], **{k: v for k, v in weak['facts'].items() if k != '弱點'})))}, ensure_ascii=False); known = spans.nums(ask) | {1., 2., 3.}; own = spans.nums(json.dumps([tr([weak['title'], weak['text'], weak['facts']]), person], ensure_ascii=False)) | {1., 2., 3.}; out = {}; bad = ''; must = spans.nums(json.dumps(tr(list(weak['facts'].values())), ensure_ascii=False))
     for turn in range(2):
         try: got = json.loads(re.search(r'\{.*\}', ai.ask(HOW_EN if EN else HOW, ask+bad, tokens=700, form=FORM), re.S)[0])
         except (TypeError, ValueError, AttributeError): got = {}

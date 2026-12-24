@@ -185,7 +185,7 @@ def as_form(c):
 
 class Session:
     """like: another talk with the same answers, whose tastes are kept (used by "what if")."""
-    def __init__(self, client, seed=1, R=None, like=None): self.c = client; self.seed = seed; self.R = R; self.like = like; self.log = []; self.now = None; self.gap = None; self.ok = []; self.known = {}; self.pinch = {}; self.idle = None; self.before = []; self.done = self.extra = False; self.crash = None; self.doubts = []; self.fine = self.told = self.who = False; self.rounds = self.more = 0; self.cap = None
+    def __init__(self, client, seed=1, R=None, like=None): self.c = client; self.seed = seed; self.R = R; self.like = like; self.log = []; self.now = None; self.gap = None; self.ok = []; self.known = {}; self.pinch = {}; self.idle = None; self.before = []; self.done = self.extra = False; self.crash = None; self.doubts = []; self.fine = self.told = self.who = False; self.rounds = self.more = 0; self.cap = self.no = None
     def run(self, tick=None, table=None, stage=lambda text: None):
         """The slow part. True = something is reachable, False = see gap. table: the big table if it was already worked out. stage: told what is being done now."""
         self.MX = E.build_mixes()
@@ -194,7 +194,7 @@ class Session:
         stage('talk' if len(self.ok) else 'gap')
         self.cash = float(E.surest(self.F[(self.MX[:, 3] > .999).argmax()])); may = E.allowed(self.MX, self.e) & (-self.F[:, 3] <= self.e.get('max_fall', 1.)); v = float(np.floor(np.where(may, E.surest(self.F), 0).max()*100+1e-6)/100); self.best = v if v >= .5 else None
         if len(self.ok):
-            self.V = E.seen(self.F).copy(); self.t = E.Talk(self.f, self.ok, self.seed); self.V[:, 2] *= E.has_need(self.e); self.G = None; self.mine = self.at = None; self.stay = False; self.kept = self.shaky = False; self.t.way = E.three; self.x = E.steps(self.V, self.c['money'])
+            self.V = E.seen(self.F).copy(); self.t = E.Talk(self.f, self.ok, self.seed); self.V[:, 2] *= E.has_need(self.e); self.G = None; self.mine = self.at = self.wish = None; self.stay = False; self.kept = self.shaky = False; self.t.way = E.three; self.x = E.steps(self.V, self.c['money'])
             if self.like: self.t.lp = self.like.t.lp.copy(); self.log = self.like.log; self.crash = self.like.crash; self.done = True      # the same possible people in the same order, so what was learned still fits
         if self.zone > 1: at = [j for j, n in enumerate(self.c['needs']) if n['must']]; self.gap = {re.sub(r'^need(\d+)', lambda m: f'need{at[int(m[1])]}', k): v for k, v in self.fix_card().items()}      # the card counts only the needs, the page counts the goals too
         self.total = int(may.sum()); self.R = None; return len(self.ok) > 0
@@ -267,7 +267,7 @@ class Session:
         if self.now: return self.now
         if self.done and not self.extra: return None
         t, F, x = self.t, self.V, self.x
-        if self.mine is None and not self.log and (pair := t.yield_pair()):            # everyone starts with yield: more cash every year, less money at the end
+        if self.at is None and not self.log and (pair := t.yield_pair()):            # without a first pick, start with yield: more cash every year, less money at the end
             a, b = (int(self.ok[k]) for k in pair); s = T.yield_question((F[a, 3]-F[b, 3])*self.e['money'], np.exp(F[b, 0])-np.exp(F[a, 0]), self.e['years']); d = np.zeros(4); d[[0, 3]] = (x[a]-x[b])[[0, 3]]
             self.now = dict(n=1, pair=pair, a=a, b=b, here=False, up=[3], down=[0], d=d, text=s, part=True); return self.now
         first = 1.25 if self.log else FIRST; pair, gain = t.next_question('短期跌' if self.extra else self.log[-1]['why'] if self.log else None, self.mine if not self.log else None, apart=first)
@@ -284,17 +284,17 @@ class Session:
         for n, y in self.years(): lo, mid = s['left'][:, y-1]; out[n[0]+'一般'] = f'{y} 年後一般有 {T.money(mid)}'; out[n[0]+'差'] = f'{y} 年後運氣差時剩 {T.money(lo)}'
         if E.has_need(c): out['gap'] = f'運氣差時，最緊那刻（大約第 {self.tight(row)} 年）的錢'+('剛好夠' if (g := T.show(2, self.V[row])) == '剛好' else '比需要的'+g)
         return {**out, '配息': f'每年配息 {f[4]*100:.1f}%，照現在的錢約 {f[4]*c["money"]:,.0f} 元', '跌兩成': f'途中跌超過兩成的機會是 {s["fifth"]*100:.0f}%', '回本': f'跌下去以後，最久一般要 {s["under"]:.1f} 年才回到原來的高點'}
-    def save(self): self.before.append(dict(kept=self.kept, shaky=self.shaky, mine=self.mine, at=self.at, stay=self.stay, heard=self.t.picked, final=self.final, guessed=self.guessed, picked=self.picked, first=self.first, fell=self.fell, back=self.back, lp=self.t.lp.copy(), asked=list(self.t.asked), log=list(self.log), now=self.now, done=self.done, extra=self.extra, crash=self.crash, asked_goal=self.asked_goal, took=self.took, fine=self.fine, told=self.told, who=self.who, rounds=self.rounds, more=self.more, cap=self.cap))
+    def save(self): self.before.append(dict(kept=self.kept, shaky=self.shaky, mine=self.mine, at=self.at, wish=self.wish, stay=self.stay, heard=self.t.picked, final=self.final, guessed=self.guessed, picked=self.picked, first=self.first, fell=self.fell, back=self.back, lp=self.t.lp.copy(), asked=list(self.t.asked), log=list(self.log), now=self.now, done=self.done, extra=self.extra, crash=self.crash, asked_goal=self.asked_goal, took=self.took, fine=self.fine, told=self.told, who=self.who, rounds=self.rounds, more=self.more, cap=self.cap, no=self.no))
     def board(self):
         """The picture to pick on, place by place: row numbers in ok."""
         if self.G is None: self.G = E.board(self.F[self.ok], self.MX[self.ok])
         return self.G
     def pick(self, at):
-        """The client's first pick on the picture. It counts as one answer, and the first question is about it."""
-        G = self.board()
+        """The client's first pick on the picture, made over every mix that is allowed, whatever the plan can carry. It counts as one answer about taste. wish: its row. mine: its place among the safe ones, None when it is not one of them."""
+        import plan; G = plan.board(self)
         if not (isinstance(at, list) and len(at) == 2 and all(type(v) is int and 0 <= v < n for v, n in zip(at, G.shape))): raise Bad('at', '請在圖上點一個位置')
         if self.log or self.now: raise Bad('at', '已經開始比了')
-        self.save(); self.t.hear(G, at); self.at = at; self.mine = int(G[tuple(at)])
+        self.save(); plan.hear(self, at); self.at = at; self.wish = int(G[tuple(at)]); k = np.flatnonzero(self.ok == self.wish); self.mine = int(k[0]) if len(k) else None
     def place(self, j):
         """Where a portfolio is on the picture: the place that looks most like it."""
         G = self.board(); F = self.F[self.ok]; d = lambda k: (F[G, k]-F[j, k])/max(np.ptp(F[:, k]), 1e-9); return [int(v) for v in np.unravel_index((d(8)**2+d(4)**2+.05*(G != j)).argmin(), G.shape)]

@@ -646,8 +646,10 @@ class Talk:
     """What is learned from the taps: the weights of the terms of one formula."""
     def __init__(self, f, ok, seed=0, n=3000):
         self.way = grades; self.picked = False; self.rng = r = np.random.default_rng(seed); self.f = f; self.ok = ok; W = self.tastes = np.ones((n, 6)); W[:, 1] = CALM_TOP*r.uniform(0, 1, n)**CALM; W[:, 2] = r.uniform(0, 1, n)*(r.random(n) >= NO_YIELD); W[:, 3] = NICE*bool(points(f['client'], False)); W[:, 4] = BAD_END; W[:, 5] = np.exp(r.normal(0, 1, n))*(r.random(n) >= NO_EXTRA)*(f['client']['goal'] > 0)
-        X = terms(f, ok); U = W @ X.T; size = np.maximum(np.ptp(U, 1), 1e-9)[:, None]; self.S = U/size; self.part = W[:, [0, 2]] @ X[:, [0, 2]].T/size; self.lp = np.zeros(n) if f['client'].get('nerve') is None else NERVE[f['client']['nerve']]*(W[:, 1]-W[:, 1].mean())/W[:, 1].std(); self.asked = []      # part: the score when only the money and the yield are told
+        X = terms(f, ok); U = W @ X.T; size = np.maximum(np.ptp(U, 1), 1e-9)[:, None]; self.S = U/size; self.X, self.size = X, size; self.lp = np.zeros(n) if f['client'].get('nerve') is None else NERVE[f['client']['nerve']]*(W[:, 1]-W[:, 1].mean())/W[:, 1].std(); self.asked = []
         top = np.unique(self.S.argmax(1)); self.pool = np.unique(np.r_[top, self.rng.choice(len(ok), min(250, len(ok)), replace=False)])
+    @property
+    def part(self): return self.tastes[:, [0, 2]] @ self.X[:, [0, 2]].T/self.size      # the score when only the money and the yield are told. Seldom asked for and large, so not kept
     def yield_pair(self):
         """The first question for everyone: two real portfolios, the new one with more yield and a lower middle end, as alike as possible in everything else. None = there is no such pair."""
         F = self.f['table'][self.ok]; k = np.arange(len(F)) if len(F) < 700 else np.random.default_rng(0).choice(len(F), 700, replace=False); d = lambda v: v[k][:, None]-v[k][None]; more, less = d(F[:, 4]), d(F[:, 0])

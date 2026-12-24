@@ -4,9 +4,10 @@ from concurrent.futures import ThreadPoolExecutor
 import engine as E, session as S
 
 SOME = 40; FEW = 10; OWN = 60; MIXES = 24
+def today(V, c): return V/(1+c.get('grow', 0.))**np.arange(V.shape[1])      # money in today's money
 def tidy(v): return [[float(f'{q:.4g}') for q in p] for p in v]
 def group(R, w, c, take, name=None):
-    V, year, _ = E.fates(R, np.asarray(w, float), c); at = np.linspace(0, len(V)-1, take).round().astype(int)
+    V, year, _ = E.fates(R, np.asarray(w, float), c); V = today(V, c); at = np.linspace(0, len(V)-1, take).round().astype(int)
     late = year[year > 0]; return dict(name=name, ok=int((year == 0).sum()), of=len(V), safe=bool((year == 0).mean() >= c.get('sure', .9)-1e-9), paths=tidy(V[at]), fail=year[at].tolist(), when=int(np.median(late)) if len(late) else 0), V
 def tries(client):
     """For the light page while the big table is being worked out: a few portfolios with a name, then more of them, evenly from the list."""
@@ -15,9 +16,9 @@ def tries(client):
         w = np.array(w); i = np.abs(MX-w).sum(1).argmin()
         if np.abs(MX[i]-w).sum() > 1e-9 or (n != '全部現金' and not may[i]): continue
         g, V = group(R, w, c, SOME, n); out.append(g); top = max(top, float(np.percentile(V.max(1), 60)))
-    rows = np.flatnonzero(may); rows = rows[np.random.default_rng(7).permutation(len(rows))[:MIXES]]
+    rows = np.flatnonzero(may); rows = rows[np.random.default_rng(7).permutation(len(rows))[:MIXES]]; rows = rows[np.argsort(MX[rows][:, [0, 1, 4, 5]].sum(1), kind='stable')]      # fewest stocks first, like the dots
     more = [group(R, MX[i], c, FEW)[0] for i in rows]
-    return dict(groups=out, more=more, need=E.need_years(c), top=max(top, max(E.need_years(c)), c['money'])*1.1)
+    return dict(groups=out, more=more, must=bool(E._items(c)[0]['line'].any()), top=max(top, c['money'])*1.1)
 def span(s, n=60):
     """How the usual money moves, over all the portfolios that hold: the lowest, the middle and the highest of their usual lines, every year. n of them, evenly from the lowest to the highest end, both ends always in."""
     if not len(s.ok): return None
@@ -29,11 +30,11 @@ def settle(s):
     may = E.allowed(s.MX, s.e) & (-s.F[:, 3] <= s.e.get('max_fall', 1.)); i = int(np.where(may, E.surest(s.F), -1).argmax()); return dict(span=None, count=len(s.ok), best=own(s, s.MX[i])['base'])
 def board(s):
     """Everything the picture to pick on needs, worked out once: moving the finger only changes what is shown. For each portfolio on it: the mix, the numbers, the money every year (bad luck, usual, good luck) and some of its futures."""
-    G = s.board(); cells, at = np.unique(G, return_inverse=True); R = S.futures(s.e['years']); m = s.e['money']
+    import plan; G = plan.board(s); cells, at = np.unique(G, return_inverse=True); R = S.futures(s.e['years']); m = s.e['money']; c = plan.bare(s); F = plan.alone(s.e['years'])
     def one(j):
-        r = int(s.ok[j]); V, year, _ = E.fates(R, s.MX[r], s.e); f = s.F[r]; k = np.arange(20)*(len(V)//20); return dict(w=[round(float(v), 2) for v in s.MX[r]], bad=round(float(-f[9]*m)), fall=round(float(-f[9])*100, 1), pay=round(float(f[4]*m)), lines=tidy(np.percentile(V, [10, 50, 90], axis=0)), paths=[[float(f'{q:.3g}') for q in p] for p in V[k]], fail=year[k].tolist())
+        r = int(j); V, year, _ = E.fates(R, s.MX[r], c); f = F[r]; k = np.arange(20)*(len(V)//20); return dict(w=[round(float(v), 2) for v in s.MX[r]], bad=round(float(-f[9]*m)), fall=round(float(-f[9])*100, 1), pay=round(float(f[4]*m)), lines=tidy(np.percentile(V, [10, 50, 90], axis=0)), paths=[[float(f'{q:.3g}') for q in p] for p in V[k]], fail=year[k].tolist())
     with ThreadPoolExecutor(4) as pool: rows = list(pool.map(one, cells))
-    return dict(size=list(G.shape), at=at.reshape(G.shape).tolist(), rows=rows, years=s.e['years'], need=E.need_years(s.e), count=len(s.ok))
+    return dict(size=list(G.shape), at=at.reshape(G.shape).tolist(), rows=rows, years=s.e['years'], count=len(np.unique(G)), F=F[cells])
 def own(s, w):
     """One portfolio and its own futures. The share that fails among the lines is the true share. draws: futures taken at random, for "one more future"."""
     R = S.futures(s.e['years']); out = {}

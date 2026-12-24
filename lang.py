@@ -3,7 +3,7 @@ In a line {$} is an amount, {n} a number, {x} anything, which is looked up again
 import functools, os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); ZH = re.compile('[\u3400-\u9fff]')
 def table(): return [tuple(p.strip(' ') for p in l.rstrip('\n').split('||')) for l in open(os.path.join(HERE, 'lang.txt'), encoding='utf-8') if '||' in l and l[0] != '#']
-KIND = {'$': r'(-?\$?[\d,]+(?:\.\d+)?[KM]?(?: ?萬元?| ?元)?)', 'n': r'([\d,]+(?:\.\d+)?)', 'x': r'([^。；]+?)'}
+KIND = {'$': r'(-?\$?[\d,]+(?:\.\d+)?[KM]?(?: ?萬元?| ?元)?)', 'n': r'([\d,]+(?:\.\d+)?)', 'x': r'((?!萬|元)[^。；]*?[^。；，、：])'}
 def build():
     whole = {}; rules = []
     for zh, en in table():

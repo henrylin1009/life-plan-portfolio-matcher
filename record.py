@@ -38,7 +38,7 @@ def make(s, chat=(), form=None):
     out = {}
     if chat: out['客戶在聊天說過的話（原文）'] = [t[:400] for t in chat][:20]
     out['客戶的情況（今天的錢）'] = situation(s, form)
-    if s.mine is not None: out['一開始憑感覺挑的'] = held(s, int(s.ok[s.mine]))
+    if s.wish is not None: out['一開始憑感覺挑的，還沒看計畫'] = held(s, s.wish)
     past = []
     for q in s.log:
         l, r = spans.sides(s, q['a'], q['b']); y = q['y']; left = (q['a'] if y == 4 else q['b']) == l; name = ('比較穩', '比較衝') if s.F[r, 8] >= 1.25*s.F[l, 8] or abs(s.F[l, 4]-s.F[r, 4]) < .01 else ('配息較少', '配息較多') if s.F[l, 4] < s.F[r, 4] else ('配息較多', '配息較少'); got = '差不多，選不出來' if y == 5 else f'選了{"左邊" if left else "右邊"}，{name[0 if left else 1]}的那個'

@@ -15,7 +15,7 @@ def why(s):
     if s.stay or s.took is not None: return dict(kind='own', title='這是你自己選的組合。', text=f'你比了 {len(s.log)} 次，最後換回一開始挑的那個。' if s.stay else '你看過兩個以後，換成了這一個。')
     if p: k, w, n, b = p; return dict(kind='steady', title=f'你{"兩" if n == 2 else n if n > 10 else TEN[n]}次都選了，{GOOD[k]}的那邊。' if w == n else f'你選了 {n} 次，有 {w} 次選{GOOD[k]}的那邊。', text=f'為了這個，你接受{COST[b]}。')
     if n: a, b = got[-1]; return dict(kind='mixed', title='你沒有一直選同一邊。', text=f'選了 {n} 次，各有取捨。最近一次，你選了{GOOD[a]}，接受{COST[b]}。')
-    if s.log: return dict(kind='same', title='兩邊對你來說，都差不多。', text='所以主要照你一開始在圖上挑的位置。' if s.mine is not None else '所以照你的情況，選整體比較好的那個。')
+    if s.log: return dict(kind='same', title='兩邊對你來說，都差不多。', text='所以主要照你一開始在圖上挑的位置。' if s.at is not None else '所以照你的情況，選整體比較好的那個。')
     return dict(kind='one', title='照你的情況，適合的不多。', text='所以沒有讓你比，直接看這一個。' if len(s.ok) == 1 else '你沒有比，所以照你的情況選。')
 def trade(s):
     """The learned taste as one trade: how much more is usually wanted at the end for a bad year that loses 2% of the account more. Read off the safe portfolios: how a deeper bad year goes with swings and bad luck there. None = they hardly differ."""
@@ -28,8 +28,8 @@ def trade(s):
         t = s.sides(q['a'], q['b'], q['n']) if q['y'] != 5 else None
         if t and {t[0]['kind'], t[1]['kind']} == {'end', 'fall'}: k = 0 if q['y'] in (0, 1, 4) else 1; example = f'例如你選過「{t[k]["good"]}」，沒有選「{t[1-k]["good"]}」。'; break
     return dict(text=f'大概是：壞的一年多跌 {near(step*m)}，第 {Y} 年底一般要多 {much}，你才覺得划算。', example=example)
-def worst(s, row):
-    """Which of the client's own guesses moves the chance of paying most, when each is a little worse. None = nothing stands out."""
+def ways(s, row):
+    """Each of the client's own numbers a little worse, one at a time: how much the chance of paying everything drops, the heaviest first, and the chance as it is."""
     e = s.e; R = S.futures(e['years']); w = s.MX[row]; Y = e['years']; pay = [i for i in e['ins'] if i.get('pay')]; stop = max((i['end'] for i in pay if i['end'] < Y), default=0); up = (1+e.get('ahead', 0.))**9; way = []
     if not E._items(e)[0]['line'].any(): return None
     def later(i):
@@ -43,7 +43,12 @@ def worst(s, row):
         cut = lambda n: {**n, 'start': n['start']-2 if n['start'] == stop else n['start'], 'end': n['end']-2 if n['end'] == stop else n['end']}; fit = lambda n: {**n, 'shape': [q for q in n['shape'] if q[0] <= n['end']]} if n.get('shape') else n
         if all(cut(n)['end'] > cut(n)['start'] and (not n.get('shape') or n['start'] != stop) for n in e['ins']+e['outs']): way.append(('ret', '早兩年停下來', {**e, 'ins': [fit(cut(n)) for n in e['ins']], 'outs': [fit(cut(n)) for n in e['outs']]}))
     if any(o['start'] == 0 for o in e['outs']): way.append(('out', ('現在' if stop else '每月')+'的花費多一成', {**e, 'outs': [{**o, 'monthly': o['monthly']*1.1} if o['start'] == 0 else o for o in e['outs']]}))
-    ok = lambda c: float((E.fates(R, w, c)[1] == 0).mean()); base = ok(e); got = sorted(((base-ok(c), k, t) for k, t, c in way), key=lambda g: -g[0]); guess = set(s.c.get('guess') or [])
+    ok = lambda c: float((E.fates(R, w, c)[1] == 0).mean()); base = ok(e); return sorted(((base-ok(c), k, t) for k, t, c in way), key=lambda g: -g[0]), base
+def worst(s, row):
+    """Which of the client's own guesses moves the chance of paying most, when each is a little worse. None = nothing stands out."""
+    found = ways(s, row)
+    if found is None: return None
+    got, base = found; guess = set(s.c.get('guess') or [])
     if not got or got[0][0] < .02: return None
     if (mine := [g for g in got if g[1] in guess and g[0] >= .02]): g = mine[0]
     elif len(got) > 1 and got[0][0] < 1.25*got[1][0]: return None
@@ -93,6 +98,7 @@ def others(s, mine):
     if 3 in (s.e.get('avoid') or []): W, name = [], []
     for n, j in (('穩一點', calm), ('你的', mine), ('冒險一點', bold), ('照你的回答' if s.stay else '你一開始挑的', other)):
         if j is not None: W.append(s.MX[ok[j]]); name.append(n)
+    if s.mine is None and s.wish is not None: W.append(s.MX[s.wish]); name.append('你一開始挑的')      # not one of the safe ones
     full = [w for t, w in E.ready_mixes(s.e.get('avoid') or []) if t == 10]
     if full: W.append(full[0]); name.append('全部股票')
     W = np.array(W); keep = [k for k, w in enumerate(W) if name[k] == '你的' or np.abs(w-s.MX[ok[mine]]).sum() > 1e-6]; W, name = W[keep], [name[k] for k in keep]; f = E.simulate(S.futures(s.e['years']), W, s.e); good = set(E.filter_feasible(f, s.e, W)); me = f[name.index('你的')]; Y = s.e['years']; must = E._items(s.e)[0]['line'].any(); out = []

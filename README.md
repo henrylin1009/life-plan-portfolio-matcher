@@ -1,13 +1,13 @@
 # Portfolio preference demo
 
-A small web app that helps a made-up client see which mix of funds could suit them. The client answers up to six questions with sliders, checks the plan as blocks on one picture, compares a few pairs of portfolios, and gets one mix with the reasons for it. The page is in English, with a button for Traditional Chinese.
+A small web app that helps a made-up client see which mix of funds could suit them. The client answers up to six questions with sliders, checks the plan as blocks on one picture, sees whether the plan holds and which portfolios fit, compares a few pairs, and gets one mix with the reasons for it and two short reports. The page is in English, with a button for Traditional Chinese.
 
 **This is a demo, not investment advice.** Use invented numbers only.
 
 ## How it works
 
-1. **Facts.** Money to invest, income, spending and big one-time or monthly plans, by age.
-2. **Safety.** Each of 3,003 mixes of six assets (2,541 are allowed) is run through 2,000 possible futures. A mix stays only if the payments that must be made can be made in at least 90 of 100 futures.
+1. **Facts.** Money to invest, income (now and in the last year before retiring, a straight line between), spending and big one-time or monthly plans, by age.
+2. **Safety.** Each of 3,003 mixes of six assets (2,541 are allowed) is run through 2,000 possible futures. A mix stays only if the payments that must be made can be made in at least 90 of 100 futures. The page then says one of three things: cash is enough, investing is needed, or no portfolio is enough yet. In the last case it works out the smallest single changes that would be enough.
 3. **Taste.** A few comparisons between two portfolios teach the program two things only: how much swings bother the client (`a`) and how much yield matters (`c`). Beliefs are updated with Bayes' rule, and the next pair is the one with the highest value of information.
 4. **Choice.** Among the safe mixes, the one with the highest score is shown:
    `growth - a * swings + c * yield + 1/3 * result with bad luck`
@@ -16,7 +16,7 @@ The 2,000 futures are built from 12-month blocks of real monthly history. Long-r
 
 On the last page the client can ask "what if", such as buying the home two years later. The same mix is run through the same 2,000 futures with the changed plan, and the page shows before and after. The real plan stays as it was.
 
-A language model is optional. It only turns what the client types into changes of the plan, and puts finished numbers into words. It never picks a portfolio and never works out a number.
+A language model is optional. It only turns what the client types into changes of the plan, and puts finished numbers into words. It gets one short sheet of facts, answers questions about them, and says so when something was never asked. It never picks a portfolio and never works out a number. What it gets is sent to the company that runs it, so do not type real details.
 
 ## Run it
 
@@ -48,8 +48,8 @@ For the language model, set `GEMINI_API_KEY` in your environment. Without it the
 | `engine.py`, `fast.py`, `fast.c`, `years.c` | futures, safety check, score, learning |
 | `market.py`, `raw.py` | turns the raw data into six monthly series |
 | `session.py`, `learn.py`, `probe.py`, `blocks.py` | one client's run, from plan to answer |
-| `say.py`, `words.py`, `cards.py`, `spans.py`, `ending.py`, `film.py`, `record.py` | words and numbers for each screen |
-| `ai.py`, `chat.py`, `askai.py` | the optional language model and the "what if" questions |
+| `say.py`, `words.py`, `cards.py`, `spans.py`, `ending.py`, `film.py`, `record.py`, `plan.py`, `carry.py`, `report.py`, `you.py` | words and numbers for each screen |
+| `ai.py`, `chat.py`, `askai.py`, `facts.py` | the optional language model, what it is told, and the "what if" questions |
 | `lang.py`, `lang.txt` | Chinese to English, one line for each sentence |
 
 ## Data

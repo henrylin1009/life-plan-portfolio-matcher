@@ -25,7 +25,7 @@ def aged(s, text):
 def real(s, v, y): return float(v)/(1+s.c.get('grow', 0.))**y
 def nums(s, left, f):
     """The numbers of one portfolio. left: rows bad luck, usual (, good luck), one column a year from the end of year 1. f: its row of the table. fall and pay: of the usual money in that year."""
-    y = look(s); low, mid = (real(s, left[k][y-1], y) for k in (0, 1)); bad = float(max(-f[9], 0)); return dict(end=mid, bad=low, fall=mid*bad, pay=mid*float(f[4]), part=bad, share=float(f[4]), then=[float(left[1][y-1]), float(left[0][y-1])])
+    y = look(s); low, mid = (real(s, left[k][y-1], y) for k in (0, 1)); bad = float(max(-f[9], 0)); bad = bad if bad >= .003 else 0.; return dict(end=mid, bad=low, fall=mid*bad, pay=mid*float(f[4]), part=bad, share=float(f[4]), then=[float(left[1][y-1]), float(left[0][y-1])])
 def fan(s, left):
     """The three lines of the picture, today first, in today's money."""
     m = s.e['money']; return [[round(m)]+[round(real(s, v, i+1)) for i, v in enumerate(l)] for l in left]
@@ -33,7 +33,7 @@ def lines(s, row): t = s.story(int(row)); return [t['left'][0], t['left'][1], t[
 def words(s, n):
     """One portfolio in three layers."""
     L = s.c['living']; w = when(s, look(s)); lost = life(n['fall'], L); got = life(n['pay'], L); return dict(feel=feel(n['part']), end=big(n['end']), low=big(n['bad']), when=w, fall=big(n['fall']), fall_life=lost, pay=big(n['pay']), pay_life=got,
-        small=f'{w}一般 {big(n["end"])}，運氣差 {big(n["bad"])}。壞年跌 {big(n["fall"])}，一年配息和利息 {big(n["pay"])}。', then=f'{w}那年，帳戶上實際看到的數字：一般 {big(n["then"][0])}，運氣差 {big(n["then"][1])}。')
+        small=f'{w}一般 {big(n["end"])}，運氣差 {big(n["bad"])}。{f"壞年跌 {big(n['fall'])}" if n["fall"] else "壞年大約不會虧"}，一年配息和利息 {big(n["pay"])}。', then=f'{w}那年，帳戶上實際看到的數字：一般 {big(n["then"][0])}，運氣差 {big(n["then"][1])}。')
 def base(s):
     L = s.c['living']; return f'都是今天的錢，看 {when(s, look(s))}的時候。'+(f'1 個月生活費算 {L:,.0f} 元，不含房租和大事。' if L >= 100 else '')
 def pair(s, x, y):
@@ -54,14 +54,12 @@ def pair(s, x, y):
 def own(s, row): n = nums(s, lines(s, row), s.F[int(row)]); return dict(words(s, n), fan=fan(s, lines(s, row)))
 def board(s, b):
     """The picture to pick on, in words. b: what film.board worked out."""
-    return dict(size=b['size'], at=b['at'], look=look(s), base=base(s), rows=[dict(w=r['w'], fan=fan(s, [l[1:] for l in r['lines']]), **words(s, nums(s, [l[1:] for l in r['lines']], f))) for r, f in zip(b['rows'], s.F[s.ok[np.unique(s.board())]])])
-def dots(ok):
-    """66 groups, as many full ones as the share that suits: the groups with the most of them. At least one when any suits."""
-    p = np.array([g.mean() for g in np.array_split(ok, 66)]); n = max(int(round(ok.mean()*66)), int(ok.any())); full = set(np.argsort(-p, kind='stable')[:n]); return [int(i in full) for i in range(66)]
+    return dict(size=b['size'], at=b['at'], look=look(s), rows=[dict(w=r['w'], fan=fan(s, [l[1:] for l in r['lines']]), **words(s, nums(s, [l[1:] for l in r['lines']], f))) for r, f in zip(b['rows'], b['F'])])
 def fit(s):
-    """How many portfolios suit. dots: all of them from calm to bold, 66 groups, 1 = most of the group suits."""
-    may = np.flatnonzero(E.allowed(s.MX, s.e)); order = may[np.argsort(s.F[may, 8], kind='stable')]; ok = np.isin(order, s.ok); best = float(np.floor(E.surest(s.F[may]).max()*100+1e-6))
-    must = bool(E._items(s.e)[0]['line'].any()); wish = sorted({s.c['names'][j] for j, n in enumerate(s.c['needs']) if not n['must'] and j < len(s.c['names'])}); return dict(count=int(ok.sum()), total=len(may), dots=dots(ok), best=int(best), sure=round(s.e['sure']*100), must=must, wish=wish, fixes=[aged(s, f['text']) for f in s.fixes()][:3] if s.zone > 1 and s.gap is not None else [])
+    """How many portfolios suit, how often the best one and all cash are enough, and the bars from calm to bold."""
+    import carry
+    may = E.allowed(s.MX, s.e); must = bool(E._items(s.e)[0]['line'].any()); wish = sorted({s.c['names'][j] for j, n in enumerate(s.c['needs']) if not n['must'] and j < len(s.c['names'])})
+    return dict(count=int(may[s.ok].sum()), total=int(may.sum()), bars=carry.bars(s), cash=carry.cash(s), best=carry.full(E.surest(s.F[may]).max()), sure=round(s.e['sure']*100), must=must, wish=wish)
 def told(s):
     """The real choices of the comparisons: (kind taken, kind given up, the words on the card). A tie is left out."""
     out = []
@@ -81,7 +79,7 @@ def why(s):
     elif n == 1: t = f'你選了比較{"平" if flat else "快"}的路。'
     elif flat in (0, n): t = f'{n} 次，你每次都選比較{"平" if flat else "快"}的路。'
     else: t = f'{n} 次裡有 {flat} 次，你選了比較平的路。' if flat*2 > n else f'{n} 次裡有 {n-flat} 次，你選了比較快的路。' if flat*2 < n else '你有時要穩，有時要快。'
-    return dict(title=t, swap=swap, text='所以照你一開始挑的位置，不替你猜。' if s.mine is not None else '所以照你的情況，選整體比較好的那個。')
+    return dict(title=t, swap=swap, text='所以照你一開始挑的位置，不替你猜。' if s.at is not None else '所以照你的情況，選整體比較好的那個。')
 def parts(s, row, mine):
     """What is in the portfolio, and what happens when one part is taken away and shared among the others."""
     w = s.MX[row]; have = [int(k) for k in np.argsort(-w, kind='stable') if w[k] > 1e-9]; gone = {}

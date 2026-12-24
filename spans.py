@@ -204,11 +204,11 @@ def unfit(t, q, known):
     if q['kind'] == 'blind' and any(say.big(v).replace(' ', '') not in t.replace(' ', '') for v in (q['mine'], q['other'])): return '少了金額'
     return None
 def talk(s, d, person=None, ask_back=None, tongue='zh'):
-    """(one text for each page, or None where the AI could not do it; the questions back by key). Asks at most twice. person: the whole record of the client. ask_back: {key: (question, side)}, see probe.ahead."""
+    """(one text for each page, or None where the AI could not do it; the questions back by key). Asks at most twice. person: the sheet about the client, see facts.py, already in the right language. ask_back: {key: (question, side)}, see probe.ahead."""
     pages = [dict(頁=p['tab'], 問題=p['title'], 左邊=f[0], 右邊=f[1], 看左邊的理由=w[0], 看右邊的理由=w[1]) for p, f, w in zip(d['pages'], d['facts'], d['why'])]; cards = {k: dict(名稱=c['name'], 內容=c['mix'], **({'配息': c['pay']} if c['pay'] else {})) for k, c in zip(('左邊', '右邊'), d['cards'])}
     EN = tongue == 'en'; tr = lang.deep if EN else (lambda v: v); how = HOW_EN+'\n- '+RULE_EN+(DOUBT_EN if ask_back else '') if EN else HOW+'\n- '+record.RULE+(DOUBT if ask_back else '')
-    ask = json.dumps(tr(dict(客戶填的=said(s), 組合=cards, 每一頁=pages)), ensure_ascii=False); known = nums(ask) | {100., 1., 2., 3.}; out = [None]*len(pages); bad = ''; more = {}; ask_back = ask_back or {}
-    ask += ('\nclient record: ' if EN else '\n客戶紀錄：')+json.dumps(tr(person or {}), ensure_ascii=False); wide = nums(ask) | {1., 2., 3.}
+    ask = json.dumps(tr(dict(組合=cards, 每一頁=pages)), ensure_ascii=False); known = nums(ask) | nums(json.dumps(person or {}, ensure_ascii=False)) | {100., 1., 2., 3.}; out = [None]*len(pages); bad = ''; more = {}; ask_back = ask_back or {}
+    ask += ('\nclient record: ' if EN else '\n客戶紀錄：')+json.dumps(person or {}, ensure_ascii=False); wide = nums(ask) | {1., 2., 3.}
     if ask_back: ask += '\ndoubts：'+json.dumps([dict(key=k, **tr(doubted(q, side))) for k, (q, side) in ask_back.items()], ensure_ascii=False)
     for _ in range(2):
         try: whole = json.loads(re.search(r'\{.*\}', ai.ask(how, ask+bad, tokens=2000, form=FORM), re.S)[0]); got = whole.get('texts'); back = whole.get('doubts') or []

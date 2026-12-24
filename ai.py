@@ -1,5 +1,5 @@
 """The line to the AI. It has one job: listen in the talk, see chat.py. It never sees the portfolios, the simulation or the scores.
-To switch company, set IGM_AI: gemini, nemotron, kimi, or off for no AI. A key comes from the environment: GEMINI_API_KEY or NVIDIA_API_KEY."""
+To switch company, set IGM_AI: gemini, nemotron, kimi, or off for no AI. A key comes from the environment. GEMINI_API_KEY or NVIDIA_API_KEY."""
 import json, os, re, sys, threading, time, urllib.error, urllib.request
 from collections import defaultdict, deque
 import chat
@@ -20,6 +20,7 @@ def key(name):
     if name in HELD: return HELD[name]
     raise AIError(f'找不到 {name}，請設成環境變數')
 
+NOW = threading.local(); LEFT = [None]                           # who asks (set by web.py for each request), and the check of how much this person has left (online only)
 LINE = threading.Lock(); LAST = defaultdict(deque); OVER = {}             # when the last questions went out, and the day on which the free ones ran out
 def today(): return time.strftime('%Y-%m-%d', time.gmtime(time.time()-8*3600))      # the free questions start again at midnight in California
 def turn(minute, use):
@@ -44,11 +45,13 @@ def why_not(text):
 def ask(system, user, tokens=700, tries=3, wait=20, form=None):
     """The answer in words. When the free questions of the main model are used up for today, the spare model answers. Only when neither can: say so."""
     if USE not in MODELS: raise AIError('AI 關掉了')
+    if LEFT[0] and getattr(NOW, 'who', None) and not LEFT[0](NOW.who): raise DayOver('這個人今天問太多次了')
     try: return _ask(USE, system, user, tokens, tries, wait, form)
     except DayOver:
         if SPARE not in MODELS or SPARE == USE: raise
         try: return _ask(SPARE, system, user, tokens, tries, max(wait, MODELS[SPARE].get('wait', 0)), form)
-        except AIError as e: print('備用的 AI：', e, file=sys.stderr); raise DayOver('今天的次數用完了，備用的也沒有回答')
+        except AIError as e:                                      # only busy: that passes, so it is not "used up for today"
+            print('備用的 AI：', e, file=sys.stderr); raise
 def _ask(use, system, user, tokens, tries, wait, form):
     """One model. Busy or no answer: a little later once more, three times in all."""
     m = MODELS[use]; k = key(m['key']); url, body, head = shape(m, system, user, tokens, form); body = json.dumps(body).encode(); err = ''
