@@ -1,4 +1,4 @@
-# Portfolio preference demo
+# Life Plan Portfolio Matcher
 
 A small web app that helps a made-up client see which mix of funds could suit them. The client answers up to six questions with sliders, checks the plan as blocks on one picture, sees whether the plan holds and which portfolios fit, compares a few pairs, and gets one mix with the reasons for it and two short reports. The page is in English, with a button for Traditional Chinese.
 
