@@ -1418,3 +1418,9 @@ AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text 
 買了就不用再付房租，所以沒有比較緊。 || Once the home is bought there is no more rent, so it is no tighter.
 連它一起算，100 次裡每一次都付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid every time, and at age {n2} there is typically {$} left.
 連它們一起算，100 次裡每一次都付得出來，{n2} 歲一般剩 {$}。 || With them counted too, everything can be paid every time, and at age {n2} there is typically {$} left.
+想要的{x}，這些數字裡錢夠時才付，不夠就先停。 || Nice to have: {x}. These numbers pay for it only when there is money.
+想要的，錢夠時才付。 || Nice to have, paid only when there is money.
+想要，沒有算進夠不夠。剩多少錢的數字裡，錢夠時才付，不夠就先停 || nice to have, not counted in enough or not. In the amounts left it is paid only while there is money
+想要，沒有算進夠不夠，剩多少錢的數字裡也沒有 || nice to have, not counted in enough or not, and not in the amounts left either
+想要的 || nice to have
+每年一定要付的 || Must-pay costs a year

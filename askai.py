@@ -373,7 +373,7 @@ def shown(s, page):
     r = int(s.ok[s.shown()]); t = page.get('trouble') or {}; l = page['lives']; out = {'組合': held(s, r), **({'最大的弱點': page['weak']['title']+page['weak']['text']} if page['weak'].get('kind') != 'fall' else {'最大的弱點': '壞的那一年會跌'}), f'{l["when"]}，運氣差、普通、運氣好': l['three'], f'{l["last"]}，運氣差、普通、運氣好': l['end']}
     if t: out['從現在到最後，100 次裡付不出一定要付的錢'] = t['says']
     if t.get('count'): out['這些不夠，多半發生在'] = t['span']
-    if page.get('together'): out['想要的，上面都沒有算進去'] = page['together']['all']+page['together']['low']
+    if page.get('together'): out['想要的'] = page['together']['text']+page['together']['all']+page['together']['low']
     if (m := musts(s, r)): out['100 次裡，大筆的錢'] = m
     if page.get('best'): out['改一件事'] = page['best']['title']+page['best']['more']
     if page.get('dip'): d = page['dip']; out['整段路最深的一次跌，20 種未來有 1 種會這樣'] = f'{d["top"]}會剩 {d["left"]}，約 {d["whole"]}回到原來'

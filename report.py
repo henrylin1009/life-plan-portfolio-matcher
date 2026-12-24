@@ -18,6 +18,10 @@ def months(s):
     """What is left over or missing in a month, year by year, in today's money. Only what must be paid."""
     e = s.e; f = E._flows(e)/spans.prices(s, e['years']*12); return [round(float(f[12*y:12*y+12].mean())) for y in range(e['years'])]
 
+def paid_when(b):
+    """The one rule for what the client only wants. False: a sum at once, and the loan after it, is not in the amounts at all. True: a monthly cost is in them, paid while there is money and stopped when there is not."""
+    import blocks; return not any(p['once'] for p in blocks.pieces(b))
+
 def life(s, form):
     """The things on the way, oldest first."""
     p = (form or {}).get('plan'); out = []
@@ -27,17 +31,18 @@ def life(s, form):
         if b.get('off') or b['name'] == '房租': continue
         l = b['points']; a, z = l[0][0], l[-1][0]; one = z <= a+1; big = len(l) > 2 and l[1][0] == a+1 and l[2][0] == a+1
         text = f'先付 {say.big(l[0][1]*12)}，之後每月 {l[2][1]:,.0f} 元' if big else f'一次 {say.big(l[0][1]*12)}' if one else f'每月 {l[0][1]:,.0f} 元，到 {z:.0f} 歲'
-        out.append(dict(age=a, name=b['name'], text=text, must=bool(b.get('must')), inc=b['dir'] == 'in'))
-    if stop and stop > now: out.append(dict(age=stop, name='退休', text='薪水停了', must=True, inc=False))
+        out.append(dict(age=a, name=b['name'], text=text, must=bool(b.get('must')), inc=b['dir'] == 'in', soft=not b.get('must') and paid_when(b)))
+    if stop and stop > now: out.append(dict(age=stop, name='退休', text='薪水停了', must=True, inc=False, soft=False))
     return sorted(out, key=lambda o: o['age'])
 def S_stop(p):
     import askai
     return askai.stop_of(p)
 
 def wanted(s, form):
-    """What the client would like and is not in the numbers. rent: it goes on and on because the home it waits for is not in them."""
+    """What the client would like, and how the amounts treat it. rent: it goes on and on because the home it waits for is not in them."""
     B = ((form or {}).get('plan') or {}).get('blocks') or []; ids = {b['id'] for b in B if not b.get('must') and not b.get('off')}
-    return dict(wants=[o['name'] for o in life(s, form) if not o['must'] and not o['inc']], rent=any(b['name'] == '房租' and b.get('until') in ids for b in B if b.get('until') is not None))
+    L = [o for o in life(s, form) if not o['must'] and not o['inc']]; out, soft = ('、'.join(o['name'] for o in L if o['soft'] == v) for v in (False, True))
+    return dict(wants=[o['name'] for o in L], words=(f'這些數字不含想要的{out}。' if out else '')+(f'想要的{soft}，這些數字裡錢夠時才付，不夠就先停。' if soft else ''), rent=any(b['name'] == '房租' and b.get('until') in ids for b in B if b.get('until') is not None))
 
 def apart(page):
     """Each wish on its own, only when it says more than the line about all of them: more than one, and no chance below the one for all, which happens when rent stops only with the home."""
@@ -53,8 +58,8 @@ def together(s, form, row):
     for b in f['plan']['blocks']: b['must'] = True
     try: c = S.clean(f)
     except S.Bad: return None
-    L = min(say.look(s), c['years']); got, bad, _ = askai.numbers(s, c, s.MX[row], L, c['years']); n = 100-ending.missed(bad); was = 100-ending.missed(float((E.fates(S.futures(s.e['years']), s.MX[row], s.e)[1] > 0).mean())); when = say.when(s, L); them = '、'.join(names)
-    return dict(n=n, text=f'這些數字不含想要的{them}。', all=f'{"連它" if len(names) == 1 else "連它們"}一起算，100 次裡'+('每一次都' if n == 100 else f'有 {n} 次' if n else '不到 1 次')+f'付得出來，{when}一般剩 {got[when+"一般有"]}。', low=('買了就不用再付房租，所以沒有比較緊。' if W['rent'] and n > was else '') if n >= 100*s.e['sure'] else f'還沒到 {s.e["sure"]*100:.0f} 次，不夠穩。')
+    L = min(say.look(s), c['years']); got, bad, _ = askai.numbers(s, c, s.MX[row], L, c['years']); n = 100-ending.missed(bad); was = 100-ending.missed(float((E.fates(S.futures(s.e['years']), s.MX[row], s.e)[1] > 0).mean())); when = say.when(s, L)
+    return dict(n=n, text=W['words'], all=f'{"連它" if len(names) == 1 else "連它們"}一起算，100 次裡'+('每一次都' if n == 100 else f'有 {n} 次' if n else '不到 1 次')+f'付得出來，{when}一般剩 {got[when+"一般有"]}。', low=('買了就不用再付房租，所以沒有比較緊。' if W['rent'] and n > was else '') if n >= 100*s.e['sure'] else f'還沒到 {s.e["sure"]*100:.0f} 次，不夠穩。')
 
 def gap(s, net):
     """A month in retirement: how much has to come out of the savings. None = nobody retires in this plan."""
