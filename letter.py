@@ -56,10 +56,10 @@ To the client ("你" / "you"), like a calm friend, everyday words:
 - why: 2 to 4 items, one sentence each, that read as one paragraph: why this portfolio fits this client, linked to their choices, their events or what they said.
 - watch: 1 or 2 items. title = what to be careful about, text = one sentence why it matters for them.
 - do: exactly 3 items, the most useful first. title = one thing to do, starting with a verb. text = one sentence why, for them. Use the clues that hurt most, what helps most, and what they worried about.
-To the adviser (call them 客戶 / "the client"), short and exact:
+To the adviser (call the client 客戶 / "the client"), short and exact, in the same everyday words:
 - pro_title: one full sentence that starts with 客戶 / The client: the main thing to know about this client before the meeting. A conclusion.
 - person: 2 to 4 items, one sentence each: what the client cares about, what they are unsure about, and where choices and plan do not match. Say what it is based on ("在第 2 題…", "問過…").
-- ask: exactly 3 items, the most important first. title = the question itself, the way the adviser would say it to the client (zh: with 你, ending in ？). text = one sentence why to ask it, with the number if there is one. Prefer guessed numbers that matter, the weakest amount, and what the client asked about.
+- ask: exactly 3 items, the most important first. title = the question itself, the way the adviser would say it to the client (zh: with 你, ending in ？). text = one sentence to the adviser why to ask it, about 客戶 / the client and not 你 / you, with the number if there is one. Prefer guessed numbers that matter, the weakest amount, and what the client asked about.
 Rules:
 - J clues are settled judgements. Never write anything that goes against them. J1 is the only thing you may say about which side the client leans to: when it says the side can not be told, do not say that they prefer, want or chose the steadier or the bolder way, say that it is still open. "Hurts most" or "biggest effect" only for J2, "helps most" only for J3.
 - Tell what the client said the way they said it. Pay is not savings, "might" is not "will", and a smaller count is not "not enough".
@@ -134,6 +134,7 @@ def sift(got, C, tongue, lean=None):
                 if len(seen | told(q['text'])) > 1: why = f'all sentences of {k} together may hold only one number, and an earlier one has it. Write this one about something that needs no number'
                 else: seen |= told(q['text'])
             if not why and k == 'title' and ('你' not in q['text'] if tongue == 'zh' else not re.search(r'\byou', q['text'], re.I)): why = 'a full sentence to the client, with 你 / you in it'
+            if not why and k in ('pro_title', 'person', 'ask') and re.search('你' if tongue == 'zh' else r'\byou(?:r|rs)?\b', q['text'], re.I): why = 'the adviser reads this: write 客戶 / the client, never 你 / you'
             if why: bad.append(f'{k}{"" if one else " "+str(i+1)}: {why}')
             else: good[k].append({**{a: re.sub(r'(?<=[\u3400-\u9fff])(?=\d)|(?<=\d)(?=[\u3400-\u9fff])', ' ', spans.neat(b)) if tongue == 'zh' else lang.mark(b.strip()) for a, b in q.items() if a in ('title', 'text')}, 'from': q['from']})
     return good, bad

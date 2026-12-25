@@ -454,7 +454,7 @@ const once=fn=>async(...a)=>{if(busy)return;busy=true;document.body.setAttribute
 const shown_=o=>{S={...NEW(),...o};me.eg=1;me.id=null;me.sent='';me.far=0;me.s0=JSON.stringify(S);hist=[];pk='out';PL=null;show('chart')};
 const mk_=L=>L.map((e,i)=>({id:i+1,one:null,l:[],loan:0,...e})),P_=(...l)=>l.map(([a,v,r])=>({a,v,...(r?{r}:{})}));
 // home: price, years, rate
-const LEO={twd:{inc:[5200,8000],out:2300,home:[9e5,30,.0225],car:6e4,rent:1200,kid:1000,pen:1900},cad:{inc:[5200,8000],out:2800,home:[4e5,25,.045],car:3e4,rent:1500,kid:1000,pen:1600},usd:{inc:[5200,8000],out:2700,home:[3.6e5,30,.0725],car:3e4,rent:1500,kid:1000,pen:2100}};
+const LEO={twd:{inc:[5200,8000],out:2300,home:[8e5,30,.0225],car:4e4,rent:1200,kid:1000,pen:1900},cad:{inc:[5200,8000],out:2800,home:[4e5,25,.045],car:3e4,rent:1500,kid:1000,pen:1600},usd:{inc:[5200,8000],out:2700,home:[3.6e5,30,.0725],car:3e4,rent:1500,kid:1000,pen:2100}};
 const leo=()=>{const cur=S.cur=CU(),q=LEO[cur],[v,Y,r]=q.home,m=.8*v*pf(Y,r);shown_({cur,age:32,have:5e4,ret:65,inc:P_([32,q.inc[0]],[40,q.inc[1]],[64,null,1],[65,0,2]),out:P_([32,q.out],[64,null,1],[65,null,2]),ex:mk_([{n:'買房',a:39,one:.2*v,loan:1,rate:r,l:P_([40,m],[40+Y,m])},{n:'買車',a:36,one:q.car},{n:'房租',h:1,l:P_([32,q.rent],[39,q.rent])},{n:'小孩',l:P_([36,q.kid],[56,q.kid])},{n:'退休金',in:1,l:P_([65,q.pen],[100,q.pen])}])})};
 // ---------- pictures and words that more than one page uses
 // on a phone the English names do not fit into four or more columns: then they stand below
