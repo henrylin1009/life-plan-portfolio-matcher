@@ -40,7 +40,7 @@ Nine pages in three stages, after a start page.
 
 A chat stands beside every page. "What if I retire at 60?" or "what can I do about it?" is turned into changes of the plan. The model works them out, and the plan only changes when the client presses the button.
 
-On the first page the client picks Taiwan, Canadian or US dollars and how fast prices rise. Each currency starts with typical numbers for that place, taken from official statistics. The language button changes only the words, never the amounts. Investments are always worked out with data in US dollars, and exchange rate moves are not modelled; the page and the reports say so.
+On the first page the client says how fast prices rise. A button beside the language shows every amount in Taiwan, Canadian or US dollars, on every page. It uses one rough, fixed exchange rate of December 2026 and rounds what it converts, so the plan and the results stay the same. The language button changes only the words. Investments are always worked out with data in US dollars, and exchange rate moves are not modelled; the page and the reports say so.
 
 ## How it works
 
@@ -95,7 +95,7 @@ After the steps above. `test_model.py` checks the fast engine against sums done 
 |---|---|
 | `web.py`, `gate.py`, `page.html` | local server and the page |
 | `engine.py`, `fast.py`, `fast.c`, `years.c` | futures, safety check, score, learning |
-| `market.py` | turns the raw data into six monthly series |
+| `market.py`, `raw.py` | turns the raw data into six monthly series |
 | `session.py`, `learn.py`, `probe.py`, `blocks.py`, `choices.py` | one client's run, from plan to answer |
 | `whatif.py` | the compare page with a changed case |
 | `say.py`, `words.py`, `cards.py`, `spans.py`, `ending.py`, `film.py`, `record.py`, `carry.py`, `report.py`, `you.py` | words and numbers for each screen and both reports |

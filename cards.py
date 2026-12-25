@@ -1,6 +1,6 @@
 """What the seven cards at the end say. Every number comes from the engine, every sentence from here. No AI.
 {0} in a text = the name of the client's own sum, put in by the page."""
-import functools
+import functools, lang
 import numpy as np
 import engine as E, session as S, words as T
 JOB = ['成長的主力，都是美國的公司。壞年會跌很多。', '美國以外的，像日本、英國、加拿大。壞年也跌得多。', '通常比股票穩，也配一點息。利率上升的時候會跌。', '近期要用的錢，隨時拿得到。', '各國配息比較多的公司。還是股票，壞年一樣會跌。', '像台灣、中國、印度。起伏最大。']
@@ -102,7 +102,7 @@ def others(s, mine):
     if full: W.append(full[0]); name.append('全部股票')
     W = np.array(W); keep = [k for k, w in enumerate(W) if name[k] == '你的' or np.abs(w-s.MX[ok[mine]]).sum() > 1e-6]; W, name = W[keep], [name[k] for k in keep]; f = E.simulate(S.futures(s.e['years']), W, s.e); good = set(E.filter_feasible(f, s.e, W)); me = f[name.index('你的')]; Y = s.e['years']; must = E._items(s.e)[0]['line'].any(); out = []
     for k, (n, v) in enumerate(zip(name, f)):
-        d = np.exp(v[0])-np.exp(me[0]); left = tens(v); fall = f'壞的一年 10 萬會剩 {left:.1f} 萬' if v[9] < -.002 else '壞的一年也幾乎不會跌'; own = '' if f'{left:.1f}' == f'{tens(me):.1f}' else f'，你的是 {tens(me):.1f} 萬'; say = f'第 {Y} 年底一般剩 {big(np.exp(v[0]))}，{fall}。' if n == '你的' else f'第 {Y} 年底一般{"多" if d > 0 else "少"}剩 {near(d)}，{fall}{own}。'
+        d = np.exp(v[0])-np.exp(me[0]); left = tens(v); fall = f'壞的一年 10{lang.EG} 萬會剩 {left:.1f}{lang.EG} 萬' if v[9] < -.002 else '壞的一年也幾乎不會跌'; own = '' if f'{left:.1f}' == f'{tens(me):.1f}' else f'，你的是 {tens(me):.1f}{lang.EG} 萬'; say = f'第 {Y} 年底一般剩 {big(np.exp(v[0]))}，{fall}。' if n == '你的' else f'第 {Y} 年底一般{"多" if d > 0 else "少"}剩 {near(d)}，{fall}{own}。'
         if k not in good and n != '你的': say += f'一定要付的錢，付得出來的機會是 {T.chance(E.surest(v))}，不夠穩。' if must else '它超過你設的限制。'
         out.append(dict(name=n, safe=n == '你的' or k in good, end=float(np.exp(v[0])), text=say, swings=float(v[8]), weights=[float(q) for q in W[k]]))
     out.sort(key=lambda o: (o['swings']))      # from calm to bold
@@ -112,5 +112,5 @@ def make(s):
     j = s.shown(); row = int(s.ok[j]); w = s.MX[row]; f = s.F[row]; e = s.e; m, Y = e['money'], e['years']; o = others(s, j); gone = without(s, w); L = s.lines(); M = S.M
     blocks = [dict(k=int(k), name=M.ASSETS[k], share=round(float(w[k])*100), yuan=T.about(w[k]*m), job=JOB[k], pay=T.about(w[k]*M.YIELD[k]*m), fee=T.about(w[k]*M.MER[k]*m), gone=gone.get(int(k))) for k in range(6) if w[k] > 1e-9]
     soft = o['calm']; g = None if soft is None else s.F[s.ok[soft]]; often = Y/10
-    two = None if g is None else [['壞的一年，10 萬剩', f'{tens(f):.1f} 萬', f'{tens(g):.1f} 萬'], [f'第 {Y} 年底，一般剩', big(np.exp(f[0])), big(np.exp(g[0]))], [f'第 {Y} 年底，運氣差剩', big(np.exp(f[1])), big(np.exp(g[1]))]]
+    two = None if g is None else [[f'壞的一年，10{lang.EG} 萬剩', f'{tens(f):.1f}{lang.EG} 萬', f'{tens(g):.1f}{lang.EG} 萬'], [f'第 {Y} 年底，一般剩', big(np.exp(f[0])), big(np.exp(g[0]))], [f'第 {Y} 年底，運氣差剩', big(np.exp(f[1])), big(np.exp(g[1]))]]
     return dict(why=why(s), trade=trade(s), worst=worst(s, row), mix=dict(text=character(w), blocks=blocks, pay=T.about(float(f[4])*m), fee=T.about(float(w @ M.MER)*m)), end=dict(year=Y, today=big(np.exp(f[0])/(1+s.c.get('grow', 0.))**Y), usual=big(np.exp(f[0])), low=big(np.exp(f[1]))), bad=dict(have=big(m), left=big(m*tens(f)/10), loss=bool(f[9] < -.002), back=recover(w), often='10 年裡大約會碰到 1 次', count=f'{Y} 年裡大約會碰到 {round(often)} 次' if often >= 1.5 else '10 年裡大約會碰到 1 次'), living=living(s, row), others={k: v for k, v in o.items() if k != 'calm'}, accept=dict(two=two, weights=None if soft is None else [float(v) for v in s.MX[s.ok[soft]]], done=s.kept), life=dict(line=L['asset'][1], need=L['need'] if L['kind'] == 'need' else None, events=[dict(year=n['year'], text=f'{{{i}}}') for i, n in enumerate(s.c['needs'])]+[dict(year=y, text='收入停') for y in sorted({i['end'] for i in e['ins'] if i['end'] < Y})[:1]]))

@@ -1,5 +1,5 @@
 """Everything that is known about one client, in one place. For the report to the adviser. Only facts: nothing is guessed here."""
-import say, spans
+import lang, say, spans
 mix = lambda s, r: spans.held_mix(s, r)
 def situation(s, form):
     plan = (form or {}).get('plan'); c = s.c
@@ -22,7 +22,7 @@ def plain(s):
     names = c.get('names') or []; out['大事'] = [f'{names[j] if j < len(names) else "大筆支出"}，{say.when(s, n["year"])}，{say.big(n["amount"])}，{"需求" if n["must"] else "目標，沒有算進夠不夠"}' for j, n in enumerate(c['needs'])]
     return {k: v for k, v in out.items() if v}
 def held(s, r):
-    f = s.F[r]; return dict(內容=mix(s, r), 每年起伏=f'{f[8]*100:.0f}%', 每年配息和利息=f'{f[4]*100:.1f}%', 壞的一年=f'10 萬大約剩 {10*(1+min(float(f[9]), 0)):.1f} 萬' if f[9] < -.005 else '幾乎不跌')
+    f = s.F[r]; return dict(內容=mix(s, r), 每年起伏=f'{f[8]*100:.0f}%', 每年配息和利息=f'{f[4]*100:.1f}%', 壞的一年=f'10{lang.EG} 萬大約剩 {10*(1+min(float(f[9]), 0)):.1f}{lang.EG} 萬' if f[9] < -.005 else '幾乎不跌')
 def make(s, form=None):
     out = {'客戶的情況（今天的錢）': situation(s, form)}
     past = []

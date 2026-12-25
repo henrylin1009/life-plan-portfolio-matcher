@@ -2198,13 +2198,13 @@ AI 寫的 || Written by AI
 沒有人知道哪個地方的股票會漲最多，所以各地用同一個長期報酬。 || Nobody knows which region will do best, so stocks everywhere get the same long-term return.
 投資用美元的資料算，沒有算匯率的漲跌。 || Investments are worked out with data in US dollars, without exchange rate moves.
 都是今天的錢，薪水、花費、物價每年都漲 {n}%。 || All in today's money. Pay, spending and prices all rise {n}% a year.
-金額是台幣。 || Amounts are in Taiwan dollars.
+金額是台幣，照 2026 年 12 月的大概匯率換算。 || Amounts are in Taiwan dollars, at a rough exchange rate of December 2026.
 金額是加幣。 || Amounts are in Canadian dollars.
-金額是美金。 || Amounts are in US dollars.
+金額是美金，照 2026 年 12 月的大概匯率換算。 || Amounts are in US dollars, at a rough exchange rate of December 2026.
+幣別換了。AI 前面說過的金額，還是原本的幣別。 || The currency changed. Amounts the AI wrote before are still in the old one.
+幣別 || Currency
 台幣 || TWD
 美金 || USD
-用哪種錢 || Currency
-換幣別會清掉你填的金額，要換嗎？ || Another currency clears the amounts you filled in. Change it?
 換 || Change
 物價每年漲多少 || Prices rise each year
 薪水和花費都會跟著物價一起漲。不確定就不用改。 || Pay and spending rise together with prices. Not sure? Leave it.

@@ -9,7 +9,7 @@ def facts(d):
     """What the page knows about each answer: name, value, was it only a first guess. Only short plain texts are let in."""
     out = []
     for f in d if isinstance(d, list) else []:
-        if isinstance(f, dict) and all(isinstance(f.get(k), str) and 0 < len(f[k]) <= 60 for k in ('k', 'n', 't')): out.append(dict(k=f['k'], n=f['n'], t=f['t'], g=bool(f.get('g'))))
+        if isinstance(f, dict) and all(isinstance(f.get(k), str) and 0 < len(f[k]) <= 60 for k in ('k', 'n')) and isinstance(f.get('t'), str) and 0 < len(f['t']) <= 120: out.append(dict(k=f['k'], n=f['n'], t=f['t'], g=bool(f.get('g'))))
     return out[:60]
 
 def months(s):

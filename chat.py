@@ -151,7 +151,7 @@ def wrong(t, known, tongue, page, most):
 TONGUE = dict(zh='\nThe client reads Chinese. Everyday words: 起伏 not 波動, 錢 not 資產, 花費 not 開銷, no 配置, 潛在, 模擬.', en='\nThe client reads English. "say", "take" and "keep" are in English only, with no Chinese character in them.')
 def ask(page, text, tongue, looking, form=None, s=None, keep=(), last=(), old=False):
     """Returns dict(kind, say, changes, apart, avoid, take, keep). Raises AIError when there is no AI, ValueError when none of its answers can be used."""
-    plan = askai.plan_words(larger(form)) if form else None; events = list(dict.fromkeys(e['name'] for e in plan['events'])) if plan else []; q = {'page': page}
+    plan = askai.plan_words(form) if form else None; events = list(dict.fromkeys(e['name'] for e in plan['events'])) if plan else []; q = {'page': page}
     if plan: q['plan'] = plan
     if page == 'chart': q['pictures'] = PICTURES_EN if tongue == 'en' else PICTURES
     if (c := choices(s)):
@@ -177,13 +177,6 @@ def ask(page, text, tongue, looking, form=None, s=None, keep=(), last=(), old=Fa
         if why is None: return dict(kind=kind, say=extra if kind in ('change', 'ways', 'earliest') else lang.mark(r['say'].strip()) if tongue == 'en' else r['say'].strip(), changes=smaller(ch), apart=bool(r.get('apart')) and len(ch) > 1, avoid=[a for a in r.get('avoid') or [] if isinstance(a, str)][:12], take=short(r.get('take'), 90) if kind == 'adviser' else '', keep=kept(r.get('keep'), list(keep), [text, *(t['client'] for t in last)], tongue))
         print('聊天，重寫：', why, repr(r.get('say'))[:300] if 'only' in why else '', file=sys.stderr); bad = '\nYour last answer can not be used: '+why
     raise ValueError
-def larger(form):
-    """The plan in the money of the page."""
-    f = copy.deepcopy(form); p = f['plan']; k = lang.times(); f['money'] *= k
-    for l in [p['income'], p['living'], *(b['points'] for b in p['blocks'])]: l[:] = [[a, v*k] for a, v in l]
-    for b in p['blocks']:
-        if b.get('price'): b['price'] *= k
-    return f
 def smaller(ch): return [{k: v/lang.times() if k in ('amount', 'by') and isinstance(v, (int, float)) else v for k, v in d.items()} for d in ch]
 def tidy(ch, text, last):
     """The changes the way the model takes them. A number that nobody said is not kept, so a change without its number falls out."""

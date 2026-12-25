@@ -215,7 +215,7 @@ def compare(d):
         if w not in r.pairs: r.pairs[w] = spans.make(s, *pair, whole)
         got = r.pairs[w]
     if d.get('ai') is True:                                       # what the two mean for this client. First the sheet, which takes a moment, then one question to the AI
-        tongue = lang.of(d); h = w, tongue
+        tongue = lang.of(d); h = w, tongue, lang.CUR.get()
         with r.ailock:
             if h not in r.texts:
                 with r.lock: now = tuple(sorted(map(int, two(r)))) if r.state == 'question' else None
@@ -327,7 +327,7 @@ def helper(d):
         if len(text) > 300: raise S.Bad('text', '太長了，請寫短一點')
         if past is not None and not (isinstance(past, list) and len(past) == 2 and all(isinstance(t, str) and len(t) <= 300 for t in past)): raise S.Bad('text', '資料的格式不對')
         text = text.strip(); typed = True
-        try: kind, ch, back = askai.hear(form, text, past, tongue)
+        try: kind, ch, back = askai.hear(form, text, past, tongue); ch = chat.smaller(ch)
         except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(kind='off', why=e.why)
         except (TypeError, ValueError, AttributeError): kind = 'unclear'
         if kind == 'change' and ch:
@@ -371,7 +371,7 @@ def helped(d):
             q['other'] = '這樣改，沒有一種組合夠安全。' if not good else '這個組合就不夠穩了，會換成另一個組合。' if q['unsafe'] else '改了以後，照你的喜好會換成另一個組合。' if r.s.took is None and r.s.alt is None and not np.array_equal(s.MX[row], r.s.MX[q['row']]) and abs(s.MX[row]-r.s.MX[q['row']]).sum() > .25 else None
         return dict(say=q['other'])
     with r.ailock:
-        h = 'why_'+tongue
+        h = 'why_'+tongue+lang.CUR.get()
         if h not in q:
             try: q[h] = askai.why(q, tongue, r.sheet(tongue))
             except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(say=None, why=e.why)
