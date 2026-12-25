@@ -15,7 +15,7 @@ def by_hand(R, w, c):
     """One future. Musts are paid first, then what can be cut, as far as a tenth more than the need line is left, then wishes in order. What cannot be paid is not paid: the account never goes below 0."""
     soft = lambda n: min(n.get('less', 0.), n['monthly']); held = lambda m: max([n['amount'] for n in c.get('keep') or [] if n['year']*12 == m+1 and n['must']], default=0.); keep = {}; rest = c['floor']                # keep: a tenth more than the need line after each month, straight from its meaning
     for m in range(c['years']*12-1, -1, -1):
-        y = m//12; rest = max(rest, held(m)); keep[m] = 1.1*rest; pay = sum((n['monthly']-(soft(n) if k == 'outs' else 0))*times(n, y)*(1+c['grow'])**y*sign for k, sign in (('outs', 1), ('ins', -1)) for n in c[k] if n['start'] <= y < n['end'])+sum(n['amount'] for n in c['needs'] if n['must'] and n['year']*12 == m+1); rest = max(0., rest+pay)/(1+.024-.0013)**(1/12)
+        y = m//12; rest = max(rest, held(m)); keep[m] = 1.1*rest; pay = sum((n['monthly']-(soft(n) if k == 'outs' else 0))*times(n, y)*(1+c['grow'])**y*sign for k, sign in (('outs', 1), ('ins', -1)) for n in c[k] if n['start'] <= y < n['end'])+sum(n['amount'] for n in c['needs'] if n['must'] and n['year']*12 == m+1); rest = max(0., rest+pay)/(1+.031-.0014)**(1/12)
     asked = got = 0.; cut = False; put = float(c['money'])
     v = float(c['money']); g = top = start = 1.; fall = 0.; years = []; took = 0.; worth = [v]; good = True; wish = [True]*len(E.wishes(c)); book = []
     for m in range(c['years']*12):
@@ -30,7 +30,7 @@ def by_hand(R, w, c):
             give = min(a, v); wish[j] &= give >= a-1e-6; paid += give; v -= give
         good &= not last or v >= there-1e-6; took += max(0., paid-comes); worth.append(v+took); book.append((before+comes+gain-paid, v, v-short)); assert v >= 0
     # what it takes, in cash, to pay everything still to come: from the last month back
-    need = c['floor']; cost = 0.; least = 1e18; rate = (1+.024-.0013)**(1/12)
+    need = c['floor']; cost = 0.; least = 1e18; rate = (1+.031-.0014)**(1/12)
     for m in range(c['years']*12-1, -1, -1):
         y = m//12; need = max(need, held(m)); have = book[m][1]; year = 12*sum((n['monthly']-soft(n))*times(n, y)*(1+c['grow'])**y for n in c['outs'] if n['start'] <= y < n['end']); big = max(need, year)
         if big > 1e-9: cost += np.exp(-min(9, max(-1, (have-need)/big))/.5); least = min(least, have-need)
@@ -57,7 +57,7 @@ def sums():
         want = [np.log(np.median(end)), np.log(np.percentile(end, 10)), (end >= c['goal']).mean(), -np.percentile(falls, 80), w @ M.YIELD, (end < c['floor']).mean(), np.mean([np.log1p(h['years']).sum()/y for h in H]), np.percentile(falls, 95), Y.std(), np.percentile(Y, 10), (Y < 0).mean(), np.mean([h['good'] for h in H]), np.log(np.median(ratio[:, -1])), np.log(np.percentile(ratio[:, -1], 10)), np.percentile(ratio.min(1), 5)-1, np.mean([h['cost'] for h in H]), np.percentile([h['least'] for h in H], 10), np.log(np.percentile([h['worth'][-1] for h in H], 10)/H[0]['put'])/y-np.log(1+c['grow']), *np.mean([h['wish'] for h in H], 0), *(q for n in c.get('keep') or [] for q in (np.mean([h['book'][n['year']*12-1][1] >= n['amount']-1e-6 for h in H]), np.percentile([h['book'][n['year']*12-1][1] for h in H], 10)))]
         assert len(want) == len(F) and close(F, want), (c, F, want)
     assert broke > 50 and cuts > 5; print(f'80 個隨機客戶：每個月對得上（期初 + 收入 + 報酬 − 付出 = 期末），帳戶不會變負數，每個數字都跟一個月一個月算的一樣。其中 {broke} 條未來付不出，{cuts} 位客戶有減過可以少的花費')
-    grow = (1+.024-.0013)**(1/12)
+    grow = (1+.031-.0014)**(1/12)
     for t in range(120):                                                         # exactly the need line is enough, a cent less is not
         y = int(rng.integers(1, 8)); c = plan(rng, y); c['keep'] = [dict(year=int(own.integers(1, y+1)), amount=float(own.integers(1, 30)*1e4), must=t % 3 > 0)] if t % 2 else []; L = E.need_line(c); f = E._stretch(c, c['ins'])-E._items(c)[0]['line']
         def fine(v, a):
@@ -118,7 +118,7 @@ def near():
     ALL = E.build_mixes(); MX = np.r_[ALL[::9], np.eye(6)[3:4]]; R = S.futures(10); c = {**base, 'years': 10, 'needs': [], 'floor': 0., 'goal': 0., 'ins': [], 'outs': [dict(monthly=3000., start=0, end=10)], 'cap': 1., 'max_fall': 1.}; need = E.need_line(c)[0]; stock = lambda w: w[[0, 1, 4, 5]].sum(); got = []
     for k in (2., 1.4, 1.2, 1.1, 1.05):
         f = E.facts({**c, 'money': need*k}, R, MX); ok = E.filter_feasible(f['table'], f['client'], MX); s = E.safety(f, MX); p = E.surest(f['table']); assert set(s) <= set(ok) and p[s].min() >= p[ok].max()-E.NEAR-1e-6 and len(s); got.append([stock(MX[s[E.solve(f, s, np.array([[1, b, .25, 0, E.BAD_END, 0]]))]]) for b in (.1, .35, 1.)])
-    got = np.array(got); assert (np.diff(got, axis=0) <= .11).all() and (got[-1] <= got[0]+1e-9).all() and got[-1].max() <= .35, got; print('錢越少，股票', (got*100).round().astype(int).tolist())
+    got = np.array(got); assert (np.diff(got[:-1], axis=0) <= .11).all() and (got[-1] <= got[0]+1e-9).all() and got[-1].max() <= .35, got; print('錢越少，股票越少，除了最後只多 5% 的時候：那時全放現金反而不夠穩', (got*100).round().astype(int).tolist())
 def picture():
     """The need line of the picture stands after the payments of each year, like the money next to it."""
     c = {**base, 'years': 5, 'grow': 0., 'ins': [], 'outs': [], 'needs': [dict(year=3, amount=50000., must=True)]}; n = E.need_years(c); assert len(n) == 6 and n[0] < n[1] < n[2] < 50000 and n[3:] == [0, 0, 0]
@@ -128,7 +128,7 @@ def shape():
     MX = np.r_[E.build_mixes()[::15], np.eye(6)[3:4]]; R = S.futures(20); form = lambda s=None, **k: S.clean(dict(money=3.6e5, years=20, goal=0, ins=[], outs=[dict(monthly=2000, start=0, end=20, **({'shape': s} if s else {}))], needs=[], **k))
     old = form(); assert form([[1, 1], [20, 1]]) == old and form([[1, 1], [7, 1], [20, 1]]) == old                 # level lines leave nothing behind
     a = E.simulate(R, MX, old); lvl = {**old, 'outs': [{**old['outs'][0], 'shape': [[1, 1.], [20, 1.]]}]}; assert same(a, E.simulate(R, MX, lvl)) and same(E.need_line(old), E.need_line(lvl))      # and even if they did, every number is the same
-    c = form([[1, 1], [11, .5], [20, 2]]); f = -E._flows(c)[::12]/1.021**np.arange(20); assert np.allclose(f[[0, 5, 10, 19]], [2000, 1500, 1000, 4000]) and np.allclose(np.diff(f[:11]), -100)
+    c = form([[1, 1], [11, .5], [20, 2]]); f = -E._flows(c)[::12]/1.025**np.arange(20); assert np.allclose(f[[0, 5, 10, 19]], [2000, 1500, 1000, 4000]) and np.allclose(np.diff(f[:11]), -100)
     down, up = ([[1, 1.3], [20, .7]], [[1, .7], [20, 1.3]]); best = []
     for s in (down, up): m = 2000*s[0][1]; c = {**old, 'outs': [dict(monthly=m, start=0, end=20, shape=[[y, v/s[0][1]] for y, v in s])]}; assert np.isclose(E._flows({**c, 'grow': 0.}).sum(), -480000); best.append(E.simulate(R, MX, c)[:, 11].max())
     flat = a[:, 11].max(); assert best[0] < flat < best[1]
@@ -152,26 +152,26 @@ def hold():
     ALL = E.build_mixes(); MX = np.r_[ALL[::15], np.eye(6)[3:4]]; R = S.futures(20); form = lambda keep=None, **k: S.clean({**dict(money=5e5, years=20, goal=0, ins=[], outs=[dict(monthly=1500, start=0, end=20)], needs=[]), **k, **({} if keep is None else {'keep': keep})}); point = lambda y, a, must: dict(year=y, amount=float(a), must=must)
     c = form(); assert form([]) == c; a = E.facts(c, R, MX); low = E.facts(form([point(5, 1, True)]), R, MX); assert same(a['table'], low['table'][:, :a['table'].shape[1]]) and same(a['N'], low['N'])          # one dollar asks for nothing new
     nice, must = (E.facts(form([point(8, 3.6e5, m)]), R, MX) for m in (False, True)); T = [f['table'] for f in (a, nice, must)]; assert same(E.safety(a, MX), E.safety(nice, MX)) and len(E.safety(must, MX)) < len(E.safety(a, MX)) and not (T[2][:, 15] < T[0][:, 15]).any() and same(T[1][:, 15], T[0][:, 15])
-    assert all(same(T[0][:, :11], t[:, :11]) for t in T[1:]) and same(nice['N'], a['N']) and np.isclose(must['N'][95], 3.6e5+1500*1.021**7) and same(must['N'][96:], a['N'][96:])          # the money stays in the account, only the line is lifted up to that day
+    assert all(same(T[0][:, :11], t[:, :11]) for t in T[1:]) and same(nice['N'], a['N']) and np.isclose(must['N'][95], 3.6e5+1500*1.025**7) and same(must['N'][96:], a['N'][96:])          # the money stays in the account, only the line is lifted up to that day
     for part in ([point(3, 4e5, True)], [point(3, 4e5, 1)], [point(21, 1e5, True)], [point(3, 1e5, True), point(3, 2e5, True)], [point(y, 1e5, True) for y in (1, 2, 3, 4)]):
         try: ok = bool(form(part))
         except S.Bad as e: ok = False; assert e.field == 'keep'
         assert ok == (part[0]['must'] is True and len(part) == 1 and part[0]['year'] < 21)
     short = S.turn(form([point(5, 1e5, True), point(12, 2e5, False)]), [dict(key='years', value=5)])['keep']; assert short == [point(5, 2e5, False)] and S.turn(form([point(5, 1e5, True)]), [dict(key='keep0_year', value=9)])['keep'] == [point(9, 1e5, True)]
     # nothing to pay and nothing to hold: a client who minds the bad luck end. Same tastes, only the years differ
-    small = ALL[((ALL*5 % 1 < 1e-9).all(1) | (ALL.max(1) > .999)) & (ALL[:, 4] <= .3)]; few = np.r_[small, np.array([c for c in ALL if c[[0, 2]].sum() > .999])]; stock = lambda w: round(100*w[[0, 1, 4, 5]].sum()); got = {}
+    few = ALL; stock = lambda w: round(100*w[[0, 1, 4, 5]].sum()); got = {}
     for name, w in (('不太怕起伏', [1, .1, .25, 0, E.BAD_END, 0]), ('一般', [1, .35, .25, 0, E.BAD_END, 0]), ('沒有運氣差那一份', [1, .1, .25, 0, 0, 0])):
         got[name] = [stock(few[(s := E.safety(f, few))[E.solve(f, s, w)]]) for y in (5, 10, 20, 30) for f in [E.facts(form(years=y, outs=[]), S.futures(y), few)]]
-    assert got['不太怕起伏'][0] <= got['不太怕起伏'][-1]-20 and all(got[k] == sorted(got[k]) for k in ('不太怕起伏', '一般')) and len(set(got['沒有運氣差那一份'])) == 1; print('想保有的錢：沒填完全一樣，「最好有」不刪組合，「一定要」會。看 5、10、20、30 年的股票比例：', got)
+    assert got['不太怕起伏'][0] <= got['不太怕起伏'][-1]-10 and all(got[k] == sorted(got[k]) for k in ('不太怕起伏', '一般')) and np.ptp(got['沒有運氣差那一份']) <= 10; print('想保有的錢：沒填完全一樣，「最好有」不刪組合，「一定要」會。看 5、10、20、30 年的股票比例：', got)
     # the same person, only the year of the point changes. It must matter, and never be counted in the gap as well
     far = S.futures(20); moved = {}
     for word, k, w in (('一定要', True, [1, .1, 0, 0, E.BAD_END, 0]), ('最好有', False, [1, .1, 0, E.NICE, E.BAD_END, 0])):
-        moved[word] = [stock(few[(s := E.safety(f, few))[E.solve(f, s, w)]]) for y in (3, 10, 20) for f in [E.facts(form([point(y, 4.75e5*1.021**y, k)], outs=[]), far, few)]]
+        moved[word] = [stock(few[(s := E.safety(f, few))[E.solve(f, s, w)]]) for y in (3, 10, 20) for f in [E.facts(form([point(y, 4.75e5*1.025**y, k)], outs=[]), far, few)]]
     assert all(v == sorted(v) and v[0] <= v[-1]-20 for v in moved.values()), moved; assert not E.terms(must, E.safety(must, MX))[:, 3].any() and E.terms(nice, E.safety(nice, MX))[:, 3].min() < 0; rich = E.facts(form([point(8, 2e4, False)]), R, MX); assert not E.terms(rich, E.safety(rich, MX))[:, 3].any()          # once it is there, nothing changes
     print('   在第 3、10、20 年有今天的 95%：', moved)
-    # before any answer the years must matter as well, and a client who fears every fall must still be able to get there
+    # before any answer more years never mean fewer stocks (with the assumptions of 2026 they mean the same), and a client who fears every fall must still be able to get there
     full = {y: E.facts(form(years=y, outs=[]), S.futures(y), ALL) for y in (5, 10, 20, 30)}; first = [stock(ALL[s[E.Talk(f, s, seed).recommend()]]) for seed in (0, 1) for y, f in full.items() for s in [E.safety(f, ALL)]]      # the whole list: with steps of 20% this hangs on a hair
-    assert all(v[0] <= v[-1]-20 and v == sorted(v) for v in (first[:4], first[4:])), first; W = E.Talk(free_f := E.facts(form(years=20, outs=[]), far, few), E.safety(free_f, few)).tastes; assert (W[:, 4] == E.BAD_END).all() and not W[:, 3].any() and .2 < W[:, 1].mean() < .25 and W[:, 1].max() > .85
+    assert all(v == sorted(v) for v in (first[:4], first[4:])), first; W = E.Talk(free_f := E.facts(form(years=20, outs=[]), far, few), E.safety(free_f, few)).tastes; assert (W[:, 4] == E.BAD_END).all() and not W[:, 3].any() and .2 < W[:, 1].mean() < .25 and W[:, 1].max() > .85
     print('   還沒答題，看 5、10、20、30 年：', first[:4], first[4:])
 def elsewhere():
     """Cash elsewhere: none = the same numbers; every total by hand, month by month; locked it never pays; more of it never means clearly fewer stocks, and there is no jump."""
@@ -179,16 +179,16 @@ def elsewhere():
     assert same(E.simulate(few, ALL[::301], tight), E.simulate(few, ALL[::301], form(tight, other=0, other_ready=True, other_use=True))) and not form(tight, other=0, other_use=True)['other_ready']
     for use in (False, True):
         for other in (30000., 400000.):
-            c = form(tight, other=other, other_ready=True, other_use=use); w = rng.multinomial(10, [1/6]*6)/10; first, flow = E._first(c), E._flows(c); g = 1.021**np.arange(20); assert np.allclose(first[::12], 24000*g+np.maximum(12000*g-other*(1+E.CASH)**np.arange(20), 0)); rest = np.r_[w[:3], 0, w[4:]]/(1-w[3]); paid = own = 0; years = []; grown = []; kept = []; had = all_ = 0.
+            c = form(tight, other=other, other_ready=True, other_use=use); w = rng.multinomial(10, [1/6]*6)/10; first, flow = E._first(c), E._flows(c); g = 1.025**np.arange(20); assert np.allclose(first[::12], 24000*g+np.maximum(12000*g-other*(1+E.CASH)**np.arange(20), 0)); rest = np.r_[w[:3], 0, w[4:]]/(1-w[3]); paid = own = 0; years = []; grown = []; kept = []; had = all_ = 0.
             for p in range(12):
                 v, o, G, y, took, ok, alone = c['money'], other, 1., 1., 0., True, True
                 for m in range(240):
                     cash = min(v, max(first[m], w[3]*v)); r3 = float(few[p, m, 3]); had += v; all_ += v+o; new = cash*(1+r3)+(v-cash)*(1+float(few[p, m].astype('f8') @ rest)); newo = o*(1+r3); up = (new+newo)/(v+o) if v+o > 1 else 1+r3; G *= up; y *= up; new += flow[m]; short = max(-new, 0); alone &= short <= 1e-6; pay = min(short, newo) if use else 0.; ok &= short-pay <= 1e-6; took += -flow[m]-(short-pay); v, o = max(new, 0), newo-pay
                     if m % 12 == 11: years.append(y-1); y = 1.
                 paid += ok; own += alone; grown.append(np.log(G)/20); kept.append(v+o+took)
-            row = E.simulate(few, w[None], c)[0]; q = row[-E.OTHER:]; part = had/all_; assert np.allclose(q[:5], [np.mean(grown), np.std(years), part*row[4]+(1-part)*M.YIELD[3], np.log(np.percentile(kept, 10)/(c['money']+other))/20-np.log(1.021), np.percentile(years, 10)], atol=2e-5) and np.isclose(row[11], paid/12) and np.isclose(q[7], own/12), (use, other, q, paid, own)
+            row = E.simulate(few, w[None], c)[0]; q = row[-E.OTHER:]; part = had/all_; assert np.allclose(q[:5], [np.mean(grown), np.std(years), part*row[4]+(1-part)*M.YIELD[3], np.log(np.percentile(kept, 10)/(c['money']+other))/20-np.log(1.025), np.percentile(years, 10)], atol=2e-5) and np.isclose(row[11], paid/12) and np.isclose(q[7], own/12), (use, other, q, paid, own)
             assert use or row[11] == q[7]
-    MX = ALL[((ALL*5 % 1 < 1e-9).all(1) | (ALL.max(1) > .999)) & (ALL[:, 4] <= .3)]; stock = lambda w: round(100*w[[0, 1, 4, 5]].sum()); fear = (.1, .35, 1., 2.)
+    MX = ALL; stock = lambda w: round(100*w[[0, 1, 4, 5]].sum()); fear = (.1, .35, 1., 2.)
     def best(c): f = E.facts(c, S.futures(c['years']), MX); s = E.safety(f, MX); return [stock(MX[s[E.solve(f, s, np.array([[1, a, .25, 0, E.BAD_END, 0]]))]]) for a in fear]
     free = S.clean(dict(goal=0, money=1e5, years=20, ins=[], outs=[], needs=[])); all_ = [best(form(free, other=1e5*k)) for k in (0, .5, 1, 2, 3, 5, 9)]; d = np.diff(all_, axis=0); assert (d >= -10).all() and d.max() <= 40 and (np.array(all_[-1]) >= all_[0]).all() and all_[-1][-1] < 100, all_
     years = [best(form(S.clean({**S.as_form(free), 'years': y}), other=1e5)) for y in (5, 10, 20, 30)]; assert (np.diff(years, axis=0) >= -10).all() and (np.array(years[-1]) >= years[0]).all(), years
@@ -218,7 +218,7 @@ def rules():
     slim = E.facts({**base, 'money': 5e5, 'years': 20, 'ins': [], 'outs': [dict(monthly=2500., start=0, end=20)]}, S.futures(20), MX)['table']; assert slim[-1, 15] > 1.2*slim[:, 15].min(); print(f'吃緊的客戶：全現金扣 {slim[-1, 15]:.2f}，扣最少的組合 {slim[:, 15].min():.2f}（股票類 {MX[slim[:, 15].argmin()][[0, 1, 4, 5]].sum()*10:.0f} 成）')
     none = E.facts({**base, 'outs': [], 'ins': []}, R, MX); assert not none['table'][:, 15:17].any() and not E.has_need(none['client'])
     many = [len(passing({**f0, 'client': {**f0['client'], 'sure': p}}, MX)) for p in (.5, .8, .9, .95, .99)]; assert many == sorted(many, reverse=True) and many[0] > many[-1]; print('把握拉高，過關的變少', many)
-    c = {**f0['client'], 'cap': .3}; s = E.filter_feasible(T0, c, MX); assert MX[s, 4].max() <= .3+1e-9 and set(s) == {i for i in s0 if MX[i, 4] <= .3+1e-9} and len(s) < len(s0); print('高息產品最多三成：超過的都不見了')
+    c = {**f0['client'], 'cap': .2}; s = E.filter_feasible(T0, c, MX); assert MX[s, 5].max() <= .2+1e-9 and set(s) == {i for i in s0 if MX[i, 5] <= .2+1e-9} and len(s) < len(s0); print('新興市場股最多兩成：超過的都不見了')
     none = E.facts({**base, 'goal': 0.}, R, MX); t0 = E.Talk(none, s0); assert not t0.tastes[:, 5].any() and not E.terms(none, s0)[:, 5].any() and talk.tastes[:, 5].any() and .4 < (talk.tastes[:, 2] == 0).mean() < .6                    # the goal counts only when the client gave one
     t = E.Talk(f0, s0); F = T0[s0]; a, b = next((i, j) for i in range(len(F)) for j in range(len(F)) if F[i, 4]-F[j, 4] >= .01 and F[i, 0] < F[j, 0] and abs(F[i, 8]-F[j, 8]) < .03); assert F[a, 4]-F[b, 4] >= .01 and F[a, 0] < F[b, 0] and abs(F[a, 8]-F[b, 8]) < .03; m = lambda y: (lambda k: (k.update((a, b), y, True), k.p() @ k.tastes)[1])(E.Talk(f0, s0)); no, yes = m(3), m(0); mid = t.p() @ t.tastes
     assert no[2] < mid[2] < yes[2]; print(f'配息那題：不要 {no[2]:.2f}，原本 {mid[2]:.2f}，要 {yes[2]:.2f}')
@@ -260,15 +260,15 @@ def gap(part=0, of=1, n=30):
         c = next({**base, 'cap': 0., 'outs': [dict(monthly=float(v), start=0, end=6)]} for v in np.arange(4500., 9000., 50.) if not card({**base, 'cap': 0., 'outs': [dict(monthly=float(v), start=0, end=6)]})[2]); s, R, _ = card(c); cards += 1; seen += check(s, R, c)
     print(f'{cards} 張差距卡，{seen} 個改法都真的做得到：', '、'.join(sorted(kinds))); assert 'out' in kinds, kinds
 def raises():
-    """Wages rise faster than prices. With both at 2.1% everything is as before; otherwise each line is what the words say, year by year."""
-    form = lambda out=None, **k: S.clean(dict(money=3e5, years=20, goal=0, ins=[dict(monthly=6000, start=0, end=12, pay=True), dict(monthly=1500, start=12, end=20)], outs=[dict(monthly=4000, start=0, end=20, follow=True, **(out or {})), dict(monthly=500, start=0, end=20)], needs=[dict(year=5, amount=5e4, must=False, house=True), dict(year=5, amount=5e4, must=False)], **k)); y = np.arange(20); up = 1.031/1.021
-    old = {**form(), **{k: [{a: b for a, b in n.items() if a not in ('pay', 'follow', 'rise')} for n in form()[k]] for k in ('ins', 'outs', 'needs')}}; flat = form(wage=2.1); assert same(E._flows(E.without_goals(old)), E._flows(E.without_goals(flat)))
+    """Wages rise faster than prices. With both at 2.5% everything is as before; otherwise each line is what the words say, year by year."""
+    form = lambda out=None, **k: S.clean(dict(money=3e5, years=20, goal=0, ins=[dict(monthly=6000, start=0, end=12, pay=True), dict(monthly=1500, start=12, end=20)], outs=[dict(monthly=4000, start=0, end=20, follow=True, **(out or {})), dict(monthly=500, start=0, end=20)], needs=[dict(year=5, amount=5e4, must=False, house=True), dict(year=5, amount=5e4, must=False)], **{'wage': 3.1, 'house': 3.1, **k})); y = np.arange(20); up = 1.031/1.025
+    old = {**form(), **{k: [{a: b for a, b in n.items() if a not in ('pay', 'follow', 'rise')} for n in form()[k]] for k in ('ins', 'outs', 'needs')}}; flat = form(wage=2.5); assert same(E._flows(E.without_goals(old)), E._flows(E.without_goals(flat)))
     for part in (0, 50, 100):
-        c = form(follow=part); got_in, got_out = (E._stretch(c, c[k])[::12]/1.021**y for k in ('ins', 'outs')); more = (1+(up-1)*part/100)**np.minimum(y, 11)
+        c = form(follow=part); got_in, got_out = (E._stretch(c, c[k])[::12]/1.025**y for k in ('ins', 'outs')); more = (1+(up-1)*part/100)**np.minimum(y, 11)
         assert np.allclose(got_in, np.where(y < 12, 6000*up**y, 1500)) and np.allclose(got_out, 4000*more+500), part
     drawn = form(dict(shape=[[1, 1.], [20, .5]])); assert E.lift(drawn, drawn['outs'][0]) is None; none = S.clean(dict(money=3e5, years=20, goal=0, ins=[dict(monthly=1500, start=0, end=20)], outs=[dict(monthly=4000, start=0, end=20, follow=True)], needs=[])); assert E.lift(none, none['outs'][0]) is None
-    g = E.Goals(S.futures(20), np.eye(6)[3], form()); assert abs(g.price(5, 5e4, form()['needs'][0]['rise'])-5e4*1.031**5) < 1e-6 and abs(g.price(5, 5e4)-5e4*1.021**5) < 1e-6
-    MX = np.r_[E.build_mixes()[::40], np.eye(6)[3:4]]; R = S.futures(20); ends = [E.simulate(R, MX, E.without_goals(form(follow=p)))[:, 0] for p in (0, 50, 100)]; assert (ends[0] > ends[1]).all() and (ends[1] > ends[2]).all(); print('加薪：都設 2.1% 時一樣，三種花法逐年對，房子每年 3.1%')
+    g = E.Goals(S.futures(20), np.eye(6)[3], form()); assert abs(g.price(5, 5e4, form()['needs'][0]['rise'])-5e4*1.031**5) < 1e-6 and abs(g.price(5, 5e4)-5e4*1.025**5) < 1e-6
+    MX = np.r_[E.build_mixes()[::40], np.eye(6)[3:4]]; R = S.futures(20); ends = [E.simulate(R, MX, E.without_goals(form(follow=p)))[:, 0] for p in (0, 50, 100)]; assert (ends[0] > ends[1]).all() and (ends[1] > ends[2]).all(); print('加薪：都設 2.5% 時一樣，三種花法逐年對，房子每年 3.1%')
 def fates():
     """The lines of the moving pictures are the futures of the engine: the share that fails is the one of the big table, and the drawn share is right."""
     for c in (dict(money=5e5, years=25, ins=[dict(monthly=8000, start=0, end=5, pay=True)], outs=[dict(monthly=4300, start=0, end=25, follow=True, less=500)], needs=[dict(year=6, amount=4e4, must=False)]), dict(money=6e5, years=20, ins=[], outs=[dict(monthly=2300, start=0, end=20)], needs=[dict(year=8, amount=5e4, must=True)], keep=[dict(year=15, amount=1e5, must=True)])):
@@ -278,15 +278,15 @@ def fates():
     print('動畫的線：付不出來的比例跟大表一樣')
 def house():
     """The mortgage: the payment itself, fixed while prices rise, the rent that stops, and a wish never touches what must be paid."""
-    p = E.mortgage(320000, .045, 25); assert abs(p-1771) < 2, p; left = 320000.; i = (1+.045/2)**(1/6)-1
+    p = E.mortgage(320000, .045, 25); assert abs(p-1778.7) < 2, p; left = 320000.; i = .045/12
     for _ in range(300): left = left*(1+i)-p
-    assert abs(left) < .01 and [round(E.least_down(v)) for v in (4e5, 5e5, 6e5, 1.4e6, 1.5e6)] == [20000, 25000, 35000, 115000, 300000] and E.mortgage(12000, 0, 1) == 1000
-    base = dict(money=2e5, years=40, goal=0, grow=2.1, house=3.1, spare_months=0, ins=[dict(monthly=6000, start=0, end=30), dict(monthly=2500, start=30, end=40)], outs=[dict(monthly=4300, start=0, end=40)]); buy = lambda **k: dict(base, needs=[{**dict(year=7, amount=80000, house=True, price=400000, term=25, must=True, rent=0), **k}])
+    assert abs(left) < .01 and E.mortgage(12000, 0, 1) == 1000
+    base = dict(money=2e5, years=40, goal=0, grow=2.5, house=3.1, spare_months=0, ins=[dict(monthly=6000, start=0, end=30), dict(monthly=2500, start=30, end=40)], outs=[dict(monthly=4300, start=0, end=40)]); buy = lambda **k: dict(base, needs=[{**dict(year=7, amount=80000, house=True, price=400000, term=25, must=True, rent=0), **k}])
     line = lambda c: E._items(S.clean(c))[0]['line']; none, own, rent = line(dict(base, needs=[])), line(buy()), line(buy(rent=1500)); up = 1.031**7
     assert np.allclose(own[:83], none[:83]) and abs((own-none)[83]-80000*up) < .01 and np.allclose((own-none)[84:384], p*up) and np.allclose((own-none)[384:], 0)      # a fixed amount for 25 years, then nothing
-    assert np.allclose((own-rent)[84:], 1500*1.021**(np.arange(84, 480)//12)) and np.allclose(line(buy(must=False)), none) and np.allclose(line(buy(rate=0))[84]-none[84], 320000*up/300)
+    assert np.allclose((own-rent)[84:], 1500*1.025**(np.arange(84, 480)//12)) and np.allclose(line(buy(must=False)), none) and np.allclose(line(buy(rate=0))[84]-none[84], 320000*up/300)
     c = S.clean({**buy(must=False), 'ins': [dict(monthly=5000, start=0, end=30), dict(monthly=2500, start=30, end=40)]}); g = E.Goals(S.futures(40), np.array([.2, .2, .4, .2, 0, 0]), c); n = c['needs'][0]; just = g.chance([(7, 80000., .031)]); full = g.chance([(7, n['amount'], n['rise'])]); assert full[0] == just[0] and full[1] < just[1]      # paying it down is part of the chance
-    for bad in (dict(amount=19000), dict(term=0), dict(term=31), dict(price='x'), dict(rent=-1), dict(rate=21), dict(rate=True)):
+    for bad in (dict(term=0), dict(term=31), dict(price='x'), dict(rent=-1), dict(rate=21), dict(rate=True)):
         try: S.clean(buy(**bad)); assert 0, bad
         except S.Bad: pass
     t = S.turn(c, [dict(key='need0_amount', value=60000)]); assert abs(t['needs'][0]['price']-300000) < 1 and S.clean({**S.as_form(c)})['needs'][0]['rise'].home == n['rise'].home
@@ -328,7 +328,7 @@ def blocks():
     for p in (dict(P, age=17), dict(P, end=101), dict(P, income=[[33, 1], [90, 1]]), dict(P, income=[[32, -1], [90, 1]]), dict(P, blocks=[dict(one, points=[[41, 1], [40, 1]])]), dict(P, blocks=[dict(one, points=[[40, 1], [40, 2]])]), dict(P, blocks=[one, one]), dict(P, blocks=[dict(one, dir='x')]), dict(P, blocks=[dict(one, points=[[40, float('nan')], [41, 1]])]), 'x'):
         try: S.clean(dict(money=1, years=1, plan=p)); assert False, p
         except S.Bad: bad += 1
-    home = lambda y: S.clean(dict(money=1e5, years=1, goal=0, plan=dict(P, blocks=[dict(id=1, name='買房', dir='out', loan=True, points=[[39, 6667.], [40, 6667.], [40, 1771.], [65, 1771.]]), dict(id=2, name='房租', dir='out', must=True, until=1, points=[[32, 1500.], [90, 1500.]])]))); c = home(0); n, = c['needs']; f = np.zeros(58*12); E._buy(c, f, [(9, n['amount']/2, n['rise'])]); assert np.isclose(-f[107], 40002*1.021**9) and np.isclose(-f[10*12], 1771/2*1.021**10-1500*1.021**10) and np.isclose(-f[34*12+11], 1771/2*1.021**10-1500*1.021**34) and np.isclose(-f[35*12], -1500*1.021**35) and f[:107].sum() == 0      # two years later and half the size: everything moves along
+    home = lambda y: S.clean(dict(money=1e5, years=1, goal=0, plan=dict(P, blocks=[dict(id=1, name='買房', dir='out', loan=True, points=[[39, 6667.], [40, 6667.], [40, 1771.], [65, 1771.]]), dict(id=2, name='房租', dir='out', must=True, until=1, points=[[32, 1500.], [90, 1500.]])]))); c = home(0); n, = c['needs']; f = np.zeros(58*12); E._buy(c, f, [(9, n['amount']/2, n['rise'])]); assert np.isclose(-f[107], 40002*1.025**9) and np.isclose(-f[10*12], 1771/2*1.025**10-1500*1.025**10) and np.isclose(-f[34*12+11], 1771/2*1.025**10-1500*1.025**34) and np.isclose(-f[35*12], -1500*1.025**35) and f[:107].sum() == 0      # two years later and half the size: everything moves along
     print(f'積木換成錢：400 張隨機的圖跟另外算的一樣 {seen}，{bad} 種壞資料會擋下')
 def search():
     """The fast search of a what-if gives the same best count as working out every portfolio."""

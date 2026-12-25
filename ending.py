@@ -1,7 +1,7 @@
 """The part after the comparisons: the weakest spot of the portfolio, when things go wrong, and which one change helps most. All numbers come from the same 2,000 futures. No AI."""
 import numpy as np
 import engine as E, session as S, say, spans
-HOME = .40; TIGHT = .93; CALM = .30; WIDE = .99; PAYS = .03; LOST = .05      # one region from here; only just safe; hardly any stocks; very safe; a high yield; growth given up for it
+HOME = .60; TIGHT = .93; CALM = .30; WIDE = .99; PAYS = .03; LOST = .05      # this much in US stocks is a lot (about their share of the world's stock market); only just safe; hardly any stocks; very safe; a high yield; growth given up for it
 SPEND = 200; LATER = 2; HELPS = 1.                               # the changes that are tried, and the points of chance that count as a real help
 def trouble(s, row):
     """When what must be paid first can not be paid. part: of all futures. None = nothing must be paid."""
@@ -58,10 +58,9 @@ def best(s, row, was):
 def weakest(s, row, tr):
     """The most serious of a few fixed kinds, each measured against its own limit (1 = just there). facts: all the AI gets to say about it."""
     F = s.F; f = F[row]; w = s.MX[row]; L = say.look(s); when = say.when(s, L); sure = float(E.surest(f)); got = []; stocks = float(w[[0, 1, 4, 5]].sum()); good = s.ok; end = lambda r: say.nums(s, say.lines(s, r), F[r])
-    for name, k, v in (('加拿大', [0, 4], None), ('美國', [5], None)):
-        p = float(w[k].sum())
+    for name, p in (('美國', float(w[0]+.5*w[4])),):               # half of the high-dividend stocks are American
         if p >= HOME-1e-9:
-            m = say.big(p*s.e['money']); note = '，配息股也算' if 4 in k and w[4] > 1e-9 else ''; got.append((p/HOME, dict(kind='place', title=f'有 {p*100:.0f}% 放在{name}的股票{note}。', text=f'現在大約是 {m}。{name}的股市不好的時候，這一塊會一起跌。', facts={'弱點': '太集中在一個地方', '放在'+name+'股票的比例': f'{p*100:.0f}%', '現在大約是': m, '意思': f'{name}的股市不好時，這一塊會一起跌'})))
+            m = say.big(p*s.e['money']); note = '，高股息股算一半' if w[4] > 1e-9 else ''; got.append((p/HOME, dict(kind='place', title=f'有 {p*100:.0f}% 放在{name}的股票{note}。', text=f'現在大約是 {m}。{name}的股市不好的時候，這一塊會一起跌。', facts={'弱點': '太集中在一個地方', '放在'+name+'股票的比例': f'{p*100:.0f}%', '現在大約是': m, '意思': f'{name}的股市不好時，這一塊會一起跌'})))
     must = tr is not None; e = end(row)
     if must and sure < TIGHT and f[9] < -.08:
         got.append((1+(TIGHT-sure)/(TIGHT-s.e['sure']+1e-9), dict(kind='tight', title='路比較顛，錢也只是剛好夠。', text=f'一定要付的錢，100 次裡有 {int(sure*100+1e-6)} 次付得出來，標準是 {s.e["sure"]*100:.0f} 次。壞的一年，{say.big(s.e["money"])}會剩 {say.big(s.e["money"]*(1+f[9]))}。', facts={'弱點': '選的組合起伏大，但是錢只是剛好夠', '一定要付的錢，100 次裡付得出來': f'{int(sure*100+1e-6)} 次', '標準': f'{s.e["sure"]*100:.0f} 次', '壞的一年，10 萬會剩': f'{10*(1+f[9]):.1f} 萬'})))

@@ -252,4 +252,4 @@ def talk(f, person, tongue='zh'):
         keep = {k: v for k, v in got.items() if k not in no and v}; print('AI 對你來說，', '重寫：' if not turn else '放棄：', no, {k: got.get(k) for k in no}, file=sys.stderr)
         bad = ('\nYour last answer can not be used. ' if EN else '\n你剛才的回答不能用。')+'；'.join(f'{k}：{v}' for k, v in no.items())+('. Write all of it again.' if EN else '。請全部重寫一次。')
     return None
-def clean(t, EN): return t.strip() if EN else spans.neat(re.sub('^需求(?=穩的|衝的|配息)', '需求，', t.strip()))
+def clean(t, EN): return lang.mark(t.strip()) if EN else spans.neat(re.sub('^需求(?=穩的|衝的|配息)', '需求，', t.strip()))

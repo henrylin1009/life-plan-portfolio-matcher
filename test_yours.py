@@ -26,7 +26,7 @@ def numbers():
         assert ('change' in f) == (whole is not None and any(Y.side(s, k['row'], c, whole)['goals'] < 90 for k in d['cards']))
     print('需求線和 90 次的檢查一致，次數到處一樣')
 def smallest():
-    c = PEOPLE['目標']; r = room(c); s = r.s; row = pair(s)[0]; w = s.MX[row]
+    c = plan(40, 120000, 65, 5600, 2000, 4100, [ROOF, TRIP]); r = room(c); s = r.s; row = pair(s)[0]; w = s.MX[row]
     def n(f): e = E.without_goals(S.whole(f)); return (E.fates(S.futures(e['years']), w, e)[1] == 0).mean()
     assert n(c) < .9, n(c); before = copy.deepcopy(c); L = Y.changes(s, row, c); assert L and c == before
     v = next(v for v in range(50, 3000, 50) if n(Y.cut(c, v)) >= .9); y = next(y for y in range(1, 9) if n(Y.later(c, y)) >= .9)

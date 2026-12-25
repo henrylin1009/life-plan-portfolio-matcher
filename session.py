@@ -3,7 +3,7 @@ import functools, math, os, re
 import numpy as np
 import market as M, engine as E, words as T, blocks as B
 ASK = [('money', '帳戶裡有多少錢', 100000), ('years', '看幾年', 10), ('goal', '目標', 0)]
-EXTRA = dict(floor=('最後至少要剩多少', 0), sure=('要多少把握', 90), grow=('物價每年漲百分之幾', 2.1), rise=('目標的價錢每年漲百分之幾', 2.1), wage=('薪水每年漲百分之幾', 3.1), follow=('加薪以後跟著多花百分之幾', 100), house=('房子的價錢每年漲百分之幾', 3.1), spare_months=('急用現金留幾個月的花費', 0), spare_near=('一年內要付的，先放現金百分之幾', 0), spare_share=('急用現金另外加資產的百分之幾', 0), other=('別處的現金或存款', 0), cap=('高息產品最多放百分之幾', 30), most=('二選一最多幾題', 8), max_fall_percent=('途中最多能接受跌多少', 100))     # used when the form leaves them out
+EXTRA = dict(floor=('最後至少要剩多少', 0), sure=('要多少把握', 90), grow=('物價每年漲百分之幾', 2.5), rise=('目標的價錢每年漲百分之幾', 2.5), wage=('薪水每年漲百分之幾', 2.5), follow=('加薪以後跟著多花百分之幾', 100), house=('房子的價錢每年漲百分之幾', 2.5), spare_months=('急用現金留幾個月的花費', 0), spare_near=('一年內要付的，先放現金百分之幾', 0), spare_share=('急用現金另外加資產的百分之幾', 0), other=('別處的現金或存款', 0), cap=('新興市場股最多放百分之幾', round(M.EM_MOST*100)), most=('二選一最多幾題', 8), max_fall_percent=('途中最多能接受跌多少', 100))     # used when the form leaves them out
 RANGE = dict(money=(1, 1e9), years=(1, 82), goal=(0, 1e9), floor=(0, 1e9), sure=(50, 99), grow=(0, 10), rise=(0, 10), wage=(0, 10), follow=(0, 100), house=(0, 10), spare_months=(0, 24), spare_near=(0, 100), spare_share=(0, 20), other=(0, 1e9), cap=(0, 100), most=(3, 30), max_fall_percent=(0, 100))
 MUST = '沒有這筆錢，生活會出問題嗎？'                                # yes = a need. No, or not said = a goal: it changes nothing but the chance we tell
 WHY_HERE = ['退休後錢夠用到老', '每年有固定的錢進來', '讓錢長大', '買房、買車或學費', '留錢給家人', '照顧家人', '不要變成家人的負擔', '生病或沒工作時有錢用', '睡得安心']      # why the client came. Only for telling, never for the sums
@@ -102,7 +102,6 @@ def clean(d):
         if o.get('price') is not None:                          # a house with a mortgage. amount = the down payment
             price = part('needs', o, 'price', 1, 1e9, '房價'); term = part('needs', o, 'term', 1, 30, '房貸幾年'); rent = o.get('rent') or 0; rate = o.get('rate', E.RATE*100)
             if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= hi for v, hi in ((rent, 1e6), (rate, 20))): raise Bad('needs', '房子有一格不對，請再看一下')
-            if n['amount'] < E.least_down(price)-1: raise Bad('needs', f'這個房價，頭期款最少要 {E.least_down(price):,.0f} 元')
             if n['amount'] < price: n['rise'] = E.Up(c['house']); n['rise'].home = dict(loan=price/n['amount']-1, term=term, rent=float(rent), rate=rate/100); n.update(price=float(price), term=term, rent=float(rent), rate=float(rate))
     c['keep'] = sorted((dict(year=part('keep', n, 'year', 1, Y, '想保有的錢'), amount=part('keep', n, 'amount', 1, 1e9, '想保有的錢'), must=n.get('must')) for n in rows('keep', 3, '想保有的錢')), key=lambda n: n['year'])      # money that should be there at the end of a year, without being spent
     if any(not isinstance(n['must'], bool) for n in c['keep']): raise Bad('keep', '請選「一定要」或「最好有」')
@@ -232,7 +231,7 @@ class Session:
             what = f'第 {n["year"]} 年要有的 {T.short(n["amount"])}'; say[f'keep{j}_amount'] = lambda v, w=what: f'{w}，改成 {T.short(v)}' if v else f'不要求{w}'; say[f'keep{j}_year'] = lambda v, w=what: f'{w}，改到第 {v} 年'
         say['floor'] = lambda v: f'最後至少要剩的，降到 {T.money(v)}（現在 {T.money(c["floor"])}）' if v else f'不設最後至少要剩多少（現在 {T.money(c["floor"])}）'
         say['max_fall'] = lambda v: f'接受最多跌 {v*100:.0f}%（現在 {c["max_fall"]*100:.0f}%）'
-        say['cap'] = lambda v: f'高息產品的上限提高到 {v*100:.0f}%（現在 {c["cap"]*100:.0f}%）'
+        say['cap'] = lambda v: f'新興市場股的上限提高到 {v*100:.0f}%（現在 {c["cap"]*100:.0f}%）'
         say['sure'] = lambda v: f'把握降到 {v*100:.0f}%（現在 {c["sure"]*100:.0f}%）'
         return [dict(key=k, value=g[k], text=f(g[k])) for k, f in say.items() if g.get(k) is not None]
     def fixed(self, key):

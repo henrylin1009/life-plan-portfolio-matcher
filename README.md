@@ -40,12 +40,12 @@ Nine pages in three stages, after a start page.
 
 A chat stands beside every page. "What if I retire at 60?" or "what can I do about it?" is turned into changes of the plan. The model works them out, and the plan only changes when the client presses the button.
 
-The Chinese page shows amounts ten times as large, as an illustration in Taiwan dollars. It is not an exchange rate, and the market and pension data stay Canadian.
+On the first page the client picks Taiwan, Canadian or US dollars and how fast prices rise. Each currency starts with typical numbers for that place, taken from official statistics. The language button changes only the words, never the amounts. Investments are always worked out with data in US dollars, and exchange rate moves are not modelled; the page and the reports say so.
 
 ## How it works
 
 1. **Facts.** Money to invest, income, spending, and one-time or monthly plans, by age.
-2. **Safety.** Each of 3,003 mixes of six assets (2,541 are allowed) is run through 2,000 possible futures. The page counts in how many of 100 futures every payment can be made.
+2. **Safety.** Each of 3,003 mixes of six assets (2,211 are allowed) is run through 2,000 possible futures. The page counts in how many of 100 futures every payment can be made.
    - 90 or more: green. Only mixes that reach 90 are left to choose from.
    - 70 to 89: yellow. The client may go on, with the mixes closest to the best chance.
    - under 70: red. The page shows the smallest single changes that would be enough, and does not go on to a portfolio.
@@ -57,7 +57,7 @@ The Chinese page shows amounts ten times as large, as an illustration in Taiwan 
 
 A what-if in the chat only needs the best count, so it does not run all 3,003 mixes. It runs a coarse grid of about 250, then the neighbours of the best three until nothing gets better. On 150 random plans it gave the same count as the full table every time, in about an eighth of the time. Changing the plan for real still runs everything.
 
-The 2,000 futures are built from 12-month blocks of real monthly history. Long-run averages are moved to the 2026 FP Canada / Institute of Financial Planning guideline, before fees. "Bad luck" means that 10 of 100 futures are worse.
+The 2,000 futures are built from 12-month blocks of real monthly history. Long-run averages are moved to one international set of assumptions, based on the J.P. Morgan Asset Management 2026 long-term assumptions, before fees: 7.0% for every stock market, 4.3% for bonds and 3.1% for cash. "Bad luck" means that 10 of 100 futures are worse.
 
 ## Run it
 
@@ -95,7 +95,7 @@ After the steps above. `test_model.py` checks the fast engine against sums done 
 |---|---|
 | `web.py`, `gate.py`, `page.html` | local server and the page |
 | `engine.py`, `fast.py`, `fast.c`, `years.c` | futures, safety check, score, learning |
-| `market.py`, `raw.py` | turns the raw data into six monthly series |
+| `market.py` | turns the raw data into six monthly series |
 | `session.py`, `learn.py`, `probe.py`, `blocks.py`, `choices.py` | one client's run, from plan to answer |
 | `whatif.py` | the compare page with a changed case |
 | `say.py`, `words.py`, `cards.py`, `spans.py`, `ending.py`, `film.py`, `record.py`, `carry.py`, `report.py`, `you.py` | words and numbers for each screen and both reports |
@@ -105,12 +105,13 @@ After the steps above. `test_model.py` checks the fast engine against sums done 
 
 ## Data
 
-Kenneth R. French Data Library and Bank of Canada. Links, assumptions and our own choices are in [SOURCES.md](SOURCES.md) (Traditional Chinese).
+Six assets for the whole world: US stocks, other developed stocks, global bonds, cash, high-dividend stocks and emerging stocks (20% at most). Kenneth R. French Data Library and US Treasury yields from the Federal Reserve, 1990 to 2025. Links, assumptions and our own choices are in [SOURCES.md](SOURCES.md) (Traditional Chinese).
 
 ## Limits
 
 - The check of the AI's sentences covers numbers and evidence, not every shade of meaning. The adviser confirms.
-- The covered call and low-volatility series are built from formulas and factor data. They are not the history of real funds.
+- The series are market indexes and factor data, not the history of real funds. US Treasuries stand in for global bonds.
+- Everyone sees results in US dollar terms: someone who spends Taiwan or Canadian dollars would also feel the exchange rate.
 - Futures only recombine what happened in the past. Tax, account types and debt other than a mortgage are not modelled.
 - Added income, such as an inheritance, is counted as certain. The report for the adviser says so.
 - Pension income is an assumption unless the client changes it.

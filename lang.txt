@@ -373,10 +373,8 @@ AI 說給你聽 || The AI explains
 現在 AI 沒辦法寫，上面是模型算的。 || The AI can't write right now. The part above comes from the model.
 我想再比一題 || Compare more
 有 {n}% 放在{x}的股票。 || {n}% is in {x} stocks.
-有 {n}% 放在{x}的股票，配息股也算。 || {n}% is in {x} stocks, dividend stocks included.
 現在大約是 {$} || that is about {$} now
 {x}的股市不好的時候，這一塊會一起跌 || when the {x} market is bad, all of it falls together
-加拿大 || Canadian
 美國 || US
 路比較顛，錢也只是剛好夠。 || A bumpy road, and the money is only just enough.
 一定要付的錢，100 次裡有 {n1} 次付得出來，標準是 {n2} 次。 || What you must pay gets paid {n1} times in 100. The bar is {n2}.
@@ -404,18 +402,8 @@ AI 說給你聽 || The AI explains
 壞的一年跌 {$}。 || A bad year takes {$}.
 為什麼不是別的？ || Why not another one?
 這些數字怎麼算 || How these numbers are worked out
-加拿大股 || Canadian stocks
-全球股 || Global stocks
-債券 || Bonds
 現金 || Cash
-配息股 || Dividend stocks
-低波動股 || Low-swing stocks
-本地的公司，不用擔心匯率。 || Companies at home, no currency worries.
-靠全世界的公司長大。 || Grows with companies all over the world.
-股票跌的時候，通常比較穩。 || Usually steadier when stocks fall.
 急用時馬上拿得到。 || There right away when you need it.
-用一部分上漲的機會，換多一點配息。 || Gives up part of the gains for more dividends.
-還是股票，但通常跌得比一般股票少。 || Still stocks, but they usually fall less.
 拿掉它，分給其他幾樣：{x1}，{x2}。 || Without it, shared among the others: {x1}, {x2}.
 {n} 歲一般多 {$} || typically {$} more at age {n}
 {n} 歲一般少 {$} || typically {$} less at age {n}
@@ -929,7 +917,6 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 有沒有別的存款、貸款，或公司的退休金？ || Any other savings, loans, or an employer pension?
 這三樣沒有問過，也沒有算進去。 || We never asked about these, and they are not counted.
 現在用的是哪一種帳戶？ || Which type of account is it?
-TFSA、RRSP 還是一般帳戶。稅沒有算進去。 || TFSA, RRSP or a regular account. Tax is not counted.
 4 可以怎麼改 || 4 What could change
 現在這樣 || As it is now
 0 次 || 0 times
@@ -952,7 +939,6 @@ TFSA、RRSP 還是一般帳戶。稅沒有算進去。 || TFSA, RRSP or a regula
 6 什麼時候再談 || 6 When to talk again
 怎麼算的 || How it was worked out
 用過去的市場資料，重新排出 2,000 種未來。 || Past market data is reshuffled into 2,000 futures.
-長期報酬用 2026 年 FP Canada 的準則。 || Long-run returns follow the 2026 FP Canada guidelines.
 至少 {n} 種未來要付得出一定要付的錢，才算夠用。 || At least {n} of 100 futures must cover every must-pay bill to count as enough.
 基金費用算進去了。 || Fund fees are counted.
 稅、帳戶種類和顧問費用沒有。 || Tax, account type and the adviser's fee are not.
@@ -1519,7 +1505,7 @@ AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text 
 每個月拿到多少、花多少？ || What comes in and goes out each month?
 退休以後會怎樣？ || What will retirement look like?
 以後有什麼大事？ || Any big events ahead?
-退休後每月有多少，像政府和公司的退休金 || Monthly income once retired, such as CPP, OAS and a pension
+退休後每月有多少，像政府和公司的退休金 || Monthly income once retired, from government and work pensions
 用今天的錢想，不知道就先不動。 || Think in today's money. Not sure? Leave it as it is.
 一定要付的是需求。錢夠再做的是目標，只會告訴你做不做得到。 || Needs must be paid. Goals happen if there is enough, and you will see how likely they are.
 拖點或拖線來改。按兩下加一個點，在點上按兩下拿掉。 || Drag a point or a line. Double-click adds a point, double-click on a point removes it.
@@ -1636,7 +1622,6 @@ AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering r
 距離是：照客戶可能的喜好，這個組合平均比最適合的那個少幾分。 || Distance: over all tastes the client may have, how many points this mix scores below the best one on average.
 運氣差的結果，算三分之一的份量。 || Bad-luck results get a weight of one third.
 客戶每一題的回答，都當作可能有一點不準。 || Every answer is treated as possibly a little off.
-稅，還有帳戶種類，像 TFSA 和 RRSP。 || Tax and account types, such as TFSA and RRSP.
 已經有的貸款和別的債。 || Existing loans and other debt.
 年紀大了以後換組合。這裡從頭到尾用同一個。 || Changing the mix with age. One mix is used all the way here.
 顧問的費用。 || Adviser fees.
@@ -1699,18 +1684,8 @@ AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering r
 7 為什麼是這個組合 || 7 Why this portfolio
 前面看起來你想多領一點配息，這次選了配息比較少的那邊。還是想選這張嗎？ || Earlier you seemed to want more dividends. This time you picked fewer. Still this one?
 加一塊 || Add a block
-多一點加拿大股 || More Canadian stocks
-少一點加拿大股 || Fewer Canadian stocks
-多一點全球股 || More global stocks
-少一點全球股 || Fewer global stocks
-多一點債券 || More bonds
-少一點債券 || Fewer bonds
 多一點現金 || More cash
 少一點現金 || Less cash
-多一點配息股 || More dividend stocks
-少一點配息股 || Fewer dividend stocks
-多一點低波動股 || More low-swing stocks
-少一點低波動股 || Fewer low-swing stocks
 中間是你的偏好。 || Your taste is in the middle.
 越靠近中間，就越像你要的。 || The closer, the more it is like what you want.
 買車，運氣差時剩 || Left after the car, bad luck
@@ -1770,7 +1745,7 @@ AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering r
 多 {n} 元 || ${n} more
 你的錢，怎麼投資才適合你？ || How should your money be invested to fit you?
 先看你的人生需要多少錢，再找到適合你的投資組合。約 5 分鐘。 || First see how much money your life needs, then find the portfolio that fits you. About 5 minutes.
-先看 Alex 的例子 || See Alex's example first
+先看 Leo 的例子 || See Leo's example first
 疊出你想過的人生 || Stack up the life you want
 看看錢夠不夠用 || See if the money is enough
 這就是你的組合 || This is your mix
@@ -1842,7 +1817,6 @@ AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering r
 花費先照現在這樣就好 || Keep spending as it is
 再少花一成，次數也不會變多。 || Spending 10% less would not add to the count.
 帶這份報告去見顧問 || Take this report to an adviser
-也帶上：貸款、公司的退休金、TFSA 和 RRSP 裡有多少。 || Bring too: any loans, your work pension, and what is in your TFSA and RRSP.
 其他也很靠近你的 || Others that are close to you
 只有一個組合夠近，所以沒有別的可以換。 || Only one mix is close enough, so there is no other to switch to.
 什麼時候要重新看一次 || When to look at this again
@@ -1860,10 +1834,10 @@ AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering r
 你選的 || Your pick
 客戶選的 || Client's pick
 薪水穩嗎？會不會中斷？ || Is the pay steady? Could it stop for a while?
-退休後每月真的有 {x} 嗎？ || Is the monthly income after retiring really {x}?
+退休後每月真的有 {x}嗎？ || Is the monthly income after retiring really {x}?
 {x}，真的都可以拿來投資嗎？ || Can all of the {x} really be invested?
-現在每月真的只花 {x} 嗎？ || Is monthly spending now really only {x}?
-退休後每月真的只花 {x} 嗎？ || Will monthly spending after retiring really be only {x}?
+現在每月真的只花 {x}嗎？ || Is monthly spending now really only {x}?
+退休後每月真的只花 {x}嗎？ || Will monthly spending after retiring really be only {x}?
 {x}真的只要這麼多嗎？ || Will {x} really cost only this much?
 每月的收入和花費，還是一樣嗎？ || Are monthly income and spending still the same?
 還有什麼沒說到的？ || What has not been mentioned yet?
@@ -1928,10 +1902,7 @@ AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering r
 100 次裡 90 次以上算很穩，70 到 89 次算還可以。 || 90 or more of 100 counts as solid, 70 to 89 as okay.
 離偏好 4 分以內才列出來，每個至少差 10%，最多 4 個。 || Only mixes within a distance of 4 are listed, each at least 10% different, 4 at most.
 運氣差，是 100 次裡最差的 10 次。 || Bad luck means the worst 10 of 100.
-賣選擇權的加拿大股，最多放 30%。 || Canadian stocks that sell options: 30% at most.
 偏好是從這 {n} 題學來的，不是百分之百確定。 || The preference was learned from {n} question(s) and is not certain.
-用過去的市場資料，重新排出 2,000 種未來。長期報酬用 2026 年 FP Canada 的準則。 || Past market data is reshuffled into 2,000 futures. Long-term returns follow the FP Canada guidelines of 2026.
-都是今天的錢，物價每年漲 2.1%。 || All in today's dollars, with prices rising 2.1% a year.
 沒有算到的 || What is not covered
 稅、帳戶種類、顧問費、保險、老了以後換組合。 || Tax, account types, the adviser's fee, insurance, and changing the mix in old age.
 生活費 || Living costs
@@ -2063,7 +2034,6 @@ AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering r
 哪些錢先不要算進來？ || Which money should I leave out?
 年終獎金要算進去嗎？ || Do I count my yearly bonus?
 房租要怎麼算？ || How does rent count?
-CPP 是什麼？ || What is CPP?
 退休金不知道怎麼辦？ || What if I don't know my pension?
 分期是怎麼算的？ || How do installments work?
 怎樣才會更穩？ || How can I make it safer?
@@ -2188,3 +2158,55 @@ AI 正在看你一路上的選擇，寫這份報告…… || The AI is looking a
 只放現金，100 次有 {n} 次夠用，不一定要投資。用這個組合，100 次有 {n2} 次夠用。 || Cash alone is enough in {n} of 100 futures, so investing is not a must. This portfolio is enough in {n2}.
 接下來做這幾件事 || What to do next
 只放現金，100 次有不到 1 次夠用。 || With cash only, it is enough in under 1 of 100.
+AI 寫的說明 || Written by AI
+AI 寫的 || Written by AI
+模型算的數字 || Worked out by the model
+喜好的判斷：{x} || Taste, as judged: {x}
+客戶願意少賺，換少跌，偏穩 || the client gives up growth to fall less, leans to the steady side
+客戶願意多跌，換多賺，偏衝 || the client accepts deeper falls for more growth, leans to the bold side
+客戶想每年多領一點。穩還是衝，還看不出偏哪邊 || the client wants more each year. Steady or bold can not be told yet
+穩還是衝，還看不出偏哪邊 || steady or bold can not be told yet
+# ---- six assets of the whole world, three kinds of money
+美國股 || US stocks
+已開發國家股 || Other developed stocks
+全球債券 || Global bonds
+高股息股 || Dividend stocks
+新興市場股 || Emerging stocks
+美國的公司，大的小的都有。 || US companies, large and small.
+美國以外的，像日本、英國、加拿大。 || Outside the US, such as Japan, the UK and Canada.
+各國政府和大公司的債券，通常比股票穩，但也會跌。 || Bonds of governments and large companies. Usually steadier than stocks, but they can fall too.
+各國配息比較多的公司。 || Companies from many countries that pay more dividends.
+像台灣、中國、印度。起伏最大。 || Such as Taiwan, China and India. The biggest ups and downs.
+成長的主力，都是美國的公司。壞年會跌很多。 || The main engine of growth, all US companies. Falls a lot in a bad year.
+美國以外的，像日本、英國、加拿大。壞年也跌得多。 || Outside the US, such as Japan, the UK and Canada. Falls a lot in a bad year too.
+通常比股票穩，也配一點息。利率上升的時候會跌。 || Usually steadier than stocks, with some income. Falls when interest rates rise.
+近期要用的錢，隨時拿得到。 || Money for soon, there at any time.
+各國配息比較多的公司。還是股票，壞年一樣會跌。 || Companies that pay more dividends. Still stocks, so they fall in a bad year too.
+多一點美國股 || More US stocks
+少一點美國股 || Fewer US stocks
+多一點已開發國家股 || More other developed stocks
+少一點已開發國家股 || Fewer other developed stocks
+多一點全球債券 || More global bonds
+少一點全球債券 || Fewer global bonds
+多一點高股息股 || More dividend stocks
+少一點高股息股 || Fewer dividend stocks
+多一點新興市場股 || More emerging stocks
+少一點新興市場股 || Fewer emerging stocks
+有 {n}% 放在{x}的股票，高股息股算一半。 || {n}% is in {x} stocks, counting half of the dividend stocks.
+新興市場股，最多放 20%。 || Emerging stocks: 20% at most.
+用過去的市場資料，重新排出 2,000 種未來。長期報酬用摩根資產管理 2026 年公布的假設。 || Past market data is reshuffled into 2,000 futures. Long-term returns follow the 2026 assumptions of J.P. Morgan Asset Management.
+沒有人知道哪個地方的股票會漲最多，所以各地用同一個長期報酬。 || Nobody knows which region will do best, so stocks everywhere get the same long-term return.
+投資用美元的資料算，沒有算匯率的漲跌。 || Investments are worked out with data in US dollars, without exchange rate moves.
+都是今天的錢，薪水、花費、物價每年都漲 {n}%。 || All in today's money. Pay, spending and prices all rise {n}% a year.
+金額是台幣。 || Amounts are in Taiwan dollars.
+金額是加幣。 || Amounts are in Canadian dollars.
+金額是美金。 || Amounts are in US dollars.
+台幣 || TWD
+美金 || USD
+用哪種錢 || Currency
+換幣別會清掉你填的金額，要換嗎？ || Another currency clears the amounts you filled in. Change it?
+換 || Change
+物價每年漲多少 || Prices rise each year
+薪水和花費都會跟著物價一起漲。不確定就不用改。 || Pay and spending rise together with prices. Not sure? Leave it.
+退休金要去哪裡查？ || Where can I look up my pension?
+也帶上：貸款、公司的退休金、別的投資帳戶裡有多少。 || Bring too: any loans, your work pension, and what is in your other investment accounts.

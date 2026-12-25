@@ -12,13 +12,13 @@ def clean(form): return E.without_goals(S.clean(form))
 def monthly():
     """A block of 800 a month is the same as 800 more on a line that does not grow with the pay, month by month, in the prices of each year."""
     for n, c in PEOPLE.items():
-        a, z = c['plan']['age']+4, c['plan']['age']+14; base = clean(c); new = clean(with_(c, ('租金', [[a, 800], [z, 800]]))); d = E._flows(new)-E._flows(base); Y = new['years']; want = np.zeros(Y*12); up = 1.021
+        a, z = c['plan']['age']+4, c['plan']['age']+14; base = clean(c); new = clean(with_(c, ('租金', [[a, 800], [z, 800]]))); d = E._flows(new)-E._flows(base); Y = new['years']; want = np.zeros(Y*12); up = 1.025
         for y in range(4, min(14, Y)): want[y*12:(y+1)*12] = 800*up**y
         assert np.allclose(d, want, atol=.01), n
 def once():
     """A sum of 100,000 comes in on one day, at the prices of that year."""
     for n, c in PEOPLE.items():
-        a = c['plan']['age']+6; d = E._flows(clean(with_(c, ('遺產', [[a, 1e5/12], [a+1, 1e5/12]]))))-E._flows(clean(c)); at = np.flatnonzero(np.abs(d) > .01); assert len(at) == 1 and at[0] == 6*12-1 and np.isclose(d[at[0]], 1e5*1.021**6), (n, at, d[at])
+        a = c['plan']['age']+6; d = E._flows(clean(with_(c, ('遺產', [[a, 1e5/12], [a+1, 1e5/12]]))))-E._flows(clean(c)); at = np.flatnonzero(np.abs(d) > .01); assert len(at) == 1 and at[0] == 6*12-1 and np.isclose(d[at[0]], 1e5*1.025**6), (n, at, d[at])
 def better():
     """More money is never worse, for the counts too, and a tenth less of it is one of the rows of the report."""
     for n in ('黃', '退休', '沒大事'):

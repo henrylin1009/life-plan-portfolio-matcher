@@ -99,7 +99,7 @@ def agree():
         d = begin(c)
         if d['state'] == 'gap': continue                          # the money does not last, so there is no last page
         d, _ = compare(d); d = post('step', id=d['id'], what='take', at=0); r = W.ROOMS[d['id']]; page = W.end(r)['page']; R = post('report', id=d['id'], facts=[]); K = ' '.join(letter.clues(r, R, page, [], []).values()); low = page['low']
-        assert (R['low'], R['span'], R['money']) == (low['low'], low['span'], low['money']) and f'{low["span"]}運氣差，{low["money"]}最低會剩 {low["low"]}' in K, n
+        assert (R['low'], R['span'], R['money']) == (low['low'], low['span'], low['money']) and f'{low["span"]}運氣差，最低會剩 {low["low"]}' in K, n
         w = page['lives']['low'] if page.get('lives') else None; assert not w or w['text'].startswith('運氣差，'), w
         t = page.get('trouble'); b = R['best']
         if b:

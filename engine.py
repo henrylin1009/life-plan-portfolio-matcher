@@ -132,11 +132,8 @@ class Up(float):
     tail: what follows when the goal is a block of the picture. year, amount: when it starts and its first sum; then: the lines paid after it; stops: the lines that end because of it (rent)."""
     home = tail = None
 def mortgage(loan, rate, years):
-    """Monthly payment of a Canadian fixed mortgage: the rate is compounded twice a year. The same amount until it is paid off."""
-    i = (1+rate/2)**(1/6)-1; return loan/(years*12) if i == 0 else loan*i/(1-(1+i)**(-12*years))
-def least_down(price):
-    """Smallest down payment in Canada: 5% up to 500,000, 10% of the part above, 20% of everything from 1.5 million."""
-    return .2*price if price >= 1.5e6 else .05*min(price, 5e5)+.1*max(price-5e5, 0.)
+    """Monthly payment of a loan with a fixed rate. The same amount until it is paid off."""
+    i = rate/12; return loan/(years*12) if i == 0 else loan*i/(1-(1+i)**(-12*years))
 def home_line(client, y, down, up):
     """What a house costs month by month after the down payment at the end of year y: the mortgage, less the rent that is no longer paid. The mortgage never changes, the rent would have risen with prices.
     The price rises with house prices until the day it is bought. A smaller down payment is a smaller house."""
@@ -407,7 +404,7 @@ def _quick_basics(at, X, c, W):
 
 def ready_mixes(avoid=()):
     """A few ready-made mixes for the yardstick: (share of stocks in tenths, or None for all cash, weights). Refused assets are replaced or left out."""
-    ok = [i not in avoid for i in range(6)]; stock = [i for i in (0, 1) if ok[i]] or [i for i in (5, 4) if ok[i]][:1]; safe = [i for i in (2, 3) if ok[i]][:1]; out = []
+    ok = [i not in avoid for i in range(6)]; stock = [i for i in (0, 1) if ok[i]] or [i for i in (4, 5) if ok[i]][:1]; safe = [i for i in (2, 3) if ok[i]][:1]; out = []
     for s in range(11):
         if (s and not stock) or (s < 10 and not safe): continue
         w = np.zeros(6)
@@ -496,7 +493,7 @@ def rehearsal(R, w, fall, back):
     return None if best[1] is None else [float(v) for v in best[1]]
 def seen(F): return F[:, [0, 1, 16, 4]]                          # the numbers a client chooses between: usual end, bad luck end, smallest gap, yield
 def steps(D, money): return D*[1, 1, 1/money, 1]/WIDTH           # the same, in full steps
-HIGH = [4]                                                       # the high-yield products, held at most `cap`
+HIGH = [5]                                                       # emerging markets, held at most `cap`
 def allowed(MX, client):
     ok = MX[:, HIGH].sum(1) <= client.get('cap', 1.)+1e-9
     return ok & (MX[:, client['avoid']].sum(1) == 0) if client.get('avoid') else ok
@@ -504,7 +501,7 @@ def _keeps(F, client, fall=True):
     miss = 1-client.get('sure', .9)+1e-9; ok = (F[:, 5] <= miss) & (1-F[:, 11] <= miss)
     return ok & (-F[:, 3] <= client.get('max_fall', 1.)) if fall else ok
 def filter_feasible(F, client, MX):
-    """Row numbers of the portfolios that pay all the musts and keep the least wanted at the end, each with the chance the client asks for, keep the client's limit on falls and the cap on high-yield products, and hold nothing the client refuses."""
+    """Row numbers of the portfolios that pay all the musts and keep the least wanted at the end, each with the chance the client asks for, keep the client's limit on falls and the cap on emerging markets, and hold nothing the client refuses."""
     return np.where(_keeps(F, client) & allowed(MX, client))[0]
 
 PRESS = {'low': '報酬每年少 1%', 'long': '錢要多用 5 年', 'price': '物價每年漲 3%'}

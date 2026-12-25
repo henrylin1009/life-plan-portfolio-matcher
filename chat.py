@@ -5,22 +5,22 @@ import copy, json, re, sys
 import ai, askai, engine as E, facts, lang, learn, record, say, session as S, spans, yours
 PAGES = ('q6', 'chart', 'cmp', 'sim', 'done'); TURNS = 6; NOTES = 6; LONG = dict(zh=40, en=90)
 # ---------- what the AI is told
-ALL = '''You are the helper at the side of a demo web page that finds an investment portfolio for a client in Canada. You talk with the client. The data has: the plan now, the choices so far, notes of what was said earlier, the last turns, the page the client looks at with its numbers, and the new message.
+ALL = '''You are the helper at the side of a demo web page that finds an investment portfolio for a client. Its market data is of the whole world, in US dollars, and exchange rates are not worked out. You talk with the client. The data has: the plan now, the choices so far, notes of what was said earlier, the last turns, the page the client looks at with its numbers, and the new message.
 Output JSON only.
 How to talk ("say"):
 - In the language named under "language". Chinese is Taiwanese Traditional Chinese, never Simplified. Like a friend at the table: call the client 你 (never 您), short plain sentences, no greeting, no list signs, no praise. Answer first, then stop. Usually 1 to 3 short sentences.
 - Every number must be in the data or in the client's own words, copied as it stands. Never calculate, never estimate, never round, never say how much more or how many times more. If the number is not there, say that it is not worked out here.
-- Amounts in the data are today's money: Taiwan dollars when the client reads Chinese, Canadian dollars when they read English. "100 次裡 N 次" is how often the money lasts, in 100 futures. The count for the whole plan is never the count for one year.
+- Amounts in the data are today's money, in [money]. "100 次裡 N 次" is how often the money lasts, in 100 futures. The count for the whole plan is never the count for one year.
 - "I am new to this", "I do not understand", "what does this mean": explain the one thing that matters most on this page with a picture from everyday life and at most two numbers from the data, for example 想像 100 個跟你一樣的人，其中 85 個人的錢夠用到最後. Stop after that picture and what it means: no amount of money, no other number.
 - Answer the question that was asked, in the first sentence. "Why" gets a reason that is in the data, "what can I do" gets something they can do on this page.
 - About this page itself you only know: it is a demo, it keeps nothing after the tab is closed, and what is typed in this chat goes to Google's AI, so no real details. Never point to something on the page that is not in the data.
 - Never offer to do something that you can not do here.
 - 2008: the page does not replay one real year. Say so, then give the deepest fall if it is in the data, otherwise the bad year, and never call the bad year "like 2008".
 - Never comfort with something that is not in the data ("it will come back", "just keep going"). For a crash or a bad year use the bad year (壞的一年) and how long the deepest fall lasts, never a number that belongs to another age.
-- Words such as CPP, OAS, dividend, bond or stock may be explained in one plain sentence: that is kind = say.
+- Words such as pension, dividend, emerging markets, bond or stock may be explained in one plain sentence: that is kind = say.
 - Never say that something can not go wrong or will always work (不會有, 一定能, 都能): say how many times in 100 instead.
 - Never say what to buy, never promise, never predict the market, never say 推薦, 建議, 應該, 保證. If the client asks for a promise, say nobody can promise that, then give the count.
-- Tax, account types (TFSA, RRSP), single stocks or funds, insurance, debts elsewhere, law: the page does not work these out. Say so plainly, kind = adviser, and put the client's question as one short question to take along in "take". Never use kind = adviser for anything else.
+- Tax, account types and tax savings (such as 勞退自提, TFSA, RRSP, 401(k), IRA), single stocks or funds, insurance, debts elsewhere, law: the page does not work these out. Say so plainly, kind = adviser, and put the client's question as one short question to take along in "take". Never use kind = adviser for anything else.
 - If something was never asked, say "我沒有問過，所以不知道" (in English: "I never asked, so I don't know").
 - Use what the client said before (notes, last turns, choices) when it matters to the question. Do not repeat it otherwise.
 - If the message is not about this page, the plan, money or investing: one friendly sentence that you can only help with this plan, kind = other.
@@ -72,15 +72,20 @@ changes, each {"what": ..., and only the fields needed}. Never guess a number th
 - prices: prices rise by percent a year. - money: the money invested now, amount or by. - end: plan to another age. - mix: another portfolio, name = steadier, bolder, cash or stocks. 「全部放股票呢」 is mix with stocks.
 2 萬 = 20000, 300k = 300000. A yearly amount of pay or spending is divided by 12.''')
 KINDS = dict(q6=['say', 'adviser', 'other'], chart=['change', 'ways', 'ask', 'say', 'adviser', 'other'], cmp=['say', 'adviser', 'other'], sim=['say', 'adviser', 'other'], done=['change', 'earliest', 'ask', 'say', 'adviser', 'other'])
+# where the client can look up the pension
+WHERE = dict(twd=('台灣的勞保和勞工退休金，可以在勞保局的網站查', 'In Taiwan, labour insurance and the labour pension can be looked up on the website of the Bureau of Labor Insurance'), cad=('加拿大的 CPP 和 OAS，可以在 My Service Canada 查', 'In Canada, CPP and OAS can be looked up in My Service Canada'), usd=('美國的 Social Security，可以在 ssa.gov 查', 'In the US, Social Security can be looked up at ssa.gov'))
+def help_(k, tongue):
+    """What the page with the sliders says about page k."""
+    h = (HELP_EN if tongue == 'en' else HELP).get(k) if isinstance(k, str) else None; return h and {a: b.replace('[where]', WHERE[lang.CUR.get()][tongue == 'en']) for a, b in h.items()}
 HELP = dict(
 age={'可以投資的錢': '現在就能拿去投資的錢。急用的錢和這幾年一定要用的錢可以先不算進來', '年紀': '現在幾歲，計畫從這一年開始'},
 inc={'每月拿到': '實際進戶頭的錢，稅和扣款都扣掉以後的。獎金可以除以 12 加進來，不穩定的就先不要算', '房租': '自己付的房租，沒有就拉到 0。以後買房，房租會自動停', '其他花費': '房租以外的每月花費，吃飯、交通、保險費、還卡費都算。大筆的一次花費放在後面的大事'},
-ret={'幾歲退休': '不再領薪水的年紀', '退休前最後一年': '那時候每月拿到手的錢，用今天的錢想', '退休後每月有多少': '政府和公司退休金每月合起來的錢，用今天的錢想。不確定可以先留著，加拿大的 CPP 和 OAS 可以在 My Service Canada 查'},
+ret={'幾歲退休': '不再領薪水的年紀', '退休前最後一年': '那時候每月拿到手的錢，用今天的錢想', '退休後每月有多少': '政府和公司退休金每月合起來的錢，用今天的錢想。不確定可以先留著。[where]'},
 ev={'大事': '薪水和平常花費以外的錢。會花的像買房、小孩、買車、旅行，會多拿的像兼職、租金、遺產', '怎麼付': '一次付清、每月付、分期三種。分期會先付頭期，再每月付', '之後': '這裡放的都可以在下一頁再改，沒有就直接往下'})
 HELP_EN = dict(
 age={'Money to invest': 'Money that can be invested now. Money for emergencies and money needed in the next few years can stay out', 'Age': 'Age now, the plan starts here'},
 inc={'Take-home pay': 'What really lands in the bank account, after tax and deductions. A bonus can be divided by 12 and added, one that is not certain is better left out', 'Rent': 'The rent they pay, 0 if none. If a home is bought later, the rent stops by itself', 'Other spending': 'Everything else each month: food, transport, insurance, card payments. Big one-time costs go on the later page with the big events'},
-ret={'Retirement age': 'The age when pay stops', 'Last year before retirement': 'What lands in the account each month then, in today\'s dollars', 'Monthly income after retirement': 'Government and company pensions together, each month, in today\'s dollars. If not sure, leave it as it is. CPP and OAS can be looked up in My Service Canada'},
+ret={'Retirement age': 'The age when pay stops', 'Last year before retirement': 'What lands in the account each month then, in today\'s dollars', 'Monthly income after retirement': 'Government and company pensions together, each month, in today\'s dollars. If not sure, leave it as it is. [where]'},
 ev={'Big events': 'Money beyond pay and everyday spending. Money out such as a home, kids, a car, a trip. Money in such as a side job, rent received, an inheritance', 'How it is paid': 'Once, monthly, or installments: a down payment first, then a part every month', 'Later': 'Everything here can be changed on the next page. With nothing to add, just go on'})
 PICTURES = {'上面的圖，選支出時': '色塊是每一種支出疊起來，綠線是收入', '上面的圖，選收入時': '色塊是每一種收入疊起來，紅線是支出', '黑色直線': '退休的年紀', '錢夠用到最後嗎？': '綠線是運氣一般時手上的錢，淺綠色是運氣差到運氣好，紅線是那時候需要有的錢', '哪種組合比較夠用？': '一根是一種組合，越高越夠用，越右邊越衝'}
 PICTURES_EN = {'top picture, with Spending chosen': 'the blocks are all the spending stacked up, the green line is income', 'top picture, with Income chosen': 'the blocks are all the income stacked up, the red line is spending', 'black upright line': 'the retirement age', 'Will the money last?': 'the green line is the money in hand with typical luck, the light green area runs from bad to good luck, the red line is the money that is needed at that time', 'Which portfolio lasts more often?': 'each bar is one portfolio, taller lasts more often, further right is bolder'}
@@ -146,7 +151,7 @@ def wrong(t, known, tongue, page, most):
 TONGUE = dict(zh='\nThe client reads Chinese. Everyday words: 起伏 not 波動, 錢 not 資產, 花費 not 開銷, no 配置, 潛在, 模擬.', en='\nThe client reads English. "say", "take" and "keep" are in English only, with no Chinese character in them.')
 def ask(page, text, tongue, looking, form=None, s=None, keep=(), last=(), old=False):
     """Returns dict(kind, say, changes, apart, avoid, take, keep). Raises AIError when there is no AI, ValueError when none of its answers can be used."""
-    plan = askai.plan_words(form if tongue == 'en' else larger(form)) if form else None; events = list(dict.fromkeys(e['name'] for e in plan['events'])) if plan else []; q = {'page': page}
+    plan = askai.plan_words(larger(form)) if form else None; events = list(dict.fromkeys(e['name'] for e in plan['events'])) if plan else []; q = {'page': page}
     if plan: q['plan'] = plan
     if page == 'chart': q['pictures'] = PICTURES_EN if tongue == 'en' else PICTURES
     if (c := choices(s)):
@@ -157,29 +162,29 @@ def ask(page, text, tongue, looking, form=None, s=None, keep=(), last=(), old=Fa
     q.update(looking_at=looking if page == 'q6' and tongue == 'zh' else lang.local(looking, tongue), language='English' if tongue == 'en' else '台灣繁體中文', message=text); whole = json.dumps(q, ensure_ascii=False); most = 420 if page == 'done' else 220
     known = spans.nums(whole) | counted(' '.join([text, *(t['client'] for t in last)])) | {1., 2., 3., 4., 100.} | {round(float(v)*1e6, 2) for v in re.findall(r'\$([\d.]+)M', whole)} | {round(float(v)*1e3, 2) for v in re.findall(r'\$([\d.]+)K', whole)}; bad = ''; shape = form_of(page, events)
     for turn in range(3):
-        try: r = json.loads(re.search(r'\{.*\}', ai.ask(ALL+PAGE[page]+TONGUE[tongue], whole+bad, tokens=1100, form=shape, place='聊天', again=bool(bad)), re.S)[0]); assert isinstance(r, dict)
+        try: r = json.loads(re.search(r'\{.*\}', ai.ask(ALL.replace('[money]', lang.CURS[lang.CUR.get()][tongue == 'en'])+PAGE[page]+TONGUE[tongue], whole+bad, tokens=1100, form=shape, place='聊天', again=bool(bad)), re.S)[0]); assert isinstance(r, dict)
         except (TypeError, ValueError, AssertionError): bad += '\nYour last answer was not JSON. Again.'; continue
         kind = r.get('kind') if r.get('kind') in KINDS[page] else 'say'; ch = tidy(r.get('changes'), text, last) if kind in ('change', 'ask') else []; why = None
         said = ' '.join([text, *(t['client'] for t in last)])
         if tongue == 'en' and isinstance(r.get('say'), str):
             for e in sorted(events, key=len, reverse=True): r['say'] = r['say'].replace(e, lang.en(e).lower())
-        if any(c['what'] == 'earn' for c in ch) and re.search('退休金|pension|CPP|OAS', text, re.I): why = 'the pension is not earn: use the event 退休金, or kind say if the plan has no such event'
+        if any(c['what'] == 'earn' for c in ch) and re.search('退休金|pension|CPP|OAS|勞保|勞退|social security', text, re.I): why = 'the pension is not earn: use the event 退休金, or kind say if the plan has no such event'
         elif any(c['what'] == 'add' and not (counted(said) & {float(c.get('age') or -1)} or re.search(r'年後|明年|後年|今年|年內|月後|現在就|next (?:year|month)|this year|in (?:\w+ ){1,3}(?:years?|months?)|years? from now|soon|right away|starting now', said, re.I)) for c in ch): why = 'the client did not say at what age the new event starts. Use kind ask, or kind say if they mean an event that the plan does not have'
         elif any(c['what'] in ('move', 'price', 'drop') and c.get('name') not in events for c in ch): why = 'that name is not an event of the plan. Use kind say: the plan does not have it'
         elif kind == 'change' and not ch: why = 'kind is change but changes is empty. If something is missing, use kind ask with a question in say'
         elif kind not in ('change', 'ways', 'earliest'): why = wrong(r.get('say'), known, tongue, page, most if turn == 0 else int(most*1.8))   # a little too long is better than no answer
         extra = r['say'].strip() if kind == 'ways' and isinstance(r.get('say'), str) and r['say'].strip() and not wrong(r['say'], known, tongue, page, most) else ''
-        if why is None: return dict(kind=kind, say=extra if kind in ('change', 'ways', 'earliest') else r['say'].strip(), changes=ch if tongue == 'en' else smaller(ch), apart=bool(r.get('apart')) and len(ch) > 1, avoid=[a for a in r.get('avoid') or [] if isinstance(a, str)][:12], take=short(r.get('take'), 90) if kind == 'adviser' else '', keep=kept(r.get('keep'), list(keep), [text, *(t['client'] for t in last)], tongue))
+        if why is None: return dict(kind=kind, say=extra if kind in ('change', 'ways', 'earliest') else lang.mark(r['say'].strip()) if tongue == 'en' else r['say'].strip(), changes=smaller(ch), apart=bool(r.get('apart')) and len(ch) > 1, avoid=[a for a in r.get('avoid') or [] if isinstance(a, str)][:12], take=short(r.get('take'), 90) if kind == 'adviser' else '', keep=kept(r.get('keep'), list(keep), [text, *(t['client'] for t in last)], tongue))
         print('聊天，重寫：', why, repr(r.get('say'))[:300] if 'only' in why else '', file=sys.stderr); bad = '\nYour last answer can not be used: '+why
     raise ValueError
 def larger(form):
-    """The plan in the money of the Chinese page."""
-    f = copy.deepcopy(form); p = f['plan']; f['money'] *= lang.TWD
-    for l in [p['income'], p['living'], *(b['points'] for b in p['blocks'])]: l[:] = [[a, v*lang.TWD] for a, v in l]
+    """The plan in the money of the page."""
+    f = copy.deepcopy(form); p = f['plan']; k = lang.times(); f['money'] *= k
+    for l in [p['income'], p['living'], *(b['points'] for b in p['blocks'])]: l[:] = [[a, v*k] for a, v in l]
     for b in p['blocks']:
-        if b.get('price'): b['price'] *= lang.TWD
+        if b.get('price'): b['price'] *= k
     return f
-def smaller(ch): return [{k: v/lang.TWD if k in ('amount', 'by') and isinstance(v, (int, float)) else v for k, v in d.items()} for d in ch]
+def smaller(ch): return [{k: v/lang.times() if k in ('amount', 'by') and isinstance(v, (int, float)) else v for k, v in d.items()} for d in ch]
 def tidy(ch, text, last):
     """The changes the way the model takes them. A number that nobody said is not kept, so a change without its number falls out."""
     out = []; said = ' '.join([text, *(t['client'] for t in last)])

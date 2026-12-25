@@ -7,32 +7,32 @@ import ai, facts, lang, learn, report, say, spans
 SAID = 10                                                        # how many messages of the client go along
 def quote(t): return '「'+t.replace(lang.DONE, '').replace('「', '').replace('」', '').strip()[:160]+'」'
 def clues(r, R, page, said, keep):
-    """{name: fact}, in Chinese and in the money of the program. The first letter tells the kind: P plan, N what the model worked out, C choices, T what the client said, X what was tried or changed, U what is not known."""
+    """{name: fact}, in Chinese and in the money of the program. The first letter tells the kind: J judgements of the model that every text has to follow (J1 taste, J2 what hurts most, J3 what helps most), P plan, N what the model worked out, C choices, T what the client said, X what was tried or changed, U what is not known."""
     s, form = r.s, r.form; out = {}; count = {}
     def put(kind, text):
         if text: count[kind] = count.get(kind, 0)+1; out[f'{kind}{count[kind]}'] = text
-    p = facts.sheet(s, form, r.fit(s), None); line = lambda d: '，'.join(f'{k}{v}' for k, v in d.items()); n = report_times
+    out['J1'] = '喜好的判斷：'+(JUDGED[R['taste']] if R['sides']['n'] else '客戶沒有比過，所以不知道喜好'); w = R['worse']; n = report_times
+    if w and w['rows']: q = w['rows'][0]; out['J2'] = f'影響最大的一件：如果{q["name"]}{"少" if q["less"] else "多"}一成，100 次裡夠用會變成 {n(q["ok"])}'
+    if R['best']: out['J3'] = f'最有用的一件：{R["best"]["text"]}，100 次裡夠用會變成 {n(R["best"]["ok"])}'
+    p = facts.sheet(s, form, r.fit(s), None); line = lambda d: '，'.join(f'{k}{v}' for k, v in d.items())
     put('P', f'客戶 {p["年齡"]}，現在有 {p["現在拿來投資的錢"]}可以投資，計畫算到 {p["計畫算到"]}'); put('P', f'停止工作：{p["停止工作"]}'); put('P', '收入：'+line(p['收入'])); put('P', '生活費：'+line(p['生活費，不含下面的大事'])); put('P', '收入減掉所有花費：'+line(p['收入減掉所有花費']))
     for e in p['大事'] if isinstance(p['大事'], list) else []: put('P', f'{e["名稱"]}：{e["年紀"]}開始，{e["多少"]}（{e["要不要緊"]}）')
-    put('N', '客戶拿的組合：'+'、'.join(f'{m["name"]} {m["share"]}%' for m in R['mix'])+('。'+R['stocks'] if R['stocks'] else ''))
+    put('N', '客戶拿的組合：'+'、'.join(m['name'] for m in R['mix'])+('。'+R['stocks'] if R['stocks'] else ''))
     if R['must']:
         put('N', f'用這個組合，100 次裡有 {n(R["ok"])}夠用，{n(100-R["ok"])}不夠。'+{'green': '算很穩', 'yellow': '算還可以，沒有到很穩（90 次才算很穩）', 'red': '不夠穩'}[R['level']]); put('N', f'全部只放現金，100 次裡有 {n(R["cash"])}夠用')
     if R['gap']: put('N', R['gap']['text'])
-    put('N', f'{R["span"]}運氣差，{R["money"]}最低會剩 {R["low"]}')
+    put('N', f'{R["span"]}運氣差，最低會剩 {R["low"]}')
     if R['after']: put('N', f'{R["after"]["name"]}，運氣差還剩 {R["after"]["bad"]}')
     t = page.get('trouble') or {}
     if t.get('count'): put('N', f'錢會不夠的時候，多半發生在 {t["span"]}')
-    w = R['worse']
-    for i, q in enumerate(w['rows'] if w else []): put('N', f'如果{q["name"]}{"少" if q["less"] else "多"}一成，夠用會從 {n(w["now"])}變成 {n(q["ok"])}'+('，這個影響最大' if not i else ''))
-    if R['best']: put('N', f'可以做的一件事：{R["best"]["text"]}，夠用會從 {n(R["best"]["was"])}變成 {n(R["best"]["ok"])}')
+    for q in w['rows'][1:] if w else []: put('N', f'如果{q["name"]}{"少" if q["less"] else "多"}一成，100 次裡夠用會變成 {n(q["ok"])}')
     if R['together']: put('N', f'目標（{"、".join(R["together"]["names"])}）也一起做的話，100 次裡有 {n(R["together"]["n"])}做得到')
     told = {t['n']: t for t in say.told(s)}; again = {q['n']: q['how'] for q in R['asked']}
     for q in s.log:
         t = told.get(q['n']); how = again.get(q['n'], ''); more = f'。{how}' if how.startswith('再問') else ''; more += '。當時開著「換個情況」' if q.get('case') else ''
         put('C', f'第 {q["n"]} 題：'+('說差不多，選不出來' if q['y'] == 5 else f'選了「{t["good"]}」，代價是「{t["cost"]}」' if t else '兩個幾乎一樣，選了一個')+more)
     d = R['sides']
-    if d['n']: put('C', f'一共比了 {d["n"]} 題，選比較穩的 {d["calm"]} 題，選比較衝的 {d["bold"]} 題'); put('C', '從選擇看出來的：'+'；'.join(f'{q["name"]}，{q["text"]}'+(q['sure'] or '') for q in learn.end(s)['parts']))
-    else: put('C', '客戶沒有比過，所以不知道喜好')
+    if d['n']: put('C', f'全部 {d["n"]} 題裡，選比較穩的 {d["calm"]} 題，選比較衝的 {d["bold"]} 題'); put('C', '從選擇看出來的：'+'；'.join(f'{q["name"]}，{q["text"]}'+(q['sure'] or '') for q in learn.end(s)['parts'] if R['taste'] in ('calm', 'bold') or q['name'] != '起伏'))
     if s.alt is not None: put('C', '最後在地圖上，客戶拿的不是最靠近偏好的那一個')
     if R['clash']: put('C', '客戶說過結論不像自己，又多比了一題')
     for t in keep: put('T', quote(t))                            # in the client's own words and money, so it is never translated, see write()
@@ -44,6 +44,7 @@ def clues(r, R, page, said, keep):
     guess = [f['n'] for f in R['facts'] if f['g']]
     if guess: put('U', '這些數字是頁面先猜的，客戶沒有改過，要再確認：'+'、'.join(guess[:8]))
     put('U', '沒有問過，所以不知道：'+'、'.join(facts.UNKNOWN)); return out
+JUDGED = {'calm': '客戶願意少賺，換少跌，偏穩', 'bold': '客戶願意多跌，換多賺，偏衝', 'pay': '客戶想每年多領一點。穩還是衝，還看不出偏哪邊', None: '穩還是衝，還看不出偏哪邊'}
 def report_times(v): return '不到 1 次' if v < 1 else f'{v} 次'
 # ---------- what the AI is told
 HOW = '''You write the personal part of a report about an investment plan, for one client and for the adviser who meets them. A model has worked out the portfolio and all numbers. "clues" is everything known about this client; each clue has a name such as P1 or C2.
@@ -60,6 +61,9 @@ To the adviser (call them 客戶 / "the client"), short and exact:
 - person: 2 to 4 items, one sentence each: what the client cares about, what they are unsure about, and where choices and plan do not match. Say what it is based on ("在第 2 題…", "問過…").
 - ask: exactly 3 items, the most important first. title = the question itself, the way the adviser would say it to the client (zh: with 你, ending in ？). text = one sentence why to ask it, with the number if there is one. Prefer guessed numbers that matter, the weakest amount, and what the client asked about.
 Rules:
+- J clues are settled judgements. Never write anything that goes against them. J1 is the only thing you may say about which side the client leans to: when it says the side can not be told, do not say that they prefer, want or chose the steadier or the bolder way, say that it is still open. "Hurts most" or "biggest effect" only for J2, "helps most" only for J3.
+- Tell what the client said the way they said it. Pay is not savings, "might" is not "will", and a smaller count is not "not enough".
+- Few numbers. The numbers stand right below your text. "why" as a whole may hold one number, "person" as a whole one, and in every other item the title one and the text one (title: 每月少花 2,000 元, text: 100 次裡夠用會變成 92 次). Ages, question numbers and "100 次裡" / "of 100" do not count. So write "會變成 92 次", not "從 83 次變成 92 次", and never list the shares of the portfolio.
 - Only what the clues say. A choice shows what they took and what they gave up, a question shows what they asked about. Nothing more: do not add what they feel, hope, understand or are used to, and never call them new, worried or experienced unless they wrote so themselves.
 - Link two clues in one sentence wherever they really belong together, for example something they asked about and the amount that hurts the plan most, or a bold choice and the weak years. That link is what makes the text worth reading. Skip facts that are only listed (age, end of the plan, the names of the assets).
 - Write whole, natural sentences the way a person speaks. Bad: 你的錢放全股票組合，為了以後成長撐過起伏。 Bad: 新手面對起伏的選擇與規劃. Good tone, about somebody else, so never copy it: 你想早點停下來，但真正吃緊的是小孩上大學那幾年。
@@ -78,9 +82,25 @@ many = lambda one, a, b: dict(type='array', minItems=a, maxItems=b, items=one)
 FORM = dict(type='object', required=['special', 'title', 'why', 'watch', 'do', 'pro_title', 'person', 'ask'], properties=dict(special=many(WORD, 2, 3), title=LINE, why=many(LINE, 2, 4), watch=many(PAIR, 1, 2), do=many(PAIR, 3, 3), pro_title=LINE, person=many(LINE, 2, 4), ask=many(PAIR, 3, 3)))
 LEAST = dict(title=1, why=1, watch=1, do=2, pro_title=1, person=1, ask=2); BEST = {**LEAST, 'why': 2, 'do': 3, 'ask': 3}      # with less than this a report is not whole
 FREE = {1., 2., 3., 100.}
-NO = dict(zh=r'推薦|保證|一定(?:會|能|夠|賺)|穩賺|不會有問題|絕對|您|！|模擬|配置|潛在|波動|資產|安穩|安心|放心|就能走到最後|就不(?:用|必|會)(?:擔心|怕)', en=r"\brecommend|\bguarantee|\bcertainly\b|\bdefinitely\b|\bwithout risk|\brisk[- ]free|\brest easy|\bpeace of mind|\bsafely\b|\bsecurely\b|\bno need to worry|!")
+NO = dict(zh=r'推薦|保證|一定(?:會|能|夠|賺)|穩賺|不會有問題|絕對|您|！|模擬|配置|潛在|波動|資產|安穩|安心|放心|感到|讓錢不夠|不安|敏感|困惑|陌生|就能走到最後|就不(?:用|必|會)(?:擔心|怕)', en=r"\brecommend|\bguarantee|\bcertainly\b|\bdefinitely\b|\bwithout risk|\brisk[- ]free|\banxious|\bnervous|\buneasy|\bconfus\w+|\brest easy|\bpeace of mind|\bsafely\b|\bsecurely\b|\bno need to worry|!")
 TALKED = dict(zh=r'問過|提過|說過|你問|你說|聊|客戶問|客戶說|擔心|怕', en=r'\basked\b|\bsaid\b|\btold\b|\bmentioned\b|\bworr|\bafraid|\bfear'); CHOSE = dict(zh=r'第 ?\d+ ?題|猶豫', en=r'\bquestion \d|\bhesitat')
-def wrong(q, C, tongue, pair):
+LIKE = dict(zh=r'(?:偏|想要|想走|想找|喜歡|喜好|希望|願意|傾向|在意|選了|挑了|選擇|追求|重視)(?:(?!不想|避開|太)[^。，；]){0,10}?', en=r'\b(?:prefer\w*|wants?|wanted|likes?|chose|choos\w+|choices?|picked|lean\w*|favou?r\w*|values?|preference\w*)\b(?:(?!fewer|less|avoid|without)[^.;,]){0,40}?')
+CALM = dict(zh=r'(?:平穩|穩定|穩健|比較穩|穩一點|穩的|偏穩|保守|少跌)', en=r'\b(?:smooth\w*|stead\w*|stab\w*|calm\w*|safer)\b'); BOLD = dict(zh=r'(?:衝|積極|多賺|冒險|上上下下)', en=r'\b(?:bold\w*|aggressive|(?:more|higher) risk)\b')
+OPEN = dict(zh=r'(?:看不出|不清楚|不確定)[^。]{0,8}(?:偏|喜好|哪邊)', en=r'\b(?:unclear|not clear|open)\b[^.]{0,40}\b(?:prefer\w*|lean\w*|taste|side)\b')
+ONE = dict(zh=r'第 ?\d+ ?題|\d+ ?題', en=r'\bquestions? \d+|\b\d+ (?:of \d+ )?(?:question|comparison)s?|\b(?:one|two|three|four|five|six|\d+) times'); HURT = dict(zh=r'影響最大|最怕|最傷', en=r'\b(?:biggest|largest|greatest) (?:impact|effect|risk|threat|reduction|drop)|\bmatters most|\bhurts?[^.]{0,20} most'); HELP = dict(zh=r'最有用|最有效|幫助最大|最有幫助', en=r'\bhelps?[^.]{0,20} most|\bmost (?:useful|helpful|effective)')
+SPELT = dict(zh=r'百分之|[一二三四五六七八九十百千兩]{2,}(?= ?(?:多|幾)? ?(?:次|歲|元|塊|萬|千|題|年|%))|十(?= ?(?:次|歲|元|萬|題|年))', en=r'\b(?:ten|eleven|twelve|\w+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?)\b')      # a number in words would slip past the check
+def against(t, src, lean, tongue):
+    """Does it say something else than the judgements of the model? What was taken in one single question may be told as it was."""
+    if not re.search(ONE[tongue], t, re.I):
+        for side, P in (('calm', CALM), ('bold', BOLD)):
+            if lean != side and (m := re.search(LIKE[tongue]+P[tongue], t, re.I)): return f'"{m[0]}" goes against J1'
+    if lean in ('calm', 'bold') and (m := re.search(OPEN[tongue], t, re.I)): return f'"{m[0]}" goes against J1'
+    for P, k in ((HURT, 'J2'), (HELP, 'J3')):
+        if (m := re.search(P[tongue], t, re.I)) and k not in src: return f'"{m[0]}" may only be said of {k}, and {k} has to stand in from'
+def told(t):
+    """The numbers a reader has to take in: ages, question numbers and "of 100" do not count."""
+    return numbers(re.sub(r'\d+ ?(?:到|至) ?\d+ ?歲|\d+ ?歲|第 ?\d+ ?題|\d+ ?題|100 ?次裡|\b(?:of|in) 100\b|\bages? \d+(?: (?:and|to) (?:age )?\d+)?|\bquestions? \d+|\b10(?:%| percent)', ' ', t, flags=re.I))-FREE
+def wrong(q, C, tongue, pair, lean=None):
     """Why this item can not be shown, or None. C: the clues in the words of the text."""
     if not isinstance(q, dict): return 'not an item'
     L = [q.get(k) for k in (('title', 'text') if pair else ('text',))]; src = q.get('from')
@@ -90,8 +110,12 @@ def wrong(q, C, tongue, pair):
     if tongue == 'en' and lang.ZH.search(t): return 'English only, no Chinese character'
     if tongue == 'zh' and not all(lang.ZH.search(x) for x in L): return '用台灣繁體中文寫'
     if (m := re.search(NO[tongue], t, re.I)): return f'do not write "{m[0]}"'
-    if (m := re.search(r'(?<![A-Za-z])[PNCTXU]\d+(?!\d)', t)): return f'do not write the clue name {m[0]}'
+    if (m := re.search(r'(?<![A-Za-z])[JPNCTXU]\d+(?!\d)', t)): return f'do not write the clue name {m[0]}'
+    if (m := re.search(SPELT[tongue], t, re.I)): return f'"{m[0]}": numbers only in digits, so that they can be checked'
+    if tongue == 'en' and (m := re.search(r'(?<![$\d,.])\d{1,3}(?:,\d{3})+', t)): return f'write money with $: ${m[0]}'
     if (x := numbers(t)-numbers(own)-FREE): return f'these numbers are not in the clues you named: {", ".join(f"{v:g}" for v in sorted(x))}'
+    if (x := against(t, src, lean, tongue)): return x
+    if (x := next((told(p) for p in L if len(told(p)) > 1), None)): return f'more than one number in one sentence ({", ".join(f"{v:g}" for v in sorted(x))}). Keep the one that matters and leave the others out'
     if re.search(TALKED[tongue], t, re.I) and not any(k[0] in 'TCX' for k in src): return 'you say that the client said, asked or feared something, but name no clue T, C or X for it'
     if re.search(CHOSE[tongue], t, re.I) and not any(k[0] in 'CX' for k in src): return 'you talk about a question or a choice but name no clue C for it'
 def numbers(t):
@@ -99,24 +123,27 @@ def numbers(t):
     out = set()
     for v, u in re.findall(r'(\d[\d,]*(?:\.\d+)?) ?([萬億KM]?)', t.replace(lang.DONE, '')): out.add(round(float(v.rstrip(',').replace(',', ''))*{'': 1, '萬': 1e4, '億': 1e8, 'K': 1e3, 'M': 1e6}[u], 2))
     return out
-def sift(got, C, tongue):
+def sift(got, C, tongue, lean=None):
     """What can be used, and what is wrong with the rest."""
     good = {}; bad = []
     for k in LEAST:
-        one = k in ('title', 'pro_title'); L = [got.get(k)] if one else got.get(k) if isinstance(got.get(k), list) else []; good[k] = []
+        one = k in ('title', 'pro_title'); L = [got.get(k)] if one else got.get(k) if isinstance(got.get(k), list) else []; good[k] = []; seen = set()
         for i, q in enumerate(L[:4]):
-            why = wrong(q, C, tongue, k in ('watch', 'do', 'ask'))
+            why = wrong(q, C, tongue, k in ('watch', 'do', 'ask'), lean)
+            if not why and k in ('why', 'person'):                   # one paragraph
+                if len(seen | told(q['text'])) > 1: why = f'all sentences of {k} together may hold only one number, and an earlier one has it. Write this one about something that needs no number'
+                else: seen |= told(q['text'])
             if not why and k == 'title' and ('你' not in q['text'] if tongue == 'zh' else not re.search(r'\byou', q['text'], re.I)): why = 'a full sentence to the client, with 你 / you in it'
             if why: bad.append(f'{k}{"" if one else " "+str(i+1)}: {why}')
-            else: good[k].append({**{a: spans.neat(b) if tongue == 'zh' else b.strip() for a, b in q.items() if a in ('title', 'text')}, 'from': q['from']})
+            else: good[k].append({**{a: re.sub(r'(?<=[\u3400-\u9fff])(?=\d)|(?<=\d)(?=[\u3400-\u9fff])', ' ', spans.neat(b)) if tongue == 'zh' else lang.mark(b.strip()) for a, b in q.items() if a in ('title', 'text')}, 'from': q['from']})
     return good, bad
-def write(C, tongue):
-    """The texts, or None when too little of them holds. C: from clues()."""
+def write(C, tongue, lean=None):
+    """The texts, or None when too little of them holds. C: from clues(). lean: the taste, as the model judged it."""
     C = {k: ('The client wrote to the AI: ' if tongue == 'en' else '客戶跟 AI 說：')+v if k[0] == 'T' else lang.local(v, tongue) for k, v in C.items()}; ask = json.dumps(dict(clues=C), ensure_ascii=False); more = ''; have = {k: [] for k in LEAST}; whole = lambda least=LEAST: all(len(have[k]) >= n for k, n in least.items())
     for turn in range(3):
         try: got = json.loads(re.search(r'\{.*\}', ai.ask(HOW+TONGUE[tongue], ask+more, tokens=2600, form=FORM, place='報告', again=bool(turn), patience=40), re.S)[0]); assert isinstance(got, dict)
         except (TypeError, ValueError, AssertionError): more = '\nYour last answer was not JSON. Again.'; continue
-        good, bad = sift(got, C, tongue)
+        good, bad = sift(got, C, tongue, lean)
         for k in LEAST:
             if len(good[k]) > len(have[k]): have[k] = good[k]
         if bad: print('AI 報告，', turn+1, bad, file=sys.stderr)

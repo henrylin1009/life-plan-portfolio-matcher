@@ -289,7 +289,7 @@ def letters(d):
         with r.lock:
             if r.state != 'result': return dict(text=None, why='past')
             R, page = made(r, report.facts(d.get('facts'))); C = letter.clues(r, R, page, [t for t in said if t], keep)
-        try: got = letter.write(C, tongue)
+        try: got = letter.write(C, tongue, R['taste'])
         except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(text=None, why=e.why)
         return dict(text=got, why=None if got else 'unclear')
 def reports(d):
@@ -400,7 +400,7 @@ def talk(d):
     if len(text) > 300: raise S.Bad('text', '太長了，請寫短一點')
     text = text.strip()
     if page == 'q6':
-        k = d.get('at'); L = d.get('here') if isinstance(d.get('here'), list) else []; facts_ = dict(help=(chat.HELP_EN if tongue == 'en' else chat.HELP).get(k) if isinstance(k, str) else None, filled_in={chat.short(a, 40): chat.short(b, 40) for a, b in [q for q in L if isinstance(q, list) and len(q) == 2][:10]}, 接下來=['年紀和錢', '每月收入和花費', '退休', '以後的大事', '把計畫畫成積木，看錢夠不夠'])
+        k = d.get('at'); L = d.get('here') if isinstance(d.get('here'), list) else []; facts_ = dict(help=chat.help_(k, tongue), filled_in={chat.short(a, 40): chat.short(b, 40) for a, b in [q for q in L if isinstance(q, list) and len(q) == 2][:10]}, 接下來=['年紀和錢', '每月收入和花費', '退休', '以後的大事', '把計畫畫成積木，看錢夠不夠'])
     else:
         if page == 'chart':
             if not ready(dict(client=d.get('client'), who=d.get('who')))['ok']: return dict(kind='off', why='busy')
@@ -444,6 +444,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return self.headers.get('Host') in good and (o is None or o in ['http://'+h for h in good])
     def run(self, todo, d):
         if CLOUD: ai.NOW.who = gate.who(self)
+        lang.use(d)
         try: self.send(200, todo(d))
         except S.Bad as e: self.send(400, dict(error=str(e), field=e.field))
         except (BrokenPipeError, ConnectionError): pass

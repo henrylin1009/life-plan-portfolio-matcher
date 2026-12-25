@@ -2,12 +2,12 @@
 All amounts on a page are in today's money: the money of a later year divided by how much prices have risen until then."""
 import re
 import numpy as np
-import engine as E, session as S, words as T, cards as K
+import market as M, engine as E, session as S, words as T, cards as K
 FEEL = ((.02, '路很平，走得慢'), (.055, '有一點起伏，慢慢往前'), (.095, '會顛，走得比較快'), (9., '很顛，也可能走最遠'))      # by how much a bad year (1 in 10) takes away
 CLEAR = .5; STEP = dict(end=.10, bad=.10, fall=.02, pay=.01)      # one clear step: a tenth of the money, 2 points in a bad year, 1 point of yield. Less than half a step is "about the same"
 MONTHS = 18                                                      # below this in months, above it in years
 TITLE = {('end', 'fall'): ('走得快，路比較顛', '走得慢，路比較平'), ('end', 'pay'): ('留著，長得比較多', '每年多領一點錢'), ('end', 'bad'): ('平常時候，剩得多', '運氣差時，剩得多'), ('bad', 'fall'): ('運氣差時，剩得多', '壞的一年，跌得少'), ('bad', 'pay'): ('運氣差時，剩得多', '每年多領一點錢'), ('fall', 'pay'): ('壞的一年，跌得少', '每年多領一點錢')}
-NAMES = ['加拿大股', '全球股', '債券', '現金', '配息股', '低波動股']; JOB = ['本地的公司，不用擔心匯率。', '靠全世界的公司長大。', '股票跌的時候，通常比較穩。', '急用時馬上拿得到。', '用一部分上漲的機會，換多一點配息。', '還是股票，但通常跌得比一般股票少。']
+NAMES = M.ASSETS; JOB = ['美國的公司，大的小的都有。', '美國以外的，像日本、英國、加拿大。', '各國政府和大公司的債券，通常比股票穩，但也會跌。', '急用時馬上拿得到。', '各國配息比較多的公司。', '像台灣、中國、印度。起伏最大。']
 def feel(bad): return next(t for v, t in FEEL if bad < v)
 def big(v): return T.short(float(f'{v:.3g}')) if v >= 1e3 else f'{round(v, -1):.0f} 元'
 def life(v, living):
