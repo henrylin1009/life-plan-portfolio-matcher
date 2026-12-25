@@ -10,13 +10,13 @@ The pictures show a made-up client.
 
 ## What the client sees
 
-Nine pages in three stages.
+Nine pages in three stages, after a start page.
 
 | Stage | Pages |
 |---|---|
-| **Your plan** | Start. A few questions with sliders. The plan as blocks, spending on one side and income on the other, which can be dragged and changed. |
-| **Your taste** | The 2,000 ways the money could go. Whether the plan holds. A few comparisons between two portfolios. |
-| **Your portfolio** | The portfolios closest to the client's taste, where they pick one. A map of all portfolios. The conclusion, with a report for the client and one for an adviser. |
+| **Your plan** | 1 to 4: age and money, income and spending, retirement, big events. 5: the plan as blocks, which can be dragged and changed. This page also says whether the plan holds. |
+| **Your taste** | 6: 2,000 ways the money could go. 7: a few comparisons between two portfolios. 8: a map of the portfolios closest to the client's taste, where they pick one. |
+| **Your portfolio** | 9: the conclusion, with a report for the client and one for an adviser. |
 
 On the compare page, "Try a what-if" makes any block of the plan up to 30% larger or smaller, or moves the retirement age. Both portfolios are shown again with that change. The plan itself stays as it was.
 
