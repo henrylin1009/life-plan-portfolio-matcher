@@ -10,7 +10,7 @@ def run(*answers, tongue='zh'):
 def change(**k): return {**copy.deepcopy(GOOD), **k}
 def words():
     t, n = run(GOOD); assert t and len(n) == 1 and len(t['do']) == 3 and '60 萬' in n[0] and '5,200 元' in n[0] and '40,000 元' in n[0] and '400,000' not in n[0], n      # the money of the page, the client's own words as they were
-    for bad in (L('你有 84 次夠用', 'N1'), L('你會剩 6 萬', 'N3'), L('你擔心薪水', 'N2'), L('你在第 1 題猶豫', 'N1'), L('一定會夠', 'N1'), L('N1 說夠用', 'N1'), L('你很穩', 'X9'), L('你很穩'), L('all in English', 'N1'), 'x', None):
+    for bad in (L('你有 84 次夠用', 'N1'), L('你會剩 6 萬', 'N3'), L('你擔心薪水', 'N2'), L('你在第 1 題猶豫', 'N1'), L('一定會夠', 'N1'), L('只要少花點錢，你就能安穩走到最後', 'N1'), L('N1 說夠用', 'N1'), L('你很穩', 'X9'), L('你很穩'), L('all in English', 'N1'), 'x', None):
         t, n = run(change(title=bad), GOOD); assert t['title'][0]['text'] == '你最要顧的是薪水' and len(n) == 2 and 'title' in n[1].split('\n')[-1], bad
         assert run(change(title=bad))[0] is None                  # the key sentence never holds: no AI text at all, not half of it
     two = change(do=GOOD['do'][:2]+[Q('看最低', '會剩 1 萬', 'N3')]); t, n = run(two); assert len(t['do']) == 2 and len(n) == 3      # one thing to do is left out after two more tries

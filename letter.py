@@ -78,7 +78,7 @@ many = lambda one, a, b: dict(type='array', minItems=a, maxItems=b, items=one)
 FORM = dict(type='object', required=['special', 'title', 'why', 'watch', 'do', 'pro_title', 'person', 'ask'], properties=dict(special=many(WORD, 2, 3), title=LINE, why=many(LINE, 2, 4), watch=many(PAIR, 1, 2), do=many(PAIR, 3, 3), pro_title=LINE, person=many(LINE, 2, 4), ask=many(PAIR, 3, 3)))
 LEAST = dict(title=1, why=1, watch=1, do=2, pro_title=1, person=1, ask=2); BEST = {**LEAST, 'why': 2, 'do': 3, 'ask': 3}      # with less than this a report is not whole
 FREE = {1., 2., 3., 100.}
-NO = dict(zh=r'推薦|保證|一定(?:會|能|夠|賺)|穩賺|不會有問題|絕對|您|！|模擬|配置|潛在|波動|資產', en=r"\brecommend|\bguarantee|\bcertainly\b|\bdefinitely\b|\bwithout risk|\brisk[- ]free|!")
+NO = dict(zh=r'推薦|保證|一定(?:會|能|夠|賺)|穩賺|不會有問題|絕對|您|！|模擬|配置|潛在|波動|資產|安穩|安心|放心|就能走到最後|就不(?:用|必|會)(?:擔心|怕)', en=r"\brecommend|\bguarantee|\bcertainly\b|\bdefinitely\b|\bwithout risk|\brisk[- ]free|\brest easy|\bpeace of mind|\bsafely\b|\bsecurely\b|\bno need to worry|!")
 TALKED = dict(zh=r'問過|提過|說過|你問|你說|聊|客戶問|客戶說|擔心|怕', en=r'\basked\b|\bsaid\b|\btold\b|\bmentioned\b|\bworr|\bafraid|\bfear'); CHOSE = dict(zh=r'第 ?\d+ ?題|猶豫', en=r'\bquestion \d|\bhesitat')
 def wrong(q, C, tongue, pair):
     """Why this item can not be shown, or None. C: the clues in the words of the text."""
