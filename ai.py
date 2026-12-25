@@ -1,5 +1,5 @@
 """The line to the AI. Every question to an AI goes through ask(): for the words on the compare page (yours.py) and for Ask AI (askai.py). It never chooses a portfolio.
-To switch company, set IGM_AI: gemini, nemotron, kimi, or off for no AI. A key comes from the environment. GEMINI_API_KEY or NVIDIA_API_KEY."""
+To switch company, set IGM_AI: gemini, nemotron, kimi, or off for no AI. A key comes from the environment."""
 import hashlib, json, os, re, sys, threading, time, urllib.error, urllib.request
 from collections import Counter, OrderedDict, defaultdict, deque
 USE = os.environ.get('IGM_AI', 'gemini'); SPARE = os.environ.get('IGM_AI_SPARE', 'gemini-old')      # the main model, and the one that takes over when the free questions of the main one are used up today. Any name of MODELS, empty = none
@@ -23,9 +23,9 @@ NOW = threading.local(); LEFT = [None]                           # who asks (set
 LINE = threading.Lock(); LAST = defaultdict(deque); OVER = {}             # when the last questions went out, and the day on which the free ones ran out
 def today(): return time.strftime('%Y-%m-%d', time.gmtime(time.time()-8*3600))      # the free questions start again at midnight in California
 FIRST = [0]; KNOWN = OrderedDict(); COUNT = Counter()             # visitors who are waiting, answers of this run (memory only), and how many questions went out, by place
-def turn(minute, use, later=False):
+def turn(minute, use, later=False, patience=10):
     """Wait for a place in the line: at most so many a minute for the whole site. A long line = say so instead of waiting. later: work in the background, a visitor who is waiting goes first."""
-    until = time.time()+10
+    until = time.time()+patience
     while True:
         with LINE:
             now = time.time(); q = LAST[use]
@@ -46,9 +46,9 @@ def why_not(text):
 def note(place, what):
     """The simple count, in the log. Nothing a client wrote is in it."""
     with LINE: COUNT[place, what] += 1; print('AI 次數：'+'、'.join(f'{p} {w} {n}' for (p, w), n in sorted(COUNT.items())), file=sys.stderr)
-def ask(system, user, tokens=700, tries=3, wait=20, form=None, place='其他', again=False, later=False):
+def ask(system, user, tokens=700, tries=3, wait=20, form=None, place='其他', again=False, later=False, patience=10):
     """The answer in words. When the free questions of the main model are used up for today, the spare model answers. Only when neither can: say so.
-    The same question with the same facts is answered from memory. place: who asks, for the count. again: the answer before could not be used. later: nobody is waiting for it."""
+    The same question with the same facts is answered from memory. place: who asks, for the count. again: the answer before could not be used. later: nobody is waiting for it. patience: how many seconds it may stand in the line."""
     if USE not in MODELS: raise AIError('AI 關掉了')
     k = hashlib.sha256(json.dumps([system, user, form], ensure_ascii=False).encode()).digest()
     with LINE:
@@ -57,10 +57,10 @@ def ask(system, user, tokens=700, tries=3, wait=20, form=None, place='其他', a
     note(place, '重寫' if again else '問')
     with LINE: FIRST[0] += not later
     try:
-        try: t = _ask(USE, system, user, tokens, tries, wait, form, later)
+        try: t = _ask(USE, system, user, tokens, tries, wait, form, later, patience)
         except DayOver:
             if SPARE not in MODELS or SPARE == USE: raise
-            t = _ask(SPARE, system, user, tokens, tries, max(wait, MODELS[SPARE].get('wait', 0)), form, later)
+            t = _ask(SPARE, system, user, tokens, tries, max(wait, MODELS[SPARE].get('wait', 0)), form, later, patience)
     except AIError: note(place, '失敗'); raise
     finally:
         with LINE: FIRST[0] -= not later
@@ -68,13 +68,13 @@ def ask(system, user, tokens=700, tries=3, wait=20, form=None, place='其他', a
         KNOWN[k] = t
         while len(KNOWN) > 300: KNOWN.popitem(last=False)
     return t
-def _ask(use, system, user, tokens, tries, wait, form, later):
+def _ask(use, system, user, tokens, tries, wait, form, later, patience=10):
     """One model. Busy or no answer: a little later once more, three times in all."""
     m = MODELS[use]; k = key(m['key']); url, body, head = shape(m, system, user, tokens, form); body = json.dumps(body).encode(); err = ''
     tries = max(tries, m.get('tries', 0))                         # often busy, but then it says so at once
     for n in range(tries):
         if OVER.get(use) == today(): raise DayOver('今天的次數用完了')
-        turn(m.get('minute', 40), use, later); rest = min(n+1., 2.5)
+        turn(m.get('minute', 40), use, later, patience); rest = min(n+1., 2.5)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, body, {**head(k), 'Content-Type': 'application/json', 'Accept': 'application/json'}), timeout=wait) as r: text = words(json.load(r))
             text = re.sub(r'<think>.*?</think>', '', text, flags=re.S).strip()

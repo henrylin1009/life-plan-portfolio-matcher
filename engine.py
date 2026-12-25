@@ -576,6 +576,20 @@ def facts(client, R, MX, tick=None, table=None):
 NEAR = .02                                                       # first pay what is needed: only portfolios this close to the best chance are left to choose from. 6 to 20 times what two such chances differ by luck in 2,000 futures
 OKAY = .70                                                       # below this the plan does not hold. From here to the certainty the client asks for it may go on, with a warning. Our own choice, like the 90
 def surest(F): return np.minimum(F[..., 11], 1-F[..., 5])        # the chance that everything that must be paid or held is
+TOP = 3                                                          # search() looks around the best three
+def search(R, client):
+    """The highest surest() of all allowed portfolios without working all of them out: first a wide net (steps of 20%, about 250 of 3,003), then the neighbours of the best three (10% moved from one asset to another) as long as that still finds a better one.
+    Portfolios that differ little give nearly the same result, so the good ones lie together. Compared with the whole table in test_model.py."""
+    MX = build_mixes(); ok = allowed(MX, client); at = _places(); got = {}; new = np.where(ok & (np.abs(MX*5-np.round(MX*5)) < 1e-6).all(1))[0]; best = -1.
+    while len(new):
+        got.update(zip(map(int, new), np.nan_to_num(surest(simulate(R, MX[new], client))))); top = sorted(got, key=got.get)[-TOP:]; now = max(got.values())
+        if now <= best or now >= 1: break
+        best = now; near = set()
+        for i in top:
+            for a, b in itertools.permutations(range(6), 2):
+                if MX[i, a] > .05: w = np.round(MX[i]*10); w[a] -= 1; w[b] += 1; near.add(at[(w/10).tobytes()])
+        new = np.array(sorted(j for j in near if ok[j] and j not in got), int)
+    return max(got.values(), default=0.)
 def safety(f, MX):
     """The portfolios to choose from: safe enough, and hardly less sure than the surest one. With plenty of money that is nearly all of them, near the need line only the steady ones."""
     F, c = f['table'], f['client']; ok = filter_feasible(F, c, MX)

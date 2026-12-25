@@ -1,4 +1,4 @@
-"""Runs fast.c, the slow loops of engine.py in C. The Mac's own compiler builds it once, next to this file. Without a compiler LIB is None and engine.py does the same sums in Python, slower."""
+"""Runs fast.c, the slow loops of engine.py in C. The compiler of the computer builds it once, next to this file. Without a compiler LIB is None and engine.py does the same sums in Python, slower."""
 import ctypes as C, hashlib, os, subprocess, sys, tempfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); D, B, L = C.POINTER(C.c_double), C.POINTER(C.c_ubyte), C.POINTER(C.c_long)

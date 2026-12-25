@@ -1,9 +1,12 @@
 """The page "this is you": the direction of the trade, the price at which the client changes sides, and the one choice that shows it best. The model says all of it, no AI."""
 import learn, say
 KIND = {learn.SWING: 'fall', learn.PAY: 'pay'}
-TITLE = {1: '你願意少賺，換少跌。', 0: '你願意多跌，換多賺。', 2: '你可以跌一點，但不要太多。'}
+TITLE = {'calm': '你願意少賺，換少跌。', 'bold': '你願意多跌，換多賺。', 'pay': '你願意以後少一點，換每年多領一點。', None: '還看不出你偏哪邊。'}
 def sides(s):
     n = len(s.log); same = sum(q['y'] == 5 for q in s.log); return {k: learn.side(*learn.belief(s.t, s.t.lp, k)) if n > same and learn.asked(s, k) else None for k in KIND}
+def lean(s):
+    """The one judgement of the taste, for the pages and both reports: calm, bold, pay (only the yield is clear), None = not clear. In between counts as not clear."""
+    L = sides(s); return {1: 'calm', 0: 'bold'}.get(L[learn.SWING]) or ('pay' if L[learn.PAY] == 1 else None)
 def price(t, kind): return t['b']/t['a'] if t['took'] == kind else t['a']/t['b']
 def line(s, k):
     """From the comparisons that showed money at the end against this. A price: how much less at the end for 1 dollar less lost in a bad year, or for 1 dollar more a year. The highest one that was paid, the lowest one that was turned down."""
@@ -21,7 +24,7 @@ def best(s, k, side):
     t = max(plain, key=lambda t: t['b']/t['a'], default=mine[0] if mine else None); return t, len(mine), len(T)
 def page(s):
     L = sides(s); up, pay = L[learn.SWING], L[learn.PAY]; n = len(s.log); w = say.when(s, say.look(s)); lines = [line(s, learn.SWING)] if n else []
-    title = '你沒有比，所以照你的情況選。' if not n else TITLE[up] if up is not None else '你願意以後少一點，換每年多領一點。' if pay == 1 else '還看不出你偏哪一邊。'
+    title = '你沒有比，所以照你的情況選。' if not n else TITLE[lean(s)]
     if pay is not None and pay != 2: lines.append(line(s, learn.PAY))
     if n and sum(q['y'] == 5 for q in s.log) == n: lines = ['每一題你都說差不多。']
     k, side = (learn.SWING, up) if up in (0, 1) else (learn.PAY, pay) if pay in (0, 1) else (None, None); card = None

@@ -85,6 +85,9 @@ def one(f, d):
             q = p[k]; i = next((i for i, x in enumerate(q[:-1]) if x[0] == stop == q[i+1][0]), None)
             if i is None: continue
             pre, post = q[:i+1], q[i+1:]; pre = before(pre, stop+n) if n < 0 else (pre+[[stop+n, pre[-1][1]]]); post = after(post, stop+n) if n > 0 else [[stop+n, 0.], [stop, 0.]]+post if k == 'income' else [[stop+n, post[0][1]]]+post; p[k] = pre+post      # stopping earlier does not bring the pension earlier: it starts when it did
+        for b in p['blocks']:                                    # working longer: the pension starts when the work ends
+            q = b['points']; a = stop+n
+            if b['name'] == '退休金' and b['dir'] == 'in' and stop <= q[0][0] < a < q[-1][0]: b['points'] = [[a, at(q, a)]]+[x for x in q if x[0] > a]
         p['stop'] = stop+n; return f'{"晚" if n > 0 else "早"} {abs(n)} 年退休，改成 {stop+n} 歲'
     if what == 'no_income':
         a = int(number(d, 'age', age, end-1, age)); n = int(number(d, 'years', 1, 30, 1)); z = min(a+n, end); q = p['income']
@@ -92,7 +95,7 @@ def one(f, d):
         p['income'] = ([] if a == age else before(q, a))+[[a, 0], [z, 0]]+([] if z == end else after(q, z)); return f'{aged(a)}起 {z-a} 年沒有收入'
     if what == 'sudden':
         v = number(d, 'amount', 1, 1e8, 20000); a = min(int(number(d, 'age', age, end-1, age+1)), end-1)
-        if len(p['blocks']) > 7: raise No('圖上已經有 8 塊，沒辦法再加一筆。')
+        if len(p['blocks']) > 9: raise No('圖上已經有 8 塊，沒辦法再加一筆。')
         p['blocks'].append(dict(id=max([b['id'] for b in p['blocks']], default=0)+1, name='突然要付的錢', dir='out', must=True, loan=False, off=False, until=None, points=[[a, v/12], [a+1, v/12]])); return f'{aged(a)}突然要付 {say.big(v)}'
     if what == 'prices': v = number(d, 'percent', 0, 10, 4); f['grow'] = v; return f'物價每年漲 {v:g}%'
     if what == 'money':
@@ -272,7 +275,7 @@ def FORM(events):
     return dict(type='object', required=['kind', 'changes', 'back'], properties=dict(kind=dict(type='string', enum=['change', 'earliest', 'page', 'adviser', 'unclear', 'other']), topic=dict(type='string', enum=[*TOPIC, 'none']), back=dict(type='string'), changes=dict(type='array', maxItems=4, items=dict(anyOf=kinds))))
 def plan_words(form):
     import facts
-    p = form['plan']; g = lambda q: ', '.join(f'{v:,.0f} at {a}' for a, v in q); return dict(age=p['age'], plan_ends_at=p['end'], retires_at=stop_of(p) or None, invested_now=form['money'], pay=lang.deep(facts.path(p['income'], stop_of(p))), living_costs=lang.deep(facts.path(p['living'], stop_of(p))), events=[dict(name=b['name'], english=lang.en(b['name']), kind='income' if b['dir'] == 'in' else 'cost', age=b['points'][0][0], **({'price': b['price']} if b.get('price') else {}), dollars_a_month=g(b['points'])) for b in p['blocks'] if not b.get('off')])
+    p = form['plan']; g = lambda q: ', '.join(f'{v:,.0f} at {a}' for a, v in q); return dict(age=p['age'], plan_ends_at=p['end'], retires_at=stop_of(p) or None, invested_now=form['money'], pay=lang.deep(facts.path(p['income'], stop_of(p))), living_costs=lang.deep(facts.path(p['living'], stop_of(p))), events=[dict(name=b['name'], english=lang.en(b['name']), kind='income' if b['dir'] == 'in' else 'cost', age=b['points'][0][0], **({'price': b['price']} if b.get('price') else {}), money_a_month=g(b['points'])) for b in p['blocks'] if not b.get('off')])
 COUNT = re.compile(r'\d|[一二兩三四五六七八九十百千萬半倍](?![點下些件樣直起般定])|明年|後年|\b(one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty|sixty|seventy|hundred|thousand|half|double|twice|next year|an? (year|decade|month))\b', re.I)
 ABOUT = dict(retire=r'退休|不工作|停止工作|\b(retire|stop work)', no_income=r'失業|沒工作|\b(lose my job|laid off|unemployed)', spend=r'花|\bspend', earn=r'賺|薪水|收入|\b(earn|salary|pay|raise)\b', prices=r'物價|通膨|\b(inflation|prices)\b', mix=r'組合|\bportfolio', money=r'多放|本金|\binvest', sudden=r'買|\bbuy')      # only used to offer questions about the same thing
 HOW = {'zh': '要改多少？例如「晚 2 年」或「每月少 200 元」。', 'en': 'By how much? For example "2 years later" or "$200 less a month".'}
@@ -350,6 +353,8 @@ def causes(ch, form):
         b = next((b for b in form['plan']['blocks'] if b['name'] == d.get('name')), None); rent = b is not None and any(q.get('until') == b['id'] and not q.get('off') for q in form['plan']['blocks'])
         if rent and d['what'] == 'drop': out.append('頭期款和貸款不用付了，但是房租要一直付下去'); continue
         if rent and d['what'] == 'move' and v: out.append('頭期款晚一點才付，但是房租要多付幾年' if v > 0 else '頭期款早一點就要付，但是房租少付幾年'); continue
+        if b is not None and b['dir'] == 'in' and d['what'] in ('drop', 'move', 'price') and (d['what'] == 'drop' or v):      # money that comes in: the other way round
+            out.append({'drop': '這筆錢不會進來，要多用手上的錢', 'move': '這筆錢晚一點才進來' if v and v > 0 else '這筆錢早一點就進來', 'price': '進來的錢變多' if v and v > 0 else '進來的錢變少'}[d['what']]); continue
         if isinstance(c, str): out.append(c)
         elif v: out.append(c[v < 0])
     return out

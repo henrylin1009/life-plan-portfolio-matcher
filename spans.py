@@ -49,7 +49,7 @@ def bottom(s, v):
     v = np.asarray(v); k = np.flatnonzero((v[1:] < 1) & (v[:-1] >= 1)); age = s.c.get('age')
     if not len(k): return None
     m = int(k[0])+1; y = int(k[0])//12+1; when = f'{age+y} 歲' if age else f'第 {y} 年'; name = next((n for q, n, must in events(s, True) if q == y), None)
-    return dict(at=m, text=f'{when}用完' if (v[m:] < 1).all() else f'運氣差時，{name}那年錢見底' if name else f'運氣差時，{when}錢見底')
+    return dict(at=m, text=f'運氣差，{when}用完' if (v[m:] < 1).all() else f'運氣差時，{name}那年錢見底' if name else f'運氣差時，{when}錢見底')
 def grid(s, whole):
     """The months at which every picture is drawn: each year, just before and after a big sum, and closer together around the biggest."""
     M = s.e['years']*12; y0, name, _ = middle(s, whole); a, b = (max(0, y0*12-BEFORE), min(M, y0*12+AFTER)) if name else (0, 0); return sorted({*range(0, M+1, 12), M, *range(a, b+1, 3), *(m for y, _, _ in events(s, True) for m in (y*12-1, y*12) if m <= M)})

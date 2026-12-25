@@ -1,12 +1,32 @@
 # Life Plan Portfolio Matcher
 
-A small web app that helps a made-up client see which mix of funds could suit them. The client describes a plan, sees whether it holds, compares a few pairs of portfolios, and gets one mix with the reasons for it and two short reports. The page is in English, with a button for Traditional Chinese.
+**Try it: https://portfolio-demo-4ixxbimmrq-ue.a.run.app** (demo with invented numbers, English and 繁體中文; the first visit may take a few seconds to wake up)
+
+A small web app for the first meeting between an adviser and a client. The client puts a life plan on one page, sees whether the money lasts, picks between a few pairs of portfolios, and leaves with one mix and two short reports: one for them, one for the adviser.
 
 **This is a demo, not investment advice.** Use invented numbers only.
 
-<p><img src="docs/plan.png" width="200" alt="The plan as blocks"> <img src="docs/fits.png" width="200" alt="Does the plan hold"> <img src="docs/compare.png" width="200" alt="Two portfolios side by side"> <img src="docs/result.png" width="200" alt="The result"></p>
+<p><img src="docs/plan.png" width="200" alt="The plan as blocks"> <img src="docs/compare.png" width="200" alt="Two portfolios side by side"> <img src="docs/result.png" width="200" alt="The result"> <img src="docs/report.png" width="200" alt="The report for the adviser"></p>
 
 The pictures show a made-up client.
+
+## The problem it is about
+
+An adviser has to know what a client needs, what they can carry and what they prefer. A questionnaire with "how much risk do you like, 1 to 5?" says little about any of them. Here:
+
+- **Need** comes from the plan: in how many of 100 futures can every payment be made?
+- **What they can carry** is shown in their own money: "with bad luck, $60,000 falls to $47,200 at the lowest within 3 years".
+- **What they prefer** is learned from choices between two real portfolios, not from a score they give themselves.
+
+The adviser gets a page that can be read in 30 seconds: who this client is, what to ask first, and what would hurt the plan most. Everything can be checked further down.
+
+## Decisions that shaped it
+
+1. **The model decides, the language model explains.** Every number and the portfolio come from the simulation. The language model never chooses a portfolio and never works out a number.
+2. **Every sentence of the AI must name its evidence.** For the reports the program first writes a list of clues (the plan, each choice, what was tried, what was asked). The AI writes from that list and names the clues behind each sentence. A sentence with a number that its clues do not hold is written again, and then left out.
+3. **No mixing.** If the AI can not be reached or its key sentences do not hold, the whole report changes to a version without AI and says so. A reader always knows which one they have.
+4. **Need before taste.** Mixes that do not hold the plan well enough are removed before the client is asked what they like.
+5. **Two tastes only.** The comparisons learn how much swings bother the client and how much yield matters. More would need more questions than a person wants to answer.
 
 ## What the client sees
 
@@ -14,11 +34,13 @@ Nine pages in three stages, after a start page.
 
 | Stage | Pages |
 |---|---|
-| **Your plan** | 1 to 4: age and money, income and spending, retirement, big events. 5: the plan as blocks, which can be dragged and changed. This page also says whether the plan holds. |
-| **Your taste** | 6: 2,000 ways the money could go. 7: a few comparisons between two portfolios. 8: a map of the portfolios closest to the client's taste, where they pick one. |
-| **Your portfolio** | 9: the conclusion, with a report for the client and one for an adviser. |
+| **Plan** | 1 to 4: age and money, income and spending, retirement, big events. 5: the plan as blocks, which can be dragged and changed. This page also says whether the plan holds. |
+| **Taste** | 6: 2,000 ways the money could go. 7: a few comparisons between two portfolios. 8: a map of the portfolios closest to the client's taste, where they pick one. |
+| **Portfolio** | 9: the conclusion, with a report for the client and one for an adviser. |
 
-On the compare page, "Try a what-if" makes any block of the plan up to 30% larger or smaller, or moves the retirement age. Both portfolios are shown again with that change. The plan itself stays as it was.
+A chat stands beside every page. "What if I retire at 60?" or "what can I do about it?" is turned into changes of the plan. The model works them out, and the plan only changes when the client presses the button.
+
+The Chinese page shows amounts ten times as large, as an illustration in Taiwan dollars. It is not an exchange rate, and the market and pension data stay Canadian.
 
 ## How it works
 
@@ -29,17 +51,13 @@ On the compare page, "Try a what-if" makes any block of the plan up to 30% large
    - under 70: red. The page shows the smallest single changes that would be enough, and does not go on to a portfolio.
 
    The lines at 90 and 70 are our own choice, not a standard.
-3. **Taste.** At least three comparisons, at most eight, teach the program two things only: how much swings bother the client (`a`) and how much yield matters (`c`). Beliefs are updated with Bayes' rule, and the next pair is the one with the highest value of information. An answer given with a what-if on is scored with the numbers the client saw.
+3. **Taste.** At least three comparisons, at most eight, teach the program how much swings bother the client (`a`) and how much yield matters (`c`). Beliefs are updated with Bayes' rule, and the next pair is the one with the highest value of information.
 4. **Choice.** The mixes that are safe enough are ranked by
    `growth - a * swings + c * yield + 1/3 * result with bad luck`
 
+A what-if in the chat only needs the best count, so it does not run all 3,003 mixes. It runs a coarse grid of about 250, then the neighbours of the best three until nothing gets better. On 150 random plans it gave the same count as the full table every time, in about an eighth of the time. Changing the plan for real still runs everything.
+
 The 2,000 futures are built from 12-month blocks of real monthly history. Long-run averages are moved to the 2026 FP Canada / Institute of Financial Planning guideline, before fees. "Bad luck" means that 10 of 100 futures are worse.
-
-## Where AI is used
-
-Only on the compare page, and it is optional. The program works out the differences between the two portfolios, and a language model puts a few of them into plain words. It does not choose a portfolio, does not choose the next question and does not work out any number. A sentence with a number that was not in what it was given is thrown away. Without a key the rest of the app works the same.
-
-What the model gets is sent to the company that runs it, so do not type real details.
 
 ## Run it
 
@@ -61,7 +79,15 @@ python3 web.py
 
 Open http://127.0.0.1:8766/. Set `PORT` to use another port.
 
-For the language model, set `GEMINI_API_KEY` in your environment. `IGM_AI=off` turns it off.
+For the language model, set `GEMINI_API_KEY` in your environment. `IGM_AI=off` turns it off, and everything except the chat still works. What the language model gets is sent to the company that runs it, so do not type real details.
+
+## Tests
+
+```bash
+for t in letter ai yours income web model; do python3 test_$t.py; done
+```
+
+After the steps above. `test_model.py` checks the fast engine against sums done by hand, month by month, and takes ten minutes or more. The others take a few seconds to a minute. No test needs a key.
 
 ## Files
 
@@ -73,8 +99,9 @@ For the language model, set `GEMINI_API_KEY` in your environment. `IGM_AI=off` t
 | `session.py`, `learn.py`, `probe.py`, `blocks.py`, `choices.py` | one client's run, from plan to answer |
 | `whatif.py` | the compare page with a changed case |
 | `say.py`, `words.py`, `cards.py`, `spans.py`, `ending.py`, `film.py`, `record.py`, `carry.py`, `report.py`, `you.py` | words and numbers for each screen and both reports |
-| `ai.py`, `yours.py`, `askai.py`, `facts.py` | the optional language model, what it is told, and the check of what it says |
-| `lang.py`, `lang.txt` | Chinese to English, one line for each sentence |
+| `ai.py`, `chat.py`, `letter.py`, `yours.py`, `askai.py`, `facts.py` | the language model: the chat, the reports, the compare page, what it is told, and the check of what it says |
+| `lang.py`, `lang.txt` | Chinese to English, one line for each sentence, and the amounts of the Chinese page |
+| `test_*.py` | the tests |
 
 ## Data
 
@@ -82,6 +109,7 @@ Kenneth R. French Data Library and Bank of Canada. Links, assumptions and our ow
 
 ## Limits
 
+- The check of the AI's sentences covers numbers and evidence, not every shade of meaning. The adviser confirms.
 - The covered call and low-volatility series are built from formulas and factor data. They are not the history of real funds.
 - Futures only recombine what happened in the past. Tax, account types and debt other than a mortgage are not modelled.
 - Added income, such as an inheritance, is counted as certain. The report for the adviser says so.

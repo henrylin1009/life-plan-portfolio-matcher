@@ -1,6 +1,7 @@
 """From the picture to the program. One kind of block for everything: a row of points [age, dollars a month], straight between them; two points at the same age are a step.
 A block: name, dir ('in' or 'out'), points, must (False = would like it), loan (the last stretch is a loan: borrowed at the prices of the year it starts, then the same amount to the end), until (the id of the block whose start ends this one), off (not counted now).
 All amounts are in today's prices. The area under a block is the money that is paid, to the dollar."""
+PENSION = '退休金'
 FAINT = .5                                                       # dollars a month: less than this is nothing
 def years_of(pts):
     """What is paid in each year between the first and the last point: the middle of that year, so that the sum over the years is the area."""
@@ -42,7 +43,7 @@ def check(d, bad):
         if any(a[0] > b[0] for a, b in zip(p, p[1:])) or p[0][0] == p[-1][0] or p[0][0] == p[1][0] or p[-1][0] == p[-2][0] or any(a[0] == c[0] for a, c in zip(p, p[2:])) or whole and (p[0][0] != age or p[-1][0] != end): bad('圖上的點次序不對')
         return p
     B = d.get('blocks') or []
-    if not isinstance(B, list) or len(B) > 8 or any(not isinstance(b, dict) or b.get('dir') not in ('in', 'out') or type(b.get('id')) is not int or type(b.get('until')) not in (int, type(None)) or any(not isinstance(b.get(k) or False, bool) for k in ('must', 'loan', 'off')) for b in B): bad('圖上有一塊不對')
+    if not isinstance(B, list) or len(B) > 10 or any(not isinstance(b, dict) or b.get('dir') not in ('in', 'out') or type(b.get('id')) is not int or type(b.get('until')) not in (int, type(None)) or any(not isinstance(b.get(k) or False, bool) for k in ('must', 'loan', 'off')) for b in B): bad('圖上有一塊不對')
     if len({b['id'] for b in B}) < len(B): bad('圖上有一塊不對')
     stop = d.get('stop')
     if type(stop) not in (int, type(None)) or stop is not None and not -1 <= stop <= end: bad('圖上停止工作的年紀不對')
@@ -54,8 +55,12 @@ def rows(age, end, income, living, blocks, grow=2.1, stop=None):
     stop: the age at which the work ends, 0 = no such moment on the picture. A step before it is a new salary, not a pension. None = the first step is the stop."""
     ins, outs, needs = [], [], []; whole = lambda pts, kinds, **o: [{**r, **(o if not k else {})} for n, p in enumerate(pieces(dict(points=pts), False)) for k in [min(n, 1) if stop is None else int(0 < stop <= p['a'])] if (r := line(p, age, end, kind=kinds[k]))]
     ins += whole(income, ('薪水', '退休金'), pay=True); outs += whole(living, ('每月花費', '停下來以後的花費')); live = [b for b in ends(blocks, end) if not b.get('off') and b['points'][0][0] < end]
+    pension = lambda b: stop and b['dir'] == 'in' and b['name'] == PENSION and b['points'][0][0] >= stop and b['points'][-1][0] >= end      # the money after the work, to the end: the same line as when it was drawn together with the pay
+    for b in live:
+        if pension(b): ins += [r for p in pieces(b, False) if (r := line(p, age, end, kind=PENSION))]
     bought = {}                                                  # wishes that start with a sum: id -> its need
     for b in live:
+        if pension(b): continue
         name, cut = b['name'], [p for p in pieces(b) if line(p, age, end)]
         if b['dir'] == 'in': ins += [line(p, age, end, kind=name, extra=True) for p in cut]; continue
         if b.get('must'):

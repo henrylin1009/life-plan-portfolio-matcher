@@ -3,7 +3,7 @@ Demo only, not investment advice. Made-up numbers only."""
 import functools, hashlib, http.server, json, os, secrets, sys, threading, time, urllib.parse, webbrowser
 from collections import OrderedDict
 import numpy as np
-import market as M, engine as E, words as T, session as S, ai, cards, film, gate, say, spans, learn, probe, record, ending, askai, lang, report, carry, facts, yours, choices, whatif, you
+import market as M, engine as E, words as T, session as S, ai, cards, film, gate, say, spans, learn, probe, record, ending, askai, lang, report, carry, facts, yours, choices, whatif, you, chat, letter
 HERE = os.path.dirname(os.path.abspath(__file__))
 # one colour for each asset, and the colour of the text on it: the only place, every page and report asks for it here
 COLORS = [['#1f5b4e', '#fff'], ['#79b7a1', '#121816'], ['#ecd9a0', '#121816'], ['#cfd6d2', '#121816'], ['#b98900', '#fff'], ['#5c86a8', '#fff']]
@@ -76,7 +76,7 @@ def job_for(c, wait=False):
 
 class Room:
     """One client. state: working, gap, pick, question, similar, result or error."""
-    def __init__(self, client, like=None): self.like = like; self.id = secrets.token_urlsafe(12); self.lock = threading.Lock(); self.film = threading.Lock(); self.tries = self.cash = None; self.cards = {}; self.pairs = {}; self.texts = {}; self.ailock = threading.Lock(); self.form = None; self.doubt = None; self.finds = {}; self.questions = []; self.offers = []; self.early = {}; self.changed = []; self.known = (None, None); self.begin(client)
+    def __init__(self, client, like=None): self.like = like; self.id = secrets.token_urlsafe(12); self.lock = threading.Lock(); self.film = threading.Lock(); self.tries = self.fan = self.fans = None; self.cards = {}; self.pairs = {}; self.texts = {}; self.ailock = threading.Lock(); self.form = None; self.doubt = None; self.finds = {}; self.questions = []; self.offers = []; self.early = {}; self.changed = []; self.known = (None, None); self.begin(client)
     def begin(self, client): self.cases = OrderedDict(); self.pairs = {}; self.texts = {}; self.finds = {}; self.cards = {}; self.doubt = None; self.client = client; self.s = None; self.state = 'working'; self.part = 0.; self.stage = 'mixes'; self.dropped = False; threading.Thread(target=self.work, daemon=True).start()
     def tick(self, v):
         self.part = max(self.part, v)                             # it can run twice, see below, and never goes back
@@ -153,8 +153,11 @@ def ready(d):
         if len(r.s.ok): r.form = r.form or d['client']; tried(r)
         return dict(ok=True)
     with r.lock:
-        if not r.cash: r.cash = carry.cash_line(r.s)
-        return dict(ok=True, fit=r.fit(r.s), cash=r.cash)
+        if d.get('fans') is True:                                # the picture behind every bar, right after the first answer
+            if not r.fans: r.fans = carry.fans(r.s)
+            return dict(ok=True, fans=r.fans)
+        if not r.fan: at = carry.best(r.s); r.fan = dict(at=at, **carry.fan(r.s, carry.steps(r.s)[at]))
+        return dict(ok=True, fit=r.fit(r.s), fan=r.fan)
 def start(d):
     c = S.clean(d.get('client'))
     with MADE_LOCK: k = next((k for k, v in MADE.items() if v[0] == same(d['client']) and not v[1].dropped and v[1].state != 'error'), None); r = MADE.pop(k)[1] if k is not None else None
@@ -244,7 +247,7 @@ def answer(d):
             if y < 0:                                             # no recommendation without a few answers and the last check
                 if len(r.s.log) < LEAST: raise S.Bad('y', f'先答 {LEAST} 題，才能看推薦')
                 r.s.skip()
-            else: r.s.answer(y, X=terms(r, d)); r.s.log[-1].update(seen=[dict(short='前 3 年', middle='大筆支出', long='到最後')[k] for k in seen], turned=turned)
+            else: X = terms(r, d); r.s.answer(y, X=X); r.s.log[-1].update(case=X is not None, seen=[dict(short='前 3 年', middle='大筆支出', long='到最後')[k] for k in seen], turned=turned)
             r.move()
         return r.view()
 def rehearse(r, y, d):
@@ -271,14 +274,30 @@ def story(d):
 def end(r):
     s = r.s; k = (s.shown(), r.answers(), s.took)
     if k not in r.cards:
-        row = int(s.ok[s.shown()]); c = cards.make(s); page = say.ending(s, c); page['why'] = {**page['why'], 'learned': learn.end(s)}; page.update(who=learn.who(s), tries=[t for t, _ in askai.tries(r.form)], **ending.make(s, row, r.whole()), back_for=ending.back_for(s), together=report.together(s, r.form, row), **report.wanted(s, r.form)); r.cards[k] = dict(c, page=page)
+        row = int(s.ok[s.shown()]); c = cards.make(s); page = say.ending(s, c); page['why'] = {**page['why'], 'learned': learn.end(s)}; page.update(who=learn.who(s), tries=[t for t, _ in askai.tries(r.form)], low=low_of(r, row), **ending.make(s, row, r.whole()), back_for=ending.back_for(s), together=report.together(s, r.form, row), **report.wanted(s, r.form)); r.cards[k] = dict(c, page=page)
     return r.cards[k]
+def low_of(r, row): z = yours.side(r.s, row, r.form, r.whole()); return dict(low=say.big(z['low']), span=z['span'], money=say.big(r.s.e['money']))      # the lowest point of the first years with bad luck: the same on the last page and in both reports
+def made(r, F):
+    """The numbers of both reports, worked out once."""
+    page = end(r)['page']; k = (r.s.shown(), r.answers(), r.s.took, json.dumps(F, ensure_ascii=False), len(r.changed))
+    if getattr(r, 'report', (None,))[0] != k: r.report = k, report.make(r, page, F)
+    return r.report[1], page
+def letters(d):
+    """The words of the last page and both reports, see letter.py. said and keep: what the client wrote to the AI on the way. why: no words, so the page shows its version without AI."""
+    r = room(d); tongue = lang.of(d); keep = chat.book(d)[0]; said = [chat.short(t, 160) for t in (d.get('said') if isinstance(d.get('said'), list) else [])[-letter.SAID:]]
+    with r.ailock:
+        with r.lock:
+            if r.state != 'result': return dict(text=None, why='past')
+            R, page = made(r, report.facts(d.get('facts'))); C = letter.clues(r, R, page, [t for t in said if t], keep)
+        try: got = letter.write(C, tongue)
+        except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(text=None, why=e.why)
+        return dict(text=got, why=None if got else 'unclear')
 def reports(d):
     """The two reports of the last page. facts: the client's answers as the page has them, with what was only a first guess."""
-    r = room(d); page = story(dict(id=r.id))
+    r = room(d)
     with r.lock:
         if r.state != 'result': raise S.Bad('id', '還沒有推薦')
-        return report.make(r, page, report.facts(d.get('facts')))
+        return made(r, report.facts(d.get('facts')))[0]
 def step(d):
     """After the comparisons. take = this one of the similar portfolios (at: its place in the list), bumpy = compare the one at the end with a calmer one, more = one more comparison."""
     r = room(d); what = d.get('what'); at = d.get('at', 0)
@@ -357,7 +376,59 @@ def helped(d):
             try: q[h] = askai.why(q, tongue, r.sheet(tongue))
             except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(say=None, why=e.why)
         return dict(say=q[h])
-GET = {'/api/setup': setup, '/api/state': state}; POST = {'/api/start': start, '/api/ready': ready, '/api/reel': reel, '/api/compare': compare, '/api/answer': answer, '/api/step': step, '/api/back': back, '/api/story': story, '/api/report': reports, **({'/api/helper': helper, '/api/helped': helped} if ASK else {})}
+def attempt(d):
+    """How often the best portfolio is enough with this plan. The chat on the blocks page asks this for every change it offers, one after the other."""
+    e = E.without_goals(settle(S.clean(d.get('client')))); best = float(E.search(S.futures(e['years']), e)); return dict(ok=True, best=carry.full(best), level=E.level(best, e['sure']) if E._items(e)[0]['line'].any() else 'green')
+def looking(r, d, page):
+    """The numbers of the page the client looks at, for the chat: (facts, session, plan)."""
+    s = r.s; form = r.form
+    if page == 'chart': return facts.sheet(s, form, r.fit(s), None), None, form
+    if page == 'cmp':
+        a, b = two(r); case, t, form = seen(r, d); whole = None if case else r.whole(); w = tuple(sorted((int(a), int(b)))), case
+        if w not in r.pairs: r.pairs[w] = spans.make(t, a, b, whole)
+        got = r.pairs[w]
+        if w not in r.finds: r.finds[w] = yours.findings(t, got, form, whole)
+        x, y = r.finds[w]['names']; return dict(left=x, right=y, 比較=r.finds[w], 更多={n: chat.one(t, c['row'], form, whole) for n, c in zip((x, y), got['cards'])}, 計畫=facts.light(t, r.fit(t))), s, form
+    if page == 'sim': P = choices.page(s, form, r.whole()); return dict(這幾個組合={q['name']: dict(離偏好=q['far'], 差在哪=q['apart'] or '最靠近', **chat.one(s, int(s.ok[j]), form, r.whole())) for q, j in zip(P['rows'], choices.rows(s, form, r.whole()))}, 怎麼看出來的=P['why']), s, form
+    page_ = end(r)['page']; return dict(結果=askai.shown(s, page_), 各個時候的錢=yours.table(yours.side(s, int(s.ok[s.shown()]), form, r.whole())), 計畫=facts.sheet(s, form, r.fit(s), None)), s, form
+SHORT = '（這裡最短算 1 年）'
+def talk(d):
+    """One message to the AI at the side of a page, see chat.py. On the page with the blocks a change comes back as it was understood and the page draws it and asks attempt() for the count. On the last page the model works it out here."""
+    page = d.get('page'); text = d.get('text'); tongue = lang.of(d); keep, last = chat.book(d); r = s = None; form = None
+    if page not in chat.PAGES: raise S.Bad('page', '這一頁不能問')
+    if not isinstance(text, str) or not text.strip(): raise S.Bad('text', '先寫一句')
+    if len(text) > 300: raise S.Bad('text', '太長了，請寫短一點')
+    text = text.strip()
+    if page == 'q6':
+        k = d.get('at'); L = d.get('here') if isinstance(d.get('here'), list) else []; facts_ = dict(help=(chat.HELP_EN if tongue == 'en' else chat.HELP).get(k) if isinstance(k, str) else None, filled_in={chat.short(a, 40): chat.short(b, 40) for a, b in [q for q in L if isinstance(q, list) and len(q) == 2][:10]}, 接下來=['年紀和錢', '每月收入和花費', '退休', '以後的大事', '把計畫畫成積木，看錢夠不夠'])
+    else:
+        if page == 'chart':
+            if not ready(dict(client=d.get('client'), who=d.get('who')))['ok']: return dict(kind='off', why='busy')
+            with MADE_LOCK: r = next((v[1] for v in MADE.values() if v[0] == same(d.get('client'))), None)
+            if r is None: return dict(kind='off', why='busy')
+            r.form = r.form or d['client']
+        else: r = room(d)
+        with r.lock:
+            if page != 'chart' and r.state != dict(cmp='question', sim='similar', done='result')[page]: raise S.Bad('kind', '這一頁已經過了')
+            facts_, s, form = looking(r, d, page)
+    old = False
+    if s is None and d.get('id'):                                # back from the comparisons: what was chosen there still counts for the talk
+        try: q = room(d); s = q.s if q.s.log else None; old = page == 'q6' or q.form != form
+        except S.Bad: pass
+    try: got = chat.ask(page, text, tongue, facts_, form, s, keep, last, old)
+    except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(kind='off', why=e.why)
+    except ValueError: return dict(kind='off', why='no')
+    if page != 'done' or got['kind'] not in ('change', 'earliest'): return got
+    s = r.s; stop = askai.stop_of(form['plan']); out = dict(kind='table', keep=got['keep'], cases=[])
+    if got['kind'] == 'earliest':
+        y = askai.stops(s, form, r); return dict(kind='fixed', keep=got['keep'], say=askai.reason(form, dict(what='retire'), '') if not stop else f'同樣的組合，最早大約 {y} 歲可以停止工作。' if y else '只改停止工作的年紀，還找不到夠用的。')
+    for ch in [[c] for c in got['changes']] if got['apart'] else [got['changes']]:
+        w = askai.work(s, form, ch); w.pop('form', None)
+        if w.get('no'): out['cases'].append(dict(no=askai.reason(form, w['bad'], w['no']))); continue
+        if any(c.get('short') for c in ch): w['said'] += SHORT
+        first, _ = askai.direct(s, form, w, ch, r); why = [] if w['same'] else askai.causes(ch, form); out['cases'].append(dict(said=w['said'], rows=w['rows'], first=first, why=why, unsafe=w['unsafe'], same=w['same']))
+    return out
+GET = {'/api/setup': setup, '/api/state': state}; POST = {'/api/start': start, '/api/ready': ready, '/api/reel': reel, '/api/compare': compare, '/api/answer': answer, '/api/step': step, '/api/back': back, '/api/story': story, '/api/report': reports, '/api/letter': letters, '/api/talk': talk, '/api/try': attempt, **({'/api/helper': helper, '/api/helped': helped} if ASK else {})}
 
 class Handler(http.server.BaseHTTPRequestHandler):
     timeout = 30
@@ -394,7 +465,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path not in POST: return self.send(404, dict(error='沒有這一頁'))
         try:
             n = int(self.headers.get('Content-Length') or 0)
-            if not 0 < n <= 20000 or 'application/json' not in (self.headers.get('Content-Type') or ''): raise ValueError
+            if not 0 < n <= 40000 or 'application/json' not in (self.headers.get('Content-Type') or ''): raise ValueError
             d = json.loads(self.rfile.read(n))
             if not isinstance(d, dict): raise ValueError
         except (ValueError, RecursionError): return self.send(400, dict(error='資料的格式不對', field=''))

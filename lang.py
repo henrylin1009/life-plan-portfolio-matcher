@@ -58,4 +58,18 @@ def whole(t):
     if (m := re.fullmatch('(.+)（(.+)）', b)): return a+en(m[1])+' ('+low(en(m[2]))+')'+c
     MISS.add(b); return a+re.sub(r'-?[\d,.]*\d ?(?:萬元?|元)', lambda m: money(m[0]), b)+c
 def deep(v): return {en(k): deep(x) for k, x in v.items()} if isinstance(v, dict) else [deep(x) for x in v] if isinstance(v, (list, tuple)) else en(v)
+# The Chinese page speaks of Taiwan dollars: every amount ten times as large, see lang.js. The program counts as before. Only what goes to the AI is turned here, because its words come onto the page as they are
+TWD = 10; DONE = '\u2060'; AMT = re.compile(r'(?<![\d,.])(\d[\d,]*(?:\.\d+)?)( ?)(萬元?|元)'); FEW = re.compile(r'(?<!\d)(?:1|100) 元')
+def _num(v, d): t = f'{v:,.{d}f}'; return t.rstrip('0').rstrip('.') if d else t
+def twd(t):
+    if not isinstance(t, str) or not re.search('[萬元]', t) or FEW.search(t) and '萬' not in t: return t
+    def one(m):
+        v = float(m[1].replace(',', ''))*TWD
+        return f'{_num(v/1e4, 2)} 億{m[3][1:]}' if m[3][0] == '萬' and v >= 1e4 else f'{_num(v, 3 if m[3][0] == "萬" else 0)}{m[2]}{m[3]}'
+    return AMT.sub(one, t)
+def local(v, tongue):
+    """The data for the AI, in the words and the money of the page. tongue None: left as it is, for data that is turned later."""
+    if tongue is None: return v
+    if tongue == 'en': return deep(v)
+    return {twd(k): local(x, tongue) for k, x in v.items()} if isinstance(v, dict) else [local(x, tongue) for x in v] if isinstance(v, (list, tuple)) else twd(v)
 def of(d): return 'en' if isinstance(d, dict) and d.get('lang') == 'en' else 'zh'
