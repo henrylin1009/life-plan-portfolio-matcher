@@ -57,7 +57,7 @@ def rows(age, end, income, living, blocks, grow=2.1, stop=None):
     bought = {}                                                  # wishes that start with a sum: id -> its need
     for b in live:
         name, cut = b['name'], [p for p in pieces(b) if line(p, age, end)]
-        if b['dir'] == 'in': ins += [line(p, age, end, kind=name) for p in cut]; continue
+        if b['dir'] == 'in': ins += [line(p, age, end, kind=name, extra=True) for p in cut]; continue
         if b.get('must'):
             for p in cut:
                 r = line(p, age, end, kind=name, extra=True)

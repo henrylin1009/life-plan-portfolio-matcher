@@ -1,16 +1,11 @@
 # Every sentence of the page and the program: Chinese || English. {$} = an amount, {n} = a number, {x} = anything, looked up again. word(s) = plural when needed.
 # ---- start and frame
-看看有什麼投資適合你 || See which investments fit you
 拖幾題，疊一疊積木，選幾次。大概 5 分鐘。 || Drag a few sliders, stack some blocks, pick a few times. About 5 minutes.
-看範例：小華 || Example: Alex
-看範例：小安（要買房） || Example: Sam (buys a home)
 最後你會拿到一個組合，還有為什麼是它。 || At the end you get one portfolio, and why it is the one.
 例子。你的會照你的情況算。 || Just an example. Yours is worked out for you.
 開始 || Start
 返回 || Back
-認識你 || You
 適合你的 || Fits
-挑和比 || Compare
 結論 || Result
 這是示範，不是投資建議。 || This is a demo, not investment advice.
 測試版。不要填真實資料，也不會保存。 || Test version. Do not enter real details. Nothing is saved.
@@ -24,12 +19,10 @@
 再試一次 || Try again
 關掉 || Close
 好 || OK
-取消 || Cancel
 今天 || Today
 # ---- six questions
 你幾歲？ || How old are you?
 有多少錢可以投資？ || Money to invest?
-每個月拿到多少、花多少？ || What comes in and goes out each month?
 收入以後會變嗎？ || Will your pay change later?
 以後會開始有收入嗎？ || Will you start earning later?
 你已經退休了嗎？ || Have you already retired?
@@ -43,7 +36,6 @@
 回到積木 || Back to my plan
 年紀 || Age
 可以投資的錢 || Money to invest
-每月拿到，花掉 || Take-home pay, spending
 以後的收入 || Pay later on
 退休，退休後每月有 || Retirement, monthly income after
 大筆花費 || Big expenses
@@ -54,15 +46,12 @@
 會 || Yes
 不太會變 || Not really
 不會有 || No
-已經退休 || Already retired
 已經退休了 || Yes, retired
 還沒 || Not yet
 沒有 || None
-幾歲開始 || Starting at age
 每月拿到手 || Take-home pay each month
 幾歲退休 || Retire at
 退休後每月有多少，像政府和公司的退休金。不知道就先不動 || Monthly income after that, like government and work pensions. Not sure? Leave it
-幾歲 || At age
 房價 || Home price
 每月花多少 || Cost each month
 花多少 || Cost
@@ -71,18 +60,13 @@
 自己加 || Add your own
 ＋ 自己加 || + Add your own
 ＋ {x} || + {x}
-叫什麼 || Name
-例如：婚禮，不填也行 || e.g. Wedding (optional)
 一次付完 || Pay once
 每個月付 || Pay monthly
 減少 || Less
 增加 || More
 {n} 歲 || Age {n}
-{n} 年 || {n} year(s)
-{n} 歲起 {x} || {x} from age {n}
 {n} 歲，{$}/mo || Age {n}, {$}/mo
 {x}，{n} 歲，每月 {$}/mo || {x}, age {n}, {$}/mo
-{x}，{n} 歲，每月 {$} || {x}, age {n}, {$}/mo
 {x}，{n} 歲，{$} || {x}, age {n}, {$}
 買房 || Home
 小孩 || Kids
@@ -101,48 +85,33 @@
 拖積木或線來改。線上按兩下多一個點，點上按兩下拿掉。都是今天的錢。 || Drag a block or a line to change it. Double-tap a line to add a point, double-tap a point to remove it. All in today's dollars.
 回去改答案 || Change answers
 對，下一步 || Yes, next
-這些你沒拖，是我先猜的：{x} || We guessed these for you: {x}
-年紀 {n} 歲 || age {n}
-可以投資的錢 {$} || {$} to invest
-收入 {$} || pay {$}/mo
-花費 {$} || spending {$}/mo
 收入 {n} 歲開始變 || pay changes at {n}
 以後的收入 {$} || later pay {$}/mo
-{n} 歲退休 || retire at {n}
-退休後每月 {$} || {$}/mo after retiring
-{x} {n} 歲 || {x} at {n}
 {x}每月 {$} || {x} {$}/mo
 房價 {$} || home price {$}
+多 {$} || {$} more
+少 {$} || {$} less
 {x} {$} || {x} {$}
 {x} {n} 年 || {x} for {n} year(s)
 房租 {$} || rent {$}/mo
 正在算…… || Working it out...
-照這樣走，不投資也夠用。最少是 {n} 歲，還有 {$}。下一頁試運氣。 || If all goes like this, it is enough without investing. Lowest at age {n}: {$}. Next, we try different luck.
 不投資的話，{n} 歲{x}要一次付 {$1}，那時只有 {$2}。 || Without investing: {x} at age {n} takes {$1} at once, and you would have only {$2}.
 不投資的話，{n} 歲錢會用完，最多差 {$}。 || Without investing, money runs out at age {n}. Up to {$} short.
 先假設的：{x}。拖一下就是你的。 || Assumed: {x}. Drag it to make it yours.
 退休後收入 {$} || {$}/mo after retiring
 最後想留 {$}，也會算進去。 || Leaving {$} at the end is counted too.
-這張圖怎麼看 || How to read this
-下面的存款先當錢放著不投資，也沒有利息，物價每年漲 2.1%。投資以後夠不夠，按下一步會幫你試。 || The savings below assume the money just sits there with no interest, while prices rise 2.1% a year. Press Next to see if investing is enough.
 一定要的，錢不夠付就不算適合。想要的，只告訴你有多少機會做到。 || Must-haves: a portfolio only fits if it can pay them. Nice-to-haves: we just tell you the odds.
 每月賺（線） || Money in (line)
 每月花（積木） || Money out (blocks)
 斜線是不夠 || Striped: short
 存款剩多少 || Money left
 不投資、只放著 || not invested
-生活費 || Living costs
-收入 || Pay
-加一塊 || Add
 ＋ 加一塊 || + Add
 填金額 || add amount
 {n} 歲，{x} || Age {n}, {x}
-{x}一次付 {$} || {x}: {$} at once
 {x}一次拿 {$} || {x}: {$} at once
 差 {$} || {$} short
 算到 {n} 歲 || To age {n}
-‹ {n} 退休 › || ‹ Retire {n} ›
-算到 {n} 歲，按了可以改 || Plan runs to age {n}. Press to change
 幾歲退休，左右拖 || Retirement age, drag left or right
 {x}，{n} 歲，每月 {$} 元 || {x}, age {n}, {$} a month
 {x}，從 {n} 歲 || {x}, from age {n}
@@ -162,14 +131,10 @@
 退休 || Retire
 退休 {n} 歲 || Age {n}
 房價 {$} || home price {$}
-一次付 {$} || once {$}
-一次拿 {$} || once {$}
 每月 {$} || {$}/mo
 每月 {$1} 到 {$2} || {$1} to {$2}/mo
 拿掉 || Remove
-更多設定 || More
 退一步 || Undo
-重來 || Reset
 叫什麼（{x}） || Name
 從幾歲（歲） || From age
 到幾歲（歲） || To age
@@ -208,7 +173,6 @@
 算回來 || Count it again
 先不算 || Leave it out for now
 要加什麼？一句講完也可以。 || What do you want to add? One sentence is fine.
-例如：32 到 52 歲養小孩每月 1000 || e.g. Kids from age 32 to 52, $1,000 a month
 {x}，怎麼付？ || {x}: how is it paid?
 房價大概多少？ || About what price?
 {x}，一次付多少？ || {x}: how much at once?
@@ -228,11 +192,7 @@
 這是收入 || It is income
 一年 || A year
 一個月 || A month
-在聽…… || Listening...
-圖上最多放 8 塊，先拿掉一塊再加。 || The plan holds 8 blocks at most. Remove one first.
 打數字就好。 || Just type a number.
-請打 {n1} 到 {n2} 之間的年紀。 || Type an age from {n1} to {n2}.
-要比 {n} 歲大。 || It must be above age {n}.
 現在 AI 沒辦法回答，一題一題填也可以。 || The AI can't answer right now. You can fill it in step by step.
 算到幾歲，請填 {n1} 到 {n2}。 || The plan can end at age {n1} to {n2}.
 先填要拿來投資的錢。 || First enter the money you want to invest.
@@ -241,12 +201,10 @@
 # ---- what fits
 正在試每一種組合 || Trying every portfolio
 每一種都拿 2,000 種未來試一次。 || Each one is tested in 2,000 possible futures.
-大概幾秒。 || This takes a few seconds.
 {n} 種組合，都適合你 || All {n} portfolios fit you
 {n1} 種組合裡，有 {n2} 種適合你 || {n2} of {n1} portfolios fit you
 照現在的樣子，錢會不夠用 || As it stands, the money won't last
 算到一半出了問題，回去再按一次。 || Something went wrong halfway. Go back and press it again.
-不是你選錯組合，是花的比進來的多太多。先調一調，再往下看。 || No portfolio can fix this: far more goes out than comes in. Change the plan a little first.
 適合的意思：{n1} 種未來裡，至少 {n2} 種，一定要付的錢都付得出來。 || Fits means: in at least {n2} of {n1} futures, everything you must pay gets paid.
 你沒有一定要付的錢，所以每一種都可以選。 || There is nothing you must pay, so you can pick any of them.
 一點代表約 {n} 種。 || Each dot is about {n} portfolios.
@@ -255,16 +213,12 @@
 一點代表約 {n} 種。上面比較穩，下面比較衝。實心是適合你的。 || Each dot is about {n} portfolios. Steadier at the top, bolder at the bottom. Solid ones fit you.
 最好的一種，100 種未來裡只有 {n} 種夠用。 || Even the best one lasts in only {n} of 100 futures.
 最好的一種，100 種未來裡不到 1 種夠用。 || Even the best one lasts in fewer than 1 of 100 futures.
-只改一樣的話，要這麼多： || If you change just one thing, it takes this much:
 · {x} || · {x}
-可以試試：晚幾年停、大事晚一點、每月少花一點。 || You could try: retire later, push big expenses back, or spend a little less each month.
 只放現金會不夠用，所以要投資才夠。 || Cash alone would not last, so you need to invest.
-要是{x}，就沒有一種夠穩。 || If {x}, no portfolio is safe enough.
 報酬每年少 {n}% || returns are {n}% lower a year
 錢要多用 {n} 年 || the money has to last {n} years longer
 物價每年漲 {n}% || prices rise {n}% a year
 或{x} || or {x}
-{x}（錢不夠時可以不做）沒有算進來，最後會告訴你有多少機會。 || {x} (OK to skip if money is short): not counted here. You will see the odds at the end.
 回去調一調 || Go back and adjust
 先挑一個 || Pick one first
 接著剛才的 || Carry on
@@ -279,15 +233,11 @@
 買便宜一點，{$}以內（今天的價錢） || Something cheaper, up to {$} (today's price)
 每月多存 {$}，存到第 {n1} 年（{n2} 歲） || Save {$}/mo more until age {n2}
 # ---- pick
-先憑感覺挑一個 || Pick one by feel
-拖拖看，不用想太久，等下會再幫你比。 || Drag and see. Don't think too long, we compare next.
 以後可能的範圍 || Where your money could end up
 穩 || Steadier
 衝 || Bolder
-穩到衝 || Steadier to bolder
 配息少 || Low dividends
 多 || High
-配息少到多 || Low to high dividends
 {x}一般有 {$1}，運氣差 {$2}。 || {x}: typically {$1}, with bad luck {$2}.
 {x}，一般有 {$} || {x}: typically {$}
 碰上壞的一年會跌 {$}，{x}。 || A bad year takes {$}, {x}.
@@ -299,7 +249,6 @@
 都是今天的錢，看 {n1} 歲的時候。 || All in today's dollars, at age {n1}.
 {x1}和{x2} || {x1} and {x2}
 房租和大事 || rent and big expenses
-大事 || big expenses
 幾乎沒有 || almost nothing
 不到 {n} 個月的生活費 || under {n} month(s) of living costs
 約 {n} 個月的生活費 || about {n} month(s) of living costs
@@ -315,21 +264,12 @@
 一般 || Typical
 看哪一段時間 || Which stretch of time
 這些線是什麼意思 || What these lines mean
-我們模擬 2,000 種未來，每條線都是裡面真的一種。 || We simulate 2,000 futures. Each line is one of them.
 運氣差：100 次裡約 10 次比這更差。 || Bad luck: about 10 of 100 end worse than this.
 普通：剛好在中間。 || Typical: right in the middle.
 運氣好：100 次裡約 10 次比這更好。 || Good luck: about 10 of 100 end better than this.
-每一筆要花的錢都已經扣掉了。線沒碰到 0，就是夠用。 || Everything you have to pay is already taken out. If a line never touches 0, the money lasts.
-穩一點 || Steadier
-衝一點 || Bolder
-配息多一點 || More dividends
-配息少一點 || Fewer dividends
-選{x} || Pick {x}
 每年配息和利息約 {n}%，現在約 {$} || Dividends and interest about {n}% a year, now about {$}
 前 {n} 年 || First {n} years
-{x}前後 || Around {x}
 {n} 年後 || In {n} years
-到 {n} 歲 || To age {n}
 到第 {n} 年 || To year {n}
 第 {n} 年 || Year {n}
 跌的時候，受得了嗎？ || When it falls, can you take it?
@@ -337,20 +277,13 @@
 {n} 年後，大約有多少？ || In {n} years, about how much?
 老了以後，夠用嗎？ || Will it last when you are old?
 一直到最後，夠用嗎？ || Will it last to the end?
-兩邊都從 {$} 元開始，看前 {n} 年變成多少。先不算你存進去的錢，才看得出投資本身的起伏。跌掉一成，是從最高的時候算起。 || Both start at $100, over the first {n} years. Money you add is left out, so you see the investment's own ups and downs. A fall of a tenth is counted from the highest point.
-縱軸是你的總資產，今天的錢。從今天畫到 {n} 歲。 || The height is all your money, in today's dollars, from today to age {n}.
-縱軸是你的總資產，今天的錢。從今天畫到 {n} 歲，中間的直線是退休。運氣的好壞用最後剩多少來排。 || The height is all your money, in today's dollars, from today to age {n}. The upright line is retirement. Luck is ranked by what is left at the end.
-縱軸是你的總資產，今天的錢。從今天畫到 {n} 歲，看得到付完{x}以後的樣子。小圓點是剛付完，運氣差還剩多少。 || The height is all your money, in today's dollars, from today to age {n}, so you can see what comes after {x}. The small dot is what is left with bad luck right after paying.
 左邊是起伏比較小的那個。AI 的話由 Google 的 Gemini 寫，數字是這裡算的。這是示範，不是投資建議。 || The left one has the smaller ups and downs. Google's Gemini writes the AI text, the numbers are worked out here. This is a demo, not investment advice.
-100 次裡，會跌掉一成以上 || Falls a tenth or more, out of 100
 不到 {n} 次 || under {n} time(s)
 約 {n} 次 || about {n} time(s)
 付完{x}，運氣差還剩約 || Left after {x}, bad luck
 {n} 歲時，運氣差大約有 || At age {n}, bad luck
 {n} 歲時，運氣差還剩約 || Left at age {n}, bad luck
-運氣差，錢到 || With bad luck, money lasts to
 就用完了 || then it runs out
-{n} 歲用完 || Gone at {n}
 第 {n} 年用完 || Gone in year {n}
 每年花多少 || Yearly spending
 錢剩多少 || Money left
@@ -359,14 +292,10 @@
 {n} {x}（想要） || {n} {x} (nice to have)
 {n} {x} || {n} {x}
 {n} {x} {$} || {n} {x} {$}
-{n} 退休 || {n} retire
-{x1}，{x2}的走勢 || {x1}, {x2}
 AI 幫你比 || AI compares for you
 正在寫…… || Writing...
 今天的 AI 用完了，先看圖就好。 || The AI is used up for today. The charts still tell you everything.
 現在 AI 沒辦法比，先看圖就好。 || The AI can't compare right now. The charts still tell you everything.
-差不多，選不出來 || About the same
-看過了。要維持原來的選擇嗎？ || Now you have seen it. Keep your choice?
 看一下 || Take a look
 就這樣 || Keep it
 改選另一張 || Pick the other one
@@ -386,7 +315,6 @@ AI 幫你比 || AI compares for you
 比較衝的那邊 || the bolder side
 配息比較多的那邊 || the side with more dividends
 配息比較少的那邊 || the side with fewer dividends
-想讓{x}更有機會嗎？ || Want better odds for {x}?
 {x1}，兩個組合的機會差比較多。 || {x1}: the odds of the two portfolios differ more here.
 {x}後也夠用的機會 {x2} || Odds it still lasts after {x}: {x2}
 {x}後也夠用的機會 {n}% || Odds it still lasts after {x}: {n}%
@@ -425,9 +353,7 @@ AI 幫你比 || AI compares for you
 10 萬大約剩 || $100,000 becomes about
 10 萬會剩 || $100,000 becomes
 萬 || 
-先猜猜看，拖到你覺得的地方。 || Take a guess first. Drag to where you think it lands.
 你猜剩多少萬 || Your guess of what is left
-揭曉 || Show me
 可以接受 || I can take it
 有點太顛 || A bit too bumpy
 這個組合，壞的一年也幾乎不會跌。 || This portfolio hardly falls, even in a bad year.
@@ -446,7 +372,6 @@ AI 說給你聽 || The AI explains
 今天的 AI 用完了，上面是模型算的。 || The AI is used up for today. The part above comes from the model.
 現在 AI 沒辦法寫，上面是模型算的。 || The AI can't write right now. The part above comes from the model.
 我想再比一題 || Compare more
-我知道了，看結論 || Show result
 有 {n}% 放在{x}的股票。 || {n}% is in {x} stocks.
 有 {n}% 放在{x}的股票，配息股也算。 || {n}% is in {x} stocks, dividend stocks included.
 現在大約是 {$} || that is about {$} now
@@ -462,7 +387,6 @@ AI 說給你聽 || The AI explains
 多領的配息，是用以後的成長換的。 || The extra dividends cost you later growth.
 配息和利息一年 {n}%。 || Dividends and interest: {n}% a year.
 {x}一般會有 {$1}，起伏差不多但配息少一點的，會有 {$2}。 || {x}: typically {$1}. One with similar ups and downs but fewer dividends has {$2}.
-如果會不夠，多半是 {n} 歲前後。 || If money runs short, it is mostly around age {n}.
 如果會不夠，多半是 {n} 歲{x}的時候。 || If money runs short, it is mostly at age {n}, with {x}.
 有些未來裡，錢會不夠。 || In some futures the money runs short.
 {n1} 次裡不到 {n2} 次，一定要付的錢會付不出來，最早是 {n3} 歲。 || Under {n2} time in {n1}, something you must pay can't be paid. The earliest is age {n3}.
@@ -472,11 +396,8 @@ AI 說給你聽 || The AI explains
 {n1} 年裡大約 {n2} 次，{$1}會剩 {$2}。 || About {n2} time(s) in {n1} years, {$1} becomes {$2}.
 # ---- result
 你是這樣的人 || This is you
-AI 看完你說的和選的 || The AI on what you entered and picked
 你沒有比，所以照你的情況選。 || You did not compare, so this follows your plan.
-不像我，再比一題 || Not me, one more
 下一張 || Next
-你的組合 || Your portfolio
 一年配息和利息約 {$}（{x}時），{x2}。 || Dividends and interest about {$} a year ({x}), {x2}.
 一年配息和利息約 {$}（{x}時）。 || Dividends and interest about {$} a year ({x}).
 壞的一年跌 {$}，{x}。 || A bad year takes {$}, {x}.
@@ -522,14 +443,10 @@ AI 看完你說的和選的 || The AI on what you entered and picked
 {n} 歲一般 {$1}，運氣差 {$2}。 || At age {n}: typically {$1}, bad luck {$2}.
 壞年跌 {$1}，一年配息和利息 {$2}。 || A bad year takes {$1}. Dividends and interest {$2} a year.
 這兩個很接近 || These two are very close
-你的 2,000 種人生 || Your 2,000 lives
-從今天到 {n} 歲，都是今天的錢。 || From today to age {n}, in today's dollars.
-{n} 歲，運氣差 || Age {n}, bad luck
 {n} 歲，普通 || Age {n}, typical
 {n} 歲，運氣好 || Age {n}, good luck
 想要的「{x1}」沒有算在線裡。 || The nice-to-have "{x1}" is not in the lines.
 {x}付得出來，而且後面也夠用：{x2}。 || Odds you can pay it at {x} and still have enough later: {x2}.
-想更有把握，只要做一樣：{x}。 || For better odds, do just one of these: {x}.
 100 種裡全部都夠 || all 100 futures
 100 種裡有 {n} 種 || {n} in 100
 100 種裡不到 {n} 種 || under {n} in 100
@@ -547,8 +464,6 @@ AI 看完你說的和選的 || The AI on what you entered and picked
 這幾件事，單獨改一件幫助都不大。 || Changing just one of these does not help much.
 最有用的一件：{x}。 || What helps most: {x}.
 每月少花 {$} || spend {$} less a month
-晚 {n} 年退休 || retire {n} year(s) later
-早 {n} 年退休 || retire {n} year(s) earlier
 {x}晚 {n} 年 || {x} {n} year(s) later
 {n} 次裡付不出來的，會從{x1}變成{x2}。 || Times it can't be paid, out of {n}: from {x1} to {x2}.
 也試過{x}，沒有這麼有用。 || We also tried: {x}. Less useful.
@@ -586,7 +501,6 @@ AI 看完你說的和選的 || The AI on what you entered and picked
 今天的 AI 用完了，明天再來。 || The AI is used up for today. Come back tomorrow.
 AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer right now. Below is what the model worked out.
 現在 AI 沒辦法回答，等一下再試一次。 || The AI can't answer right now. Try again in a moment.
-重新算過：{x} || Worked out again: {x}
 原來 {x} || was {x}
 左邊 || Left
 右邊 || Right
@@ -594,7 +508,6 @@ AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer
 {x}時一般還有 || Typically left at {x}
 {x}時運氣差還有 || Left at {x}, bad luck
 {x}起 {n} 年沒有收入 || no income for {n} year(s) from {x}
-現在 || now
 {x}突然要付 {$} || a sudden {$} at {x}
 生活費每月多花 {$} || spend {$} more a month
 生活費每月少花 {$} || spend {$} less a month
@@ -609,19 +522,13 @@ AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer
 這一題已經過了 || This question has moved on.
 # ---- only for the AI: the names of the facts it gets
 問題 || question
-客戶紀錄 || client record
-客戶填的 || from the client
 客戶的情況（今天的錢） || the client's plan (today's dollars)
-客戶在聊天說過的話（原文） || words of the client
-一開始憑感覺挑的 || first pick by feel
 學到的 || what was learned
-可以舉的例子 || an example to mention
 問過的 || asked back
 客戶回答 || the client answered
 就這樣，不改 || kept it
 還沒回答 || not answered yet
 每一題 || every comparison
-題 || number
 答案 || answer
 打開看過的頁 || pages opened
 中間那段 || the middle page
@@ -631,15 +538,7 @@ AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer
 停止工作 || stops working
 大事和其他 || big things and other
 {n} 歲每月 {$} || {$}/mo at age {n}
-{x}（要付）：{n} 歲先付 {$1}，之後每月 {$2}，到 {n2} 歲 || {x} (to be paid): {$1} at age {n}, then {$2}/mo until age {n2}
-{x}（錢不夠時可以不做，錢夠不夠的計算沒有算進去）：{n} 歲先付 {$1}，之後每月 {$2}，到 {n2} 歲 || {x} (OK to skip if money is short, not counted in the safety check): {$1} at age {n}, then {$2}/mo until age {n2}
-{x}（要付）：{n} 歲一次 {$} || {x} (to be paid): {$} once at age {n}
-{x}（錢不夠時可以不做，錢夠不夠的計算沒有算進去）：{n} 歲一次 {$} || {x} (OK to skip if money is short, not counted in the safety check): {$} once at age {n}
-{x}（要付）：{n1} 歲到 {n2} 歲，每月 {$} || {x} (to be paid): {$}/mo from age {n1} to {n2}
-{x}（錢不夠時可以不做，錢夠不夠的計算沒有算進去）：{n1} 歲到 {n2} 歲，每月 {$} || {x} (OK to skip if money is short, not counted in the safety check): {$}/mo from age {n1} to {n2}
-{x}（收入）：{n1} 歲到 {n2} 歲，每月 {$} || {x} (income): {$}/mo from age {n1} to {n2}
 {n} 歲，要付 || age {n}, to be paid
-{n} 歲，錢不夠時可以不做，這裡的數字沒有算進去 || age {n}, OK to skip if money is short, not counted in these numbers
 內容 || holds
 名稱 || name
 每年起伏 || yearly ups and downs
@@ -647,15 +546,11 @@ AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer
 壞的一年 || a bad year
 {$1}大約剩 {$2} || {$1} becomes about {$2}
 現在有 || money now
-組合 || portfolio
 這個組合 || this portfolio
 兩個組合 || the two portfolios
 每一頁 || pages
 頁 || page
-看左邊的理由 || reason to look at the left
-看右邊的理由 || reason to look at the right
 也{x} || and {x}
-不想常常看到錢變少 || you don't want to see your money shrink often
 短期的漲跌沒關係，想要運氣好時多漲一點 || short-term swings are fine and you want more when luck is good
 希望運氣差的時候，{x}也多剩一點 || you want more left {x} even with bad luck
 希望一般情況下，{x}手上多留一點 || you want more in hand {x} in the typical case
@@ -664,7 +559,6 @@ AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer
 想要每年多領一點配息 || you want more dividends each year
 喜歡路上平穩一點 || you like a smoother road
 可以接受起伏大一點，想要運氣好時漲多一點 || bigger swings are fine and you want more when luck is good
-100 次裡會跌掉一成以上 || falls a tenth or more, out of 100
 放 {$} 元，運氣差變成 || $100 with bad luck becomes
 普通變成 || typically becomes
 運氣好變成 || with good luck becomes
@@ -677,14 +571,11 @@ AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer
 {n} 歲時，運氣差剩 || left at age {n}, bad luck
 {n} 歲時 || at age {n}
 100 次裡，付{x}的時候錢不夠 || short when paying for {x}, out of 100
-運氣差，錢到這時用完 || with bad luck the money runs out at
 {n} 歲退休時，運氣差有 || at retirement (age {n}), bad luck
-退休時普通有 || at retirement, typical
 情況 || case
 一般情況 || typical case
 運氣差的話 || with bad luck
 時間 || when
-沒看的頁 || page not looked at
 有一頁沒看 || page not opened
 前後不一樣 || does not fit
 前面看起來 || so far the client
@@ -692,7 +583,6 @@ AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer
 如果客戶選 || if the client picks
 客戶選的那邊大約有 || about this much on the picked side
 另一邊大約有 || about this much on the other side
-原話 || quote
 你比較想要路上平穩 || you prefer a smooth road
 你比較能接受上上下下 || you can live with ups and downs
 你想多領一點配息 || you like getting more dividends
@@ -701,7 +591,6 @@ AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer
 你覺得有一點配息就好 || you are happy with a few dividends
 弱點 || Weak spot
 一句話 || in one line
-說明 || explained
 最大的弱點 || the weakest spot
 太集中在一個地方 || too much in one place
 放在{x}股票的比例 || share in {x} stocks
@@ -795,11 +684,9 @@ AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer
 付完買房，運氣差還剩約 || Left after buying a home, bad luck
 付完買房 || after buying a home
 付完買房， || after buying a home,
-買房前後 || Around the purchase
 買房那年花 {$} || Home: {$} that year
 買房的時間或價錢變了 || the timing or price of the home changes
 你的回答 || Your answer
-送出 || Send
 AI 說 || The AI says
 問一下 || Ask
 幾乎不跌 || hardly falls
@@ -828,7 +715,7 @@ AI 說 || The AI says
 突然要付的錢 || Sudden cost
 {x}一般有 || Typical at {x}
 {x}運氣差有 || Bad luck at {x}
-{x}（可以不做）付得出來，後面也夠用 || {x} (OK to skip): paid, and enough later
+{x}（目標）付得出來，後面也夠用 || {x} (OK to skip): paid, and enough later
 {x}晚兩年呢？ || {x} two years later?
 每月少花 200 呢？ || Spend $200 less a month?
 早兩年退休呢？ || Retire two years earlier?
@@ -849,7 +736,6 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 這個組合就不夠穩了，會換成另一個組合。 || This portfolio is no longer safe enough. Another one would be chosen.
 改了以後，照你的喜好會換成另一個組合。 || With this change, your picks would lead to another portfolio.
 這個要問顧問。這裡只會算你的計畫改了以後，錢夠不夠用。 || That one is for an adviser. Here we only work out whether the money lasts when your plan changes.
-我沒聽懂。可以說改哪一件事，例如「{x}」 || I did not get that. Say what to change, for example "{x}"
 這裡只能回答你這個計畫的事。 || I can only answer about this plan.
 這個數字太大或太小，沒辦法重算。 || That number is too big or too small to work out.
 改到那個年紀，就不在這個計畫裡了。 || That age is outside this plan.
@@ -874,11 +760,8 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 比了 {n} 題。 || {n} comparison(s).
 你放棄 || You gave up
 你換到 || You got
-{n} 歲多 {$} || {$} more at age {n}
 最後多 {$} || {$} more at the end
-運氣差時，{n} 歲多 {$} || {$} more at age {n} with bad luck
 運氣差時，最後多 {$} || {$} more at the end with bad luck
-{n} 歲一般有 || Typical at age {n}
 {n} 歲運氣差有 || Bad luck at age {n}
 壞的一年少跌 {$} || {$} less lost in a bad year
 每年多領 {$} || {$} more paid out a year
@@ -900,7 +783,6 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 對，這是我 || That's me
 下一步 || Next
 所以這是你的組合：{x}。 || So this is your portfolio: {x}.
-最上面也有實心的：全部放現金會不夠，但那只是那幾點裡的 1 種。 || Some of the top ones are solid too: all cash is not enough, but it is only 1 of the portfolios in those dots.
 20 次有 1 次會跌 {n}% 左右，哪一年都可能。 || 1 time in 20 it falls about {n}%, and it can happen in any year.
 要付的錢變多 || more has to be paid
 要付的錢變少 || less has to be paid
@@ -932,7 +814,6 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 我的報告 || My report
 給顧問的報告 || Adviser report
 正在整理…… || Putting it together...
-這是試算，不是投資建議，要由持牌顧問確認。 || This is a trial calculation, not investment advice. A licensed adviser should confirm it.
 壞年大約不會虧，一年配息和利息 {$}。 || A bad year loses about nothing. Dividends and interest {$} a year.
 碰上壞的一年，大約不會虧。 || A bad year loses about nothing.
 壞的一年大約不會虧。 || A bad year loses about nothing.
@@ -941,24 +822,17 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 想要的「{x}」沒有算進去。所以房租算成一直付下去。 || Not counted, because it is nice to have: {x}. So the rent is counted all the way.
 所以房租算成一直付下去。 || So the rent is counted all the way.
 錢夠用嗎？ || Is there enough money?
-比放現金好嗎？ || Is it better than cash?
 100 種未來裡，你有 {n} 種都夠用 || In {n} of 100 futures, you have enough
 夠用的意思：一定要付的錢，每個月都付得出來。 || Enough means every must-pay bill gets paid, every month.
 這是你選得最清楚的一次。 || This was your clearest choice.
 每 100 元，這樣放 || How each $100 is split
 {x} {n} 元 || ${n} {x}
 路上會遇到什麼 || What comes along the way
-錢不夠時可以不做，沒有算進去。 || OK to skip if money is short. Not counted.
 先付 {$1}，之後每月 {$2}。 || {$1} up front, then {$2} a month.
 一次 {$}。 || {$}, once.
 每月 {$}，到 {n} 歲。 || {$} a month, until age {n}.
 薪水停了。 || The pay stops.
-{n} 歲起，每月要從存款拿 {$}。 || From age {n}, {$} a month has to come out of savings.
-現在起，每月要從存款拿 {$}。 || From now on, {$} a month has to come out of savings.
-{n} 歲起，每月的收入夠付一定要付的錢。 || From age {n}, income covers the must-pay bills.
-現在起，每月的收入夠付一定要付的錢。 || From now on, income covers the must-pay bills.
 最常不夠的時候：{x}。 || Money most often runs short at: {x}.
-很少不夠。真的不夠的話，多半是 {x}。 || It rarely runs short. If it does, mostly at: {x}.
 跌的時候 || When it falls
 壞的一年，10 萬大約剩 {$}。 || In a bad year, $100,000 becomes about {$}.
 跌的時候先不要賣，才等得到漲回來。 || Don't sell when it falls, or you miss the way back up.
@@ -1002,7 +876,6 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 全部放現金，夠用的未來 || futures with enough, all in cash
 比全放現金多的未來 || futures that beat all cash
 一定要付的錢 || must-pay bills
-很少不夠，多半在這時候 || rarely short, mostly here
 最常不夠的時候 || most often short here
 會不夠的時候 || times it runs short
 特別影響結果的數字，差一成都還夠用 || numbers that change the result: a tenth off is still fine
@@ -1017,10 +890,7 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 每月剩多少，每年一條 || What is left each month, one bar a year
 上面是每月剩下的，下面是每月不夠、要從存款拿的。只算一定要付的。 || Above the line: left over each month. Below: missing each month, taken from savings. Must-pay bills only.
 每個數字，是客戶填的還是先猜的 || Each number: from the client, or our guess
-先猜的 || our guess
-改過的答案 || Changed answers
 不算進去 || Left out
-{n} 歲，{$}，錢不夠時可以不做 || Age {n}, {$}, OK to skip if money is short
 退休後每月的收入 || Monthly income in retirement
 退休後每月的花費 || Monthly spending in retirement
 退休後每月的生活費 || Monthly living costs in retirement
@@ -1036,10 +906,8 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 2 在意什麼 || 2 What matters to them
 壞的一年，客戶先猜 10 萬剩 {$1}，算出來是 {$2}。 || The client guessed $100,000 becomes {$1} in a bad year. The model says {$2}.
 客戶想得比較糟。 || The client expected worse.
-客戶想得太輕鬆，要再說一次。 || The client expects too little. Explain it again.
 猜得很接近。 || A close guess.
 每一題選了什麼 || Every question and answer
-有 {n} 題說差不多。 || Said about the same {n} time(s).
 第 {n} 題 || Question {n}
 放棄：{x} || Gave up: {x}
 換到：{x} || Got: {x}
@@ -1059,7 +927,6 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 10 年後的收入，這個數字準嗎？ || Pay in 10 years: is this number right?
 {x}，這個數字準嗎？ || {x}: is this number right?
 {x}的時間和價錢，還是一樣嗎？ || {x}: are the date and price still the same?
-每月的收入和花費，還是一樣嗎？ || Are the monthly pay and spending still the same?
 現在是先猜的：{x}。 || This is only our guess: {x}.
 現在是先猜的。 || This is only our guess.
 現在是 {n} 歲，{x}。 || The plan says age {n}: {x}.
@@ -1070,15 +937,11 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 現在用的是哪一種帳戶？ || Which type of account is it?
 TFSA、RRSP 還是一般帳戶。稅沒有算進去。 || TFSA, RRSP or a regular account. Tax is not counted.
 4 可以怎麼改 || 4 What could change
-100 次裡，付不出一定要付的錢有幾次： || Times out of 100 that a must-pay bill can't be paid:
 現在這樣 || As it is now
 0 次 || 0 times
 沒有試到能改的地方。 || Found nothing to change.
 沒有一定要付的錢，所以不用改。 || Nothing must be paid, so nothing needs to change.
 5 為什麼是這個組合 || 5 Why this portfolio
-願意 || Willing
-需要 || Needs
-撐得住 || Can carry
 沒有一定要付的錢，所以不投資也可以。 || Nothing must be paid, so not investing is fine too.
 全部放現金也夠用，不一定要投資。 || All cash is enough too. Investing is not a must.
 股票至少要 {n}%，才夠用。 || At least {n}% stocks to have enough.
@@ -1088,9 +951,7 @@ TFSA、RRSP 還是一般帳戶。稅沒有算進去。 || TFSA, RRSP or a regula
 這個組合的股票是 {n}%。 || This portfolio is {n}% stocks.
 上面兩行說的是：用同樣的錢和計畫，股票放多少還夠用。 || The two lines above say how much in stocks still has enough, with the same money and plan.
 基金費用 || Fund fees
-{$1} 一年大約 {$2} || about {$2} a year on {$1}
 不含顧問的費用 || without the adviser's fee
-還有哪些可能 || What else could happen
 {n} 歲還剩多少，今天的錢 || Left at age {n}, in today's money
 數字差一點的話，都夠的機會 || Odds of having enough if a number is a bit off
 別的組合 || Other portfolios
@@ -1099,7 +960,6 @@ TFSA、RRSP 還是一般帳戶。稅沒有算進去。 || TFSA, RRSP or a regula
 用過去的市場資料，重新排出 2,000 種未來。 || Past market data is reshuffled into 2,000 futures.
 長期報酬用 2026 年 FP Canada 的準則。 || Long-run returns follow the 2026 FP Canada guidelines.
 至少 {n} 種未來要付得出一定要付的錢，才算夠用。 || At least {n} of 100 futures must cover every must-pay bill to count as enough.
-都是今天的錢，物價每年漲 2.1%。 || All in today's money. Prices rise 2.1% a year.
 基金費用算進去了。 || Fund fees are counted.
 稅、帳戶種類和顧問費用沒有。 || Tax, account type and the adviser's fee are not.
 上面的資料是我說的，沒有錯。 || The information above is what I said, and it is correct.
@@ -1110,17 +970,14 @@ TFSA、RRSP 還是一般帳戶。稅沒有算進去。 || TFSA, RRSP or a regula
 客戶一開始挑的 || Client's first pick
 先假設的：{x}。 || Assumed: {x}.
 拖一下就是你的。 || Drag it to make it yours.
-錢不夠時可以不做 || OK to skip if money is short
 一定要付 || Must have
 想要就好 || Nice to have
 還沒選要不要緊 || must or nice?
 {x}還沒選一定要付，還是想要就好。 || {x}: must have or nice to have? You have not said yet.
-先當想要，點它就能選。 || Counted as nice to have for now. Tap it to choose.
 2 題都這樣選。 || Both answers went this way.
 先付 {$1}，之後每月 {$2} || {$1} up front, then {$2} a month
 一次 {$} || {$} once
 {x}一定要付，還是想要就好 || {x}: must have or nice to have
-想好{x}一定要付，還是想要就好 || Decide if {x} is a must or nice to have
 還沒選，先當想要 || not chosen, counted as nice to have
 看結果 || See the result
 跳過 || Skip
@@ -1138,7 +995,6 @@ TFSA、RRSP 還是一般帳戶。稅沒有算進去。 || TFSA, RRSP or a regula
 還在算剩下的。 || Working out the rest.
 先不管計畫，你想要哪一種？ || Forget the plan for now. Which one do you want?
 拖拖看，挑你喜歡的就好。 || Drag and pick what you like.
-計畫撐不撐得住，等下會檢查。 || Whether your plan can carry it is checked later.
 這裡只看拿來投資的錢，放著不動，都是今天的錢。 || Only the money you invest, left alone, in today's dollars.
 最要小心什麼 || What to watch out for
 看結論 || See the result
@@ -1162,12 +1018,8 @@ TFSA、RRSP 還是一般帳戶。稅沒有算進去。 || TFSA, RRSP or a regula
 {n} 題裡 {n2} 題這樣選。 || {n2} of {n} answers went this way.
 {n} 題裡，{n2} 題選少跌，{n3} 題選多賺。 || Of {n} answers, {n2} chose falling less and {n3} chose growth.
 每一題你都說差不多。 || You said about the same every time.
-你最在意什麼？ || What matters most to you?
 快要用到這筆錢 || I need this money soon
 看到跌會睡不好 || Falls keep me up at night
-賺夠就好 || Enough is enough
-錢很久才用到 || I will not need it for long
-跌了也能等 || I can wait out a fall
 想多賺一點 || I want to earn more
 自己說 || In my own words
 用自己的話說 || In your own words
@@ -1278,7 +1130,6 @@ AI 現在沒有回應。 || The AI isn't responding right now.
 只放現金，100 次裡 {n} 次夠用。 || Cash alone is enough {n} times in 100.
 {n1} 種組合裡，有 {n2} 種適合你。 || {n2} of {n1} portfolios fit you.
 全部放現金，100 次裡 {n} 次夠用。 || All cash is enough {n} times in 100.
-要是{x}，就不夠了。 || If {x}, it no longer is.
 每一種組合都可以選。 || You can choose any portfolio.
 你的計畫撐得住嗎？ || Does your plan hold?
 不夠用 || Not enough
@@ -1289,17 +1140,12 @@ AI 現在沒有回應。 || The AI isn't responding right now.
 現金剛好夠 || Cash is just enough
 不投資也達到 90 次 || Reaches 90 without investing
 不到 90 次 || Under 90
-夠用，但比較沒把握 || Enough, but less sure
 適合你 || Fits you
 從比較穩到比較衝，最高的 {n} 次。 || From steadier to bolder. The highest is {n} times.
-一根是差不多一樣顛的組合裡，最好的那一種。越高，夠用的次數越多。 || Each bar is the best of the portfolios that swing about the same. Higher means enough more often.
 選一條路，就撐得住 || Pick one change and it holds
-改兩樣，就撐得住 || Change two things and it holds
-正在找哪些改法有用…… || Looking for changes that work...
 只改一兩樣還不夠 || One or two changes are not enough
 要一次改好幾樣。回到積木，慢慢調看看。 || It takes several at once. Go back to the blocks and try.
 現在找不到改法，可以自己調。 || No changes found right now. You can adjust it yourself.
-都不要，我自己調 || None, I'll adjust it myself
 已經改成： || Changed:
 改回去 || Undo
 {n1} → {n2} 次 || {n1} → {n2} times
@@ -1314,15 +1160,10 @@ AI 現在沒有回應。 || The AI isn't responding right now.
 # ---- two points of pay
 退休前最後一年，每月大約拿多少？ || Monthly pay in your last year before retiring?
 以後會有收入嗎？ || Will you have pay later?
-用今天的錢想。中間先畫成直線，等下可以在圖上改。 || Use today's dollars. We draw a straight line in between, and you can change it on the picture later.
 幾歲開始有收入 || Pay starts at age
 剛開始，每月拿到手。不會有就拉到 0 || First take-home pay each month. Drag to 0 if none
 退休前最後一年，每月拿到手 || Last year before retiring, take-home each month
 退休前最後一年的收入 || Pay in the last year before retiring
-{n1} 歲起 {$1}，最後 {$2} || {$1} from age {n1}, {$2} at the end
-{n} 歲開始工作 || start work at {n}
-剛開始的收入 {$} || first pay {$}
-退休前的收入 {$} || pay before retiring {$}
 退休前每月 {$} || {$} a month before retiring
 從現在到退休的收入 || Pay from now to retirement
 # ---- short lines instead of the question marks
@@ -1331,10 +1172,8 @@ AI 現在沒有回應。 || The AI isn't responding right now.
 今天的錢，要付的都扣掉了。 || Today's dollars, after everything you pay.
 運氣好：約 10 次比這更好。 || Good luck: about 10 times it is better.
 適合的組合：夠用的次數，還要離最好的那個不到 2 次。 || A portfolio fits only if it also comes within 2 times of the best one.
-錢不夠時可以不做的，沒有算進夠不夠，只說有多少機會。 || Things that are OK to skip are left out of "enough". We only show their chance.
 運氣差和運氣好：100 次裡，約 10 次比這更差，約 10 次比這更好。 || Bad and good luck: about 10 times in 100 it is worse, and about 10 times better.
 AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text is written by Google Gemini. All numbers come from the model.
-碰上任何一種，就沒有組合夠穩： || No portfolio is safe enough if any of these happens: 
 報酬每年少 1% || returns are 1% a year lower
 錢要多用 5 年 || the money must last 5 more years
 物價每年漲 3% || prices rise 3% a year
@@ -1348,7 +1187,6 @@ AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text 
 多少 || how much
 要不要緊 || to be paid or OK to skip
 想要，沒有算進夠不夠 || nice to have, not counted in enough or not
-計畫撐不撐得住 || does the plan hold
 沒有一定要付的錢 || nothing that must be paid
 沒有組合夠用 || no portfolio is enough
 只放現金就夠用 || cash alone is enough
@@ -1395,17 +1233,9 @@ AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text 
 今天或這一分鐘用得太多了，請晚一點再試。 || Too many tries for now. Please try again later.
 現在太多人在用，請晚一點再試。 || Too many people are using it right now. Please try again later.
 不能從這裡打開 || This can't be opened from here
-這些數字不含{x}（錢不夠時可以不做）。 || These numbers leave out {x} (OK to skip if money is short).
-連它一起算，100 次裡有 {n} 次付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid {n} times in 100, and at age {n2} there is typically {$} left.
-連它一起算，100 次裡不到 1 次付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid less than 1 time in 100, and at age {n2} there is typically {$} left.
-連它們一起算，100 次裡有 {n} 次付得出來，{n2} 歲一般剩 {$}。 || With them counted too, everything can be paid {n} times in 100, and at age {n2} there is typically {$} left.
-連它們一起算，100 次裡不到 1 次付得出來，{n2} 歲一般剩 {$}。 || With them counted too, everything can be paid less than 1 time in 100, and at age {n2} there is typically {$} left.
 還沒到 {n} 次，不夠穩。 || That is under {n}, so it is not safe enough.
 上面的數字裡，房租算成一直付下去。 || In the numbers above, rent goes on to the end.
 想要的，上面都沒有算進去 || what is only wanted, not counted in any number above
-{x}，{n} 歲：付得出來，後面也夠用的，100 種裡有 {n2} 種。 || {x} at {n}: you can pay for it and still have enough later in {n2} of 100 futures.
-{x}，{n} 歲：付得出來，後面也夠用的，100 種裡全部都夠。 || {x} at {n}: you can pay for it and still have enough later in all 100 futures.
-{x}，{n} 歲：付得出來，後面也夠用的，100 種裡不到 1 種。 || {x} at {n}: you can pay for it and still have enough later in less than 1 of 100 futures.
 100 種未來裡，你有 100 種都夠用 || In all 100 futures, you have enough
 全部放現金，100 種未來裡有 100 種夠用，所以投資多少是喜好，不是需要。 || All in cash, all 100 futures have enough, so how much to invest is a matter of taste, not need.
 只放現金，100 次裡 100 次夠用。 || Cash alone is enough every time.
@@ -1416,17 +1246,762 @@ AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text 
 約 {n} 次不夠 || short about {n} time(s)
 0 次不夠 || never short
 買了就不用再付房租，所以沒有比較緊。 || Once the home is bought there is no more rent, so it is no tighter.
-連它一起算，100 次裡每一次都付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid every time, and at age {n2} there is typically {$} left.
-連它們一起算，100 次裡每一次都付得出來，{n2} 歲一般剩 {$}。 || With them counted too, everything can be paid every time, and at age {n2} there is typically {$} left.
-{x}（錢不夠時可以不做），這些數字裡錢夠時才付，不夠就先停。 || {x} (OK to skip if money is short): these numbers pay for it only when there is money.
-錢不夠時可以不做，錢夠時才付。 || OK to skip if money is short. Paid only when there is money.
-錢不夠時可以不做，沒有算進夠不夠。剩多少錢的數字裡，錢夠時才付，不夠就先停 || OK to skip if money is short, not counted in enough or not. In the amounts left it is paid only while there is money
-錢不夠時可以不做，沒有算進夠不夠，剩多少錢的數字裡也沒有 || OK to skip if money is short, not counted in enough or not, and not in the amounts left either
-錢不夠時可以不做的 || what is OK to skip if money is short
 每年一定要付的 || Must-pay costs a year
 要付 || to be paid
-錢不夠時先不買房 || Skip the home if money is short
-錢不夠時先不買車 || Skip the car if money is short
-錢不夠時先不付「{x}」 || Skip "{x}" if money is short
-，錢不夠時可以不做 || , OK to skip if money is short
 現在一年大約領到的配息和利息 || dividends and interest a year on what you have now
+年紀和金額 || Age and amount
+選一塊來調，下面會跟著變。都是今天的錢。 || Pick a block to adjust. The pictures below follow. All in today's dollars.
+調選中的這一塊 || Adjust the picked block
+上面是全部疊起來，下面是存款剩多少 || Everything stacked on top, savings left below
+照房價重算 || Use the price again
+＋ 加一個點 || + Add a dot
+拿掉這個點 || Remove this dot
+整塊拿掉 || Remove block
+{x}，{n} 歲，一次 {$} || {x}, age {n}, {$} at once
+# compare page: three questions
+你比較想要哪一個？ || Which one do you like more?
+點一個問題，看它的圖。 || Tap a question to see its picture.
+你現在的 {$}，{n} 年內會怎樣？ || What could happen to your {$} in {n} years?
+你現在的 {$}，{n} 個月內會怎樣？ || What could happen to your {$} in {n} months?
+只看這筆錢，先當作不再存、也不花 || Only this money, nothing added or spent
+已經算進你每月存的錢和要花的錢 || Includes what you save and spend
+運氣差時，中途也幾乎不會少 || Even with bad luck, hardly any loss
+運氣好 {$} || Good {$}
+普通 {$} || Typical {$}
+最低 {$} || Low {$}
+今天 {$} || Today {$}
+普通運氣 || Typical luck
+可能多到這裡 || Could grow to here
+中途可能掉到這裡 || Could dip to here
+需求和目標都夠 || Enough for needs and goals
+連需求都不夠 || Not enough for needs
+連需求都還不夠 || Not enough for needs yet
+需求夠 || Enough for needs
+需求不夠 || Not enough for needs
+需求還不夠 || Not enough for needs yet
+買完房 || After buying the home
+買完車 || After buying the car
+買完房，手上還剩 || Left after buying the home
+買完車，手上還剩 || Left after buying the car
+付完{x}，手上還剩 || Left after paying for {x}
+第 {n} 年底，手上有 || Money after {n} years
+買完房，剩下的錢夠嗎？ || Is there enough after buying the home?
+買完車，剩下的錢夠嗎？ || Is there enough after buying the car?
+付完{x}，剩下的錢夠嗎？ || Is there enough after paying for {x}?
+{n} 歲開始付{x}，錢夠嗎？ || {x} starts at age {n}. Is there enough?
+{n} 歲時，錢夠嗎？ || Is there enough at age {n}?
+第 {n} 年底時，錢夠嗎？ || Is there enough after {n} years?
+一路到 {n} 歲，錢夠嗎？ || Will the money last to age {n}?
+一路到第 {n} 年底，錢夠嗎？ || Will the money last for {n} years?
+做得到目標，一路到第 {n} 年底 || Goals met, all the way to year {n}
+做得到需求，一路到第 {n} 年底 || Needs met, all the way to year {n}
+{n} 歲，普通運氣剩 || Left at age {n}, typical luck
+第 {n} 年底，普通運氣剩 || Left after {n} years, typical luck
+不到 1 次 || under 1 in 100
+普通運氣，{n1} 歲還剩 {$} || Typical luck: {$} left at age {n1}
+普通運氣，第 {n1} 年底還剩 {$} || Typical luck: {$} left after {n1} years
+普通運氣，{n} 歲用完 || Typical luck: runs out at age {n}
+需求兩邊都做得到 不到 1 次 || Both sides meet your needs less than once in 100
+{n1} {x} || {n1} {x}
+# needs and goals
+需求 || Need
+目標 || Goal
+需求還是目標 || Need or goal
+虛線是目標 || dashed = goal
+有什麼大錢一定要付？ || What big costs must be paid?
+錢夠的話，還想做什麼？ || If there is enough money, what else would you like?
+這些是目標。不影響你適合哪一種，只告訴你做不做得到。 || These are goals. They never change which portfolios fit you. We only tell you if you can reach them.
+都沒有，下一個 || None, next
+跳過，看我的積木 || Skip, show my blocks
+一定要付的大錢 || Big costs that must be paid
+錢夠的話，還想做 || Would like, if there is enough
+退休多花 || Extra in retirement
+把「{x}」改成目標，錢夠再做 || Make "{x}" a goal, only if there is enough
+這裡只算需求。目標（{x}）沒有算進來，等下會告訴你做不做得到。 || Only needs count here. Your goals ({x}) are left out. You will see later if you can reach them.
+目標，剩多少錢的數字沒有算進去。 || Goal. Not in the amounts left.
+需求做得到 || Needs met
+需求和目標都做得到 || Needs and goals met
+100 次裡，一路到 {n} 歲： || Out of 100, all the way to age {n}:
+100 次裡，一路到第 {n} 年底： || Out of 100, for all {n} years:
+剩多少錢的數字只算需求，不含目標：{x}。 || The amounts left count only needs, not your goals: {x}.
+目標也一起做，{n} 歲一般剩 {$}。 || With the goals too, you would typically have {$} at age {n}.
+目標還沒到 {n} 次，不夠穩。 || The goals do not reach {n} in 100 yet, so they are not safe.
+從最高跌到最低 || From top to bottom
+整段路上最深的一次，20 種未來有 1 種會跌這麼深 || The deepest fall of the whole way. 1 in 20 futures falls this far.
+目標沒有算進夠不夠，也不影響選哪個組合，只說做得到幾次。 || Goals are not part of "enough" and never change the portfolio. We only say how often they can be reached.
+{x}（目標） || {x} (goal)
+{n} 歲，{$}，目標 || Age {n}, {$}, goal
+，目標 || , goal
+目標，錢夠才做，沒有算進夠不夠，剩多少錢的數字裡也沒有 || goal, only if there is enough money, not counted in enough or not, and not in the amounts left
+需求，要付 || need, must be paid
+需求和目標 || needs and goals
+需求 100 次裡做得到 {n1} 次，目標也一起做是 {n2} 次。 || Needs are met {n1} times in 100, needs and goals together {n2} times.
+{n} 歲，目標 || age {n}, goal
+{n} 歲，需求 || age {n}, need
+# for the AI, compare
+每個問題 || questions
+普通運氣，最後有 || typical luck, at the end
+運氣好，最後有 || good luck, at the end
+買完房，普通運氣手上有 || after buying the home, typical luck
+買完房，運氣差手上有 || after buying the home, bad luck
+買完車，普通運氣手上有 || after buying the car, typical luck
+買完車，運氣差手上有 || after buying the car, bad luck
+付完{x}，普通運氣手上有 || after paying for {x}, typical luck
+付完{x}，運氣差手上有 || after paying for {x}, bad luck
+{n} 歲，普通運氣手上有 || age {n}, typical luck
+{n} 歲，運氣差手上有 || age {n}, bad luck
+第 {n} 年底，普通運氣手上有 || after {n} years, typical luck
+第 {n} 年底，運氣差手上有 || after {n} years, bad luck
+普通運氣的時候 || with typical luck
+100 次裡做得到需求 || of 100, needs met
+100 次裡需求和目標都做得到 || of 100, needs and goals met
+普通運氣，第 {n} 年底剩 || typical luck, left after {n} years
+不想看到錢比現在少 || you do not want to see less money than today
+短期少一點沒關係，想要運氣好時多漲一點 || a dip in the short run is fine, you want more growth when luck is good
+希望運氣差的時候，買完房也多剩一點 || you want more left after buying the home when luck is bad
+希望一般情況下，買完房手上多留一點 || you want more left after buying the home in the usual case
+希望更有把握做得到目標 || you want to be surer of reaching the goals
+希望更有把握做得到需求 || you want to be surer that the needs are met
+# ---- what the two mean for this client
+對你來說 || For you
+正在看你的數字…… || Looking at your numbers…
+錢夠嗎 || Is there enough money
+受得了嗎 || Can you live with the drops
+能改什麼 || What can change
+先看這三件 || Three things first
+幾個時候的錢 || The money at a few moments
+兩邊的名字 || names of the two
+各自的好處 || what each is good at
+兩邊差不多 || about the same as the other
+穩的 || the steadier one
+衝的 || the bolder one
+配息少的 || the one with less income
+配息多的 || the one with more income
+前幾年運氣差時少得比較少 || falls less in the first years with bad luck
+比較常做得到目標 || reaches the goals more often
+比較常付得出需求 || pays for the needs more often
+每年領到的配息比較多 || pays out more income each year
+需求，100 次裡做得到 || needs met, times in 100
+目標也一起做，100 次裡做得到 || needs and goals both met, times in 100
+兩邊都是 {n} 次 || the same for both: {n} times
+兩邊都是 {$} || the same for both: {$}
+{n} 歲總共的錢，一般運氣 || total money at age {n}, typical luck
+{n} 歲總共的錢，運氣差 || total money at age {n}, bad luck
+第 {n} 年總共的錢，一般運氣 || total money in year {n}, typical luck
+第 {n} 年總共的錢，運氣差 || total money in year {n}, bad luck
+最緊的時候，{x}，一般運氣還剩 || the tightest moment, {x}, money left with typical luck
+現在的錢 || money now
+前 {n} 年運氣差時，最低剩 || first {n} years with bad luck, the lowest it gets
+要在 100 次裡有 {n} 次做得到目標，選一樣就夠 || to reach the goals {n} times in 100, one of these is enough
+試過少花、晚退休、目標小一點，單獨一樣都不夠 || tried spending less, retiring later and a smaller goal: no single one is enough
+退休前每月少花 {$} || spend {$} less a month until retirement
+晚 {n} 年退休，改成 {n2} 歲 || retire {n} year(s) later, at {n2}
+目標「{x}」改成{$} || make the goal "{x}" {$}
+目標「{x}」改成每月 {$} || make the goal "{x}" {$} a month
+{n} 歲總共的錢，一般 {$}，運氣差 {$2}。 || Total money at age {n}: typically {$}, with bad luck {$2}.
+第 {n} 年總共的錢，一般 {$}，運氣差 {$2}。 || Total money in year {n}: typically {$}, with bad luck {$2}.
+前 {n} 年運氣差時，現在的 {$} 最低剩 {$2}。 || With bad luck in the first {n} years, the {$} of today goes down to {$2}.
+目標要做到 {n} 次，選一樣就夠 || To reach the goals {n} times, one of these is enough
+目標單獨改一樣還不夠：試過少花、晚退休、目標小一點。 || No single change is enough for the goals. Tried: spending less, retiring later, a smaller goal.
+目標已經做得到 {n} 次，不用改。 || The goals already work {n} times. Nothing has to change.
+時候 || moment
+需求要有 || needed for the needs
+需求加目標要有 || needed for needs and goals
+一般比要有的 || typical against needed
+每月收入 || monthly income
+每月支出 || monthly spending
+一般的錢夠花 || typical money lasts
+{n} 歲，退休 || age {n}, retired
+{n} 歲，最後 || age {n}, the end
+這個組合，在幾個時候的錢，目標也算進去 || money of this portfolio at a few moments, goals counted
+健康 || health
+客戶 || client
+一般運氣時，退休那年的錢比較多 || has more money at retirement with typical luck
+運氣差時，退休那年的錢比較多 || has more money at retirement with bad luck
+一般運氣時，後來的錢比較多 || has more money later on with typical luck
+運氣差時，後來的錢比較多 || has more money later on with bad luck
+再確認一次 || One quick check
+需求和目標都夠 || Enough for needs and goals
+約 {n}% || about {n}%
+連線斷了一下，正在接回你剛才的地方，大約半分鐘…… || The connection dropped. Bringing you back to where you were, about half a minute...
+幾歲買 || Buy at age
+貸款幾年 || Loan length
+利率 || Rate
+一次拿 || One-time income
+頭期款是房價的百分之幾 || Down payment as a percent of the price
+一次付清，沒有貸款 || Paid in full, no loan
+頭期款不到兩成，通常要買房貸保險，這裡沒有算進去。 || Under 20% down usually needs mortgage insurance. It is not included here.
+頭期 {$} || Down {$}
+頭期款，{n} 歲，{$} || Down payment, age {n}, {$}
+頭期款 || Down payment
+一次付 || One-time cost
+年 || years
+你的計畫 || Plan
+這些都行得通，你喜歡哪一種？ || These all work. Which one do you like?
+很穩 || Solid
+還可以 || Okay
+還不夠 || Not enough yet
+90 很穩 || 90 solid
+70 還可以 || 70 okay
+你沒有一定要付的錢，每一種組合都可以選。 || You have no must-pay costs, so you can pick any mix.
+最好的組合，100 次裡 {n} 次夠用。 || The best mix is enough in {n} of 100 futures.
+最好的組合，100 次裡 {n1} 次夠用，另外大約 {n2} 次要再調整計畫。 || The best mix is enough in {n1} of 100 futures. In about {n2}, the plan will need adjusting.
+最好的組合，100 次裡只有 {n} 次夠用，要到 70 次才能往下走。 || The best mix is enough in only {n} of 100 futures. You need 70 to go on.
+最好的組合，100 次裡只有不到 1 次夠用，要到 70 次才能往下走。 || Even the best mix is enough in less than 1 of 100 futures. You need 70 to go on.
+先填要拿來投資的錢 || First enter the money to invest
+現在算不出來 || Can't work it out right now
+再試一次就好。 || Please try again.
+再算一次 || Try again
+還差一點，再調調看 || Not quite there. Keep adjusting
+100 次裡，幾次錢夠用？ || Out of 100 futures, how often is the money enough?
+每根是一種組合，越右邊越衝。 || Each bar is one mix. Further right is bolder.
+從現金到最衝，最高的 {n} 次。 || From cash to the boldest. The highest is {n}.
+最衝 || Boldest
+只放現金，夠不夠？ || With cash only, is it enough?
+運氣差時，手上的錢 || Money, bad luck
+需要有的錢 || Money needed
+不夠的地方 || Shortfall
+算到一半出了問題，再按一次。 || Something went wrong. Please press again.
+上面是全部疊起來，下面是只放現金夠不夠 || Everything stacked on top, cash only below
+綠燈，很穩 || Green, solid
+黃燈，還可以 || Yellow, okay
+紅燈，還不夠 || Red, not enough yet
+這個計畫穩不穩 || How solid is this plan?
+大約有 {n} 次，計畫要再調整。 || In about {n} of 100, the plan will need adjusting.
+大約有 {n} 次，計畫要再調整。夠用的意思：一定要付的錢，每個月都付得出來。 || In about {n} of 100, the plan will need adjusting. Enough means every must-pay bill gets paid, every month.
+最好的組合，100 次裡 {n1} 次夠用。這個組合 {n2} 次。 || The best mix is enough in {n1} of 100 futures. This one in {n2}.
+90 次以上是綠，70 到 89 次是黃，70 次以下是紅。只算需求，目標不算在內。90 和 70 是我們自己選的，業界常用的大約在 70 到 95 之間。 || 90 and up is green, 70 to 89 is yellow, below 70 is red. Only needs count, not goals. The 90 and the 70 are our own choice. Common practice in the industry ranges from about 70 to 95.
+一定要付的錢，90 種以上的未來都付得出來，算很穩。70 到 89 種，算還可以，計畫可能要再調整。 || Solid means every must-pay bill is covered in 90 or more of 100 futures. 70 to 89 is okay, and the plan may need adjusting.
+股票至少要 {n}%，次數才接近最好的。 || At least {n}% stocks to come close to the best.
+不放股票，次數也接近最好的。 || Even with no stocks it comes close to the best.
+股票到 {n}%，次數還接近最好的。 || Up to {n}% stocks still comes close to the best.
+全部放股票，次數也接近最好的。 || Even all in stocks it comes close to the best.
+還可以，但沒有到很穩，計畫可能要再調整 || okay but not solid, the plan may need adjusting
+一定要付的錢都付得出來。100 次裡 {n1} 次以上是很穩，{n2} 次以上還可以 || every must-pay bill is paid. {n1} or more times in 100 is solid, {n2} or more is okay
+買房前後 || Around the home
+{x}前後 || Around the {x}
+怎麼付？ || How do you pay?
+一次付清 || Pay once
+每月付 || Every month
+分期 || In instalments
+總共付 {$} || {$} in total
+總共拿 {$} || {$} in total
+每月付多少 || Monthly amount
+價錢 || Price
+付多少 || Amount
+先付多少 || Down payment
+付幾年 || For how long
+{n}%，{$} || {n}%, {$}
+{n} 年 || {n} years
+幾歲 || At age
+幾歲開始 || Starts at age
+這一塊的樣子 || What this block looks like
+先付 {$1}，每月付 {$2}，付 {n} 年 || Pay {$1} first, then {$2} a month for {n} years
+先付 {$1}，每月付 {$2} 到 {$3}，付 {n} 年 || Pay {$1} first, then {$2} to {$3} a month for {n} years
+每月付 {$}，付 {n} 年 || {$} a month for {n} years
+每月付 {$1} 到 {$2}，付 {n} 年 || {$1} to {$2} a month for {n} years
+一次付 {$} || {$} once
+{n1} 歲，先付 {$1}，每月付 {$2}，付 {n2} 年 || Age {n1}. Pay {$1} first, then {$2} a month for {n2} years
+{n1} 歲，先付 {$1}，每月付 {$2} 到 {$3}，付 {n2} 年 || Age {n1}. Pay {$1} first, then {$2} to {$3} a month for {n2} years
+{n1} 歲，每月付 {$}，付 {n2} 年 || Age {n1}. {$} a month for {n2} years
+{n1} 歲，每月付 {$1} 到 {$2}，付 {n2} 年 || Age {n1}. {$1} to {$2} a month for {n2} years
+{n} 歲，一次付 {$} || Age {n}. {$} once
+需求，一定要付 || Need, must be paid
+目標，錢夠再做 || Goal, if there is enough
+目標，錢夠再做。 || A goal, if there is enough money.
+不加了 || Never mind
+放進去 || Add it
+圖上最多放 8 塊，先拿掉一塊再加。 || The picture holds 8 blocks. Take one away first.
+叫什麼 || Name
+例如：婚禮 || Such as: wedding
+大事 || Big event
+以後的大事 || Big events
+年紀和可以投資的錢 || Age and money to invest
+每月拿到，花掉 || Monthly pay and spending
+已經退休 || Retired
+你幾歲 || Your age
+你幾歲？有多少錢可以投資？ || How old are you, and how much can you invest?
+每個月拿到多少、花多少？ || What comes in and goes out each month?
+退休以後會怎樣？ || What will retirement look like?
+以後有什麼大事？ || Any big events ahead?
+退休後每月有多少，像政府和公司的退休金 || Monthly income once retired, such as CPP, OAS and a pension
+用今天的錢想，不知道就先不動。 || Think in today's money. Not sure? Leave it as it is.
+一定要付的是需求。錢夠再做的是目標，只會告訴你做不做得到。 || Needs must be paid. Goals happen if there is enough, and you will see how likely they are.
+拖點或拖線來改。按兩下加一個點，在點上按兩下拿掉。 || Drag a point or a line. Double-click adds a point, double-click on a point removes it.
+調一塊：{x} || Adjust: {x}
+改成目標 || Make it a goal
+改成需求 || Make it a need
+重來 || Reset
+萬元 || $
+全部疊起來 || Everything stacked
+只放現金，夠不夠 || With cash only, is it enough
+{x}，整塊左右移，{n} 歲開始 || {x}, move the whole block, starts at age {n}
+{x}，{n1} 到 {n2} 歲這一段 || {x}, the part from age {n1} to {n2}
+{x}，{n} 歲，每月 {$} || {x}, age {n}, {$} a month
+{x}，{n} 歲，先付 {$} || {x}, age {n}, {$} first
+{x}，{n} 歲，一次付 {$} || {x}, age {n}, {$} once
+算到 {n} 歲，按了可以改 || Plan until age {n}, press to change
+‹ {n} 退休 › || ‹ {n} retire ›
+{n} 退休 || {n} Retire
+算到幾歲，請填 {n} 到 100。 || Please enter {n} to 100 for the last age.
+年齡請填 18 到 85。 || Please enter an age from 18 to 85.
+這些你沒拖，是我先猜的：{x} || Guessed for you, because you did not move them: {x}
+年紀 {n} 歲 || age {n}
+可以投資的錢 {$} || {$} to invest
+收入 {$} || {$} income
+花費 {$} || {$} spending
+{n} 歲開始工作 || work from age {n}
+剛開始的收入 {$} || {$} first income
+退休前的收入 {$} || {$} income before retiring
+退休後每月 {$} || {$} a month once retired
+{x} {n} 歲 || {x} at {n}
+{x}的金額 || the {x} amount
+這些是最夠用的，你喜歡哪一種？ || These hold up best. Which one do you like?
+你的計畫，一路到最後 || Your plan, all the way to the end
+配息少到多 || Low to high dividends
+穩到衝 || Steady to bold
+AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering right now. The picture above has it all.
+不比了，直接看結果 || Skip to the result
+選穩一點 || Pick steadier
+選衝一點 || Pick bolder
+中間是你的偏好。越靠近中間，就越像你要的。 || Your taste is in the middle. The closer, the more it is like what you want.
+中間是你的偏好，越近越像 || Your taste is in the middle, closer is more like you
+你 || You
+選「{x}」，看結論 || Pick "{x}"
+就這個，看結論 || This one, go on
+換一個 || Pick another
+把 {n}% 的{x1}，換成{x2} || Swaps {n}% {x1} for {x2}
+和最像你的一樣 || Same as closest
+比最像你的多 {$} || {$} more than closest
+比最像你的少 {$} || {$} less than closest
+為什麼適合你 || Why it fits you
+要小心什麼 || What to watch
+你的 2,000 種人生 || Your 2,000 possible lives
+要由持牌顧問確認。 || To be confirmed by a licensed adviser.
+錢夠嗎？ || Enough money?
+受得了嗎？ || Bearable?
+像你嗎？ || Like you?
+100 次裡，{n} 次夠用 || Enough in {n} of 100 futures
+100 次裡，{n} 次夠用。 || Enough in {n} of 100 futures.
+{x}也一起做，{n} 次 || {n} with the {x} as well
+{x}也一起做，不到 1 次 || Less than 1 with the {x} as well
+壞的一年，10 萬大約剩 {$} || A bad year turns $100,000 into about {$}
+壞的一年，大約不會虧 || Hardly any loss in a bad year
+{x}最容易不夠 || Most likely to run short: {x}
+100 次裡，夠用的會變成 {n} 次。 || Then it is enough in {n} of 100 futures.
+到退休 || To retirement
+到 {n} 歲 || To {n}
+以後的錢，顏色越深越可能 || Money ahead, darker is more likely
+越深越可能 || Darker is more likely
+看哪幾年 || Which years to show
+從幾歲看 || From age
+看到幾歲 || To age
+運氣差到運氣好 || Bad to good luck
+需求線 || Need line
+目標線 || Goal line
+現在的計畫會不見，確定嗎？ || This plan will be lost. Are you sure?
+確定，從頭再來 || Yes, start over
+先不要 || Not now
+你的喜好 || Taste
+你的組合 || Portfolio
+離你多近 || How close to you
+中間是你的偏好，越靠近中間，就越像。圈起來的，是最後選的組合。 || Your taste is in the middle, closer is more like you. The ring marks the mix you picked.
+裡面有什麼 || What is in it
+{n} 歲，一般 || Age {n}, typical
+{n} 歲，運氣差 || Age {n}, bad luck
+100 次裡，需求做得到 || Needs met, of 100
+100 次裡，需求和目標都做得到 || Needs and goals met, of 100
+客戶最後選「{x}」，不是最像的那一個。 || The client picked "{x}", which is not the closest one.
+客戶最後選的，就是最像的那一個。 || The client picked the closest one.
+小字是跟客戶選的那個比。 || The small text compares with the client's pick.
+多 {n} 次 || {n} more
+少 {n} 次 || {n} fewer
+一樣 || same
+距離 || Distance
+從最穩到最衝，100 次裡幾次夠用 || From steadiest to boldest, how often it is enough
+這個組合適合嗎？ || Does this mix fit?
+能改什麼？ || What could change?
+最好的組合，100 次裡 {n1} 次夠用。這個組合 {n2} 次，全部放現金 {n3} 次。 || The best mix is enough in {n1} of 100 futures, this one in {n2}, all cash in {n3}.
+最好的組合，100 次裡 {n1} 次夠用。這個組合 {n2} 次，全部放現金 不到 1 次。 || The best mix is enough in {n1} of 100 futures, this one in {n2}, all cash in less than 1.
+綠線是 90 次，黃線是 70 次。只算需求，目標不算在內。 || The green line is 90, the yellow line is 70. Only needs count, not goals.
+2 離客戶多近 || 2 How close to the client
+中間是客戶的偏好，圈起來的是客戶最後選的。 || The client's taste is in the middle. The ring marks what the client picked.
+有 {n} 題說差不多。 || About the same in {n} questions.
+看每一題 || See every question
+每個月剩多少 || Left over each month
+這裡的金額只算需求，不含目標：{x}。 || The amounts here count needs only, without the goals: {x}.
+一定要付的錢都付得出來，不用改。 || Every must-pay bill gets paid, so nothing has to change.
+100 次裡，付不出一定要付的錢有幾次： || How often in 100 a must-pay bill is not covered:
+8 我們自己選的數字 || 8 Numbers we chose ourselves
+9 沒有算進去的 || 9 What is not covered
+10 什麼時候再談 || 10 When to talk again
+100 次裡 90 次以上是綠，70 到 89 次是黃，70 次以下是紅。業界常用的大約在 70 到 95 之間。 || 90 or more of 100 is green, 70 to 89 yellow, below 70 red. Common practice in the industry ranges from about 70 to 95.
+夠用的次數，離最好的那個不到 2 次，才會拿來比。 || Only mixes within 2 of 100 of the best one are compared.
+距離在 4 以內，才算靠近客戶。每個組合至少差 10%，最多給 4 個。 || Close to the client means a distance of 4 or less. The mixes differ by at least 10%, and there are at most 4.
+距離是：照客戶可能的喜好，這個組合平均比最適合的那個少幾分。 || Distance: over all tastes the client may have, how many points this mix scores below the best one on average.
+運氣差的結果，算三分之一的份量。 || Bad-luck results get a weight of one third.
+客戶每一題的回答，都當作可能有一點不準。 || Every answer is treated as possibly a little off.
+稅，還有帳戶種類，像 TFSA 和 RRSP。 || Tax and account types, such as TFSA and RRSP.
+已經有的貸款和別的債。 || Existing loans and other debt.
+年紀大了以後換組合。這裡從頭到尾用同一個。 || Changing the mix with age. One mix is used all the way here.
+顧問的費用。 || Adviser fees.
+比較頁的「對你來說」由 Google 的 Gemini 寫，數字都是模型算的。 || "For you" on the compare page is written by Google's Gemini. All numbers come from the model.
+{x}先付 {$} || {x}: {$} first
+{x}一次付 {$} || {x}: {$} once
+買完房，運氣差時手上還剩 || Left after the home, bad luck
+{x}，運氣差時手上還剩 || Left {x}, bad luck
+{x}，運氣差時剩 || Left {x}, bad luck
+買完房，運氣差時剩 || Left after the home, bad luck
+{x}，手上還剩 || Left {x}
+{x}，手上有 || Money {x}
+{n} 歲，手上有 || Money at age {n}
+一年配息和利息 || Dividends and interest a year
+做得到目標 || Goals met, of 100
+做得到需求 || Needs met, of 100
+需求 {n} 次 || Needs {n}
+做得到目標，一路到 {n} 歲 || Goals met, all the way to {n}
+做得到需求，一路到 {n} 歲 || Needs met, all the way to {n}
+{n} 年內，運氣差時最低剩 || Lowest within {n} years, bad luck
+{n} 個月內，運氣差時最低剩 || Lowest within {n} months, bad luck
+{n} 年內運氣差時最低剩 || Lowest within {n} years, bad luck
+{n} 個月內運氣差時最低剩 || Lowest within {n} months, bad luck
+{n} 歲一般有 || Typical at age {n}
+{n} 歲，一般有 || Typical at age {n}
+運氣差最低剩 {$} || Bad luck: lowest {$}
+一般 {n} 年後 {$} || Typical after {n} years: {$}
+一般 {n} 個月後 {$} || Typical after {n} months: {$}
+一般剩 {$} || Typical: {$} left
+運氣差剩 {$} || Bad luck: {$} left
+一般有 {$} || Typical: {$}
+運氣差有 {$} || Bad luck: {$}
+目標 {n} 次做得到 || Goals met in {n}
+需求 {n} 次做得到 || Needs met in {n}
+目標不到 1 次做得到 || Goals met in less than 1
+目標 不到 1 次做得到 || Goals met in less than 1
+需求 不到 1 次做得到 || Needs met in less than 1
+需求兩邊都做得到 {n} 次 || Needs met in {n} on both sides
+{n} 歲用完 || Runs out at {n}
+運氣差時，{x}那年錢見底 || Bad luck: runs dry in the {x} year
+運氣差時，{n} 歲錢見底 || Bad luck: runs dry at {n}
+這個最靠近你 || This one is closest to you
+這 {n} 個最靠近你 || These {n} are closest to you
+最像你 || Closest
+多一點{x} || More {x}
+少一點{x} || Less {x}
+多一點{x1}，少一點{x2} || More {x1}, less {x2}
+你的計畫比較緊，沒有別的這麼近。 || Your plan is a bit tight, so nothing else comes this close.
+別的都沒有這麼近。 || Nothing else comes this close.
+衝一點 || Bolder
+穩一點 || Steadier
+配息多一點 || More dividends
+配息少一點 || Fewer dividends
+有點太顛，再比一題 || Too bumpy, one more
+不像我，再比一題 || Not me, one more
+你的組合，每 100 元這樣放 || Your portfolio, out of every $100
+4 什麼時候要用錢 || 4 When money is needed
+5 先問這幾件 || 5 Ask these first
+6 可以怎麼改 || 6 What could change
+7 為什麼是這個組合 || 7 Why this portfolio
+前面看起來你想多領一點配息，這次選了配息比較少的那邊。還是想選這張嗎？ || Earlier you seemed to want more dividends. This time you picked fewer. Still this one?
+加一塊 || Add a block
+多一點加拿大股 || More Canadian stocks
+少一點加拿大股 || Less Canadian stocks
+多一點全球股 || More global stocks
+少一點全球股 || Less global stocks
+多一點債券 || More bonds
+少一點債券 || Less bonds
+多一點現金 || More cash
+少一點現金 || Less cash
+多一點配息股 || More dividend stocks
+少一點配息股 || Less dividend stocks
+多一點低波動股 || More low-swing stocks
+少一點低波動股 || Less low-swing stocks
+中間是你的偏好。 || Your taste is in the middle.
+越靠近中間，就越像你要的。 || The closer, the more it is like what you want.
+買車，運氣差時剩 || Left after the car, bad luck
+拿掉{x} || Remove {x}
+先付 {$} || {$} first
+旅行 || Trip
+{$1} 一年大約 {$2} || About {$2} a year on {$1}
+{n} 歲起，每月要從存款拿 {$}。 || From age {n}, {$} a month comes out of savings.
+{x}（要付）：{n} 歲先付 {$1}，之後每月 {$2}，到 {n2} 歲 || {x} (to be paid): {$1} at age {n}, then {$2}/mo until age {n2}
+{x}（要付）：{n} 歲一次 {$} || {x} (to be paid): {$} once at age {n}
+{x}（要付）：{n1} 歲到 {n2} 歲，每月 {$} || {x} (to be paid): {$}/mo from age {n1} to {n2}
+{x}（收入）：{n1} 歲到 {n2} 歲，每月 {$} || {x} (income): {$}/mo from age {n1} to {n2}
+{n} 歲多 {$} || {$} more at age {n}
+運氣差時，{n} 歲多 {$} || {$} more at age {n} with bad luck
+{n} 歲起，每月的收入夠付一定要付的錢。 || From age {n}, income covers the must-pay bills.
+現在起，每月的收入夠付一定要付的錢。 || From now on, income covers the must-pay bills.
+計畫撐不撐得住，等下會檢查。 || Whether your plan can carry it is checked later.
+計畫撐不撐得住 || does the plan hold
+{x}（目標，沒有算進夠不夠）：{n} 歲先付 {$1}，之後每月 {$2}，到 {n2} 歲 || {x} (goal, not counted in enough or not): {$1} at age {n}, then {$2}/mo until age {n2}
+{x}（目標，沒有算進夠不夠）：{n} 歲一次 {$} || {x} (goal, not counted in enough or not): {$} once at age {n}
+{x}（目標，沒有算進夠不夠）：{n1} 歲到 {n2} 歲，每月 {$} || {x} (goal, not counted in enough or not): {$}/mo from age {n1} to {n2}
+選配息多一點 || Pick more dividends
+選配息少一點 || Pick fewer dividends
+現在起，每月要從存款拿 {$}。 || From now on, {$} a month comes out of savings.
+如果會不夠，多半是 {n} 歲前後。 || If it falls short, most likely around age {n}.
+100 次裡約 {n} 次，一定要付的錢會付不出來，最早是 {n2} 歲。 || In about {n} of 100 futures a must-pay bill is not covered, at age {n2} the earliest.
+照這樣走，不投資也夠用。最少是 {n} 歲，還有 {$}。下一頁試運氣。 || If all goes like this, it is enough without investing. Lowest at age {n}: {$}. Next, we try different luck.
+下面的存款先當錢放著不投資，也沒有利息，物價每年漲 2.1%。投資以後夠不夠，按下一步會幫你試。 || The savings below assume the money just sits there with no interest, while prices rise 2.1% a year. Press Next to see if investing is enough.
+例如：32 到 52 歲養小孩每月 1000 || e.g. Kids from age 32 to 52, $1,000 a month
+可以試試：晚幾年停、大事晚一點、每月少花一點。 || You could try: retire later, push big expenses back, or spend a little less each month.
+要是{x}，就沒有一種夠穩。 || If {x}, no portfolio is safe enough.
+我們模擬 2,000 種未來，每條線都是裡面真的一種。 || We simulate 2,000 futures. Each line is one of them.
+每一筆要花的錢都已經扣掉了。線沒碰到 0，就是夠用。 || Everything you have to pay is already taken out. If a line never touches 0, the money lasts.
+兩邊都從 {$} 元開始，看前 {n} 年變成多少。先不算你存進去的錢，才看得出投資本身的起伏。跌掉一成，是從最高的時候算起。 || Both start at $100, over the first {n} years. Money you add is left out, so you see the investment's own ups and downs. A fall of a tenth is counted from the highest point.
+縱軸是你的總資產，今天的錢。從今天畫到 {n} 歲。 || The height is all your money, in today's dollars, from today to age {n}.
+縱軸是你的總資產，今天的錢。從今天畫到 {n} 歲，中間的直線是退休。運氣的好壞用最後剩多少來排。 || The height is all your money, in today's dollars, from today to age {n}. The upright line is retirement. Luck is ranked by what is left at the end.
+縱軸是你的總資產，今天的錢。從今天畫到 {n} 歲，看得到付完{x}以後的樣子。小圓點是剛付完，運氣差還剩多少。 || The height is all your money, in today's dollars, from today to age {n}, so you can see what comes after {x}. The small dot is what is left with bad luck right after paying.
+從今天到 {n} 歲，都是今天的錢。 || From today to age {n}, in today's dollars.
+我沒聽懂。可以說改哪一件事，例如「{x}」 || I did not get that. Say what to change, for example "{x}"
+最上面也有實心的：全部放現金會不夠，但那只是那幾點裡的 1 種。 || Some of the top ones are solid too: all cash is not enough, but it is only 1 of the portfolios in those dots.
+想好{x}一定要付，還是想要就好 || Decide if {x} is a must or nice to have
+一根是差不多一樣顛的組合裡，最好的那一種。越高，夠用的次數越多。 || Each bar is the best of the portfolios that swing about the same. Higher means enough more often.
+用今天的錢想。中間先畫成直線，等下可以在圖上改。 || Use today's dollars. We draw a straight line in between, and you can change it on the picture later.
+碰上任何一種，就沒有組合夠穩： || No portfolio is safe enough if any of these happens: 
+連它一起算，100 次裡有 {n} 次付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid {n} times in 100, and at age {n2} there is typically {$} left.
+連它一起算，100 次裡不到 1 次付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid less than 1 time in 100, and at age {n2} there is typically {$} left.
+連它們一起算，100 次裡有 {n} 次付得出來，{n2} 歲一般剩 {$}。 || With them counted too, everything can be paid {n} times in 100, and at age {n2} there is typically {$} left.
+連它們一起算，100 次裡不到 1 次付得出來，{n2} 歲一般剩 {$}。 || With them counted too, everything can be paid less than 1 time in 100, and at age {n2} there is typically {$} left.
+連它一起算，100 次裡每一次都付得出來，{n2} 歲一般剩 {$}。 || With it counted too, everything can be paid every time, and at age {n2} there is typically {$} left.
+連它們一起算，100 次裡每一次都付得出來，{n2} 歲一般剩 {$}。 || With them counted too, everything can be paid every time, and at age {n2} there is typically {$} left.
+每月是你自己的數字，不再照房價算。 || The monthly amount is your own now, no longer from the price.
+運氣差時，中途少掉約 {$} || With bad luck, down about {$} on the way
+灰影是 100 次裡中間的 80 次，越深越可能發生。 || Grey covers the middle 80 of 100. Darker is more likely.
+普通運氣，{n} 歲剩 || typical luck, left at age {n}
+{$} 一年大約 {$} || About {$2} a year on {$1}
+少 {n} 元 || ${n} less
+多 {n} 元 || ${n} more
+你的錢，怎麼投資才適合你？ || How should your money be invested to fit you?
+先看你的人生需要多少錢，再找到適合你的投資組合。約 5 分鐘。 || First see how much money your life needs, then find the portfolio that fits you. About 5 minutes.
+先看 Alex 的例子 || See Alex's example first
+疊出你想過的人生 || Stack up the life you want
+看看錢夠不夠用 || See if the money is enough
+這就是你的組合 || This is your mix
+你需要的錢 || Money you need
+你會有的錢 || Money you will have
+人生的花費疊起來，變成需要的錢，再跟會有的錢比，最後是一個組合 || The costs of a life are stacked, become the money needed, are compared with the money there will be, and end in one mix
+這是你的錢，可能走的 2,000 種路 || This is your money, and 2,000 ways it could go
+開始比一比 || Start comparing
+再看一次 2,000 種未來 || Watch the 2,000 futures again
+現在 || Now
+我的報告，{x} || My report, {x}
+給顧問的報告，{x} || Report for the adviser, {x}
+你想走穩一點的路， || You want a steadier road,
+你想走衝一點的路， || You want a bolder road,
+你想走中間的路， || You want the middle road,
+照你的情況選， || Chosen for your situation,
+這個組合走得到。 || and this mix gets you there.
+這個組合大致走得到，但要小心。 || and this mix mostly gets you there, with care.
+這個組合適合你。 || and this mix fits you.
+100 次有 {n} 次 || {n} of 100 times
+100 次有 不到 1 次 || Under 1 of 100 times
+{x}，一路付到 {n} 歲。 || {x}, all paid to age {n}.
+{x}也一起做，{n} 次。 || With {x} too, {n} times.
+{x}也一起做，不到 1 次。 || With {x} too, under 1 time.
+夠 || Yes
+計畫裡沒有一定要付的錢。 || Nothing in the plan must be paid.
+最低剩 {$} || {$} at the lowest
+{n} 年內運氣差的時候。你現在有 {$}。 || Within {n} years, with bad luck. You have {$} now.
+{n1} 題有 {n2} 題 || {n2} of {n1}
+沒有比 || Not compared
+你選了比較穩的那一個。 || You took the steadier one.
+你選了比較衝的那一個。 || You took the bolder one.
+比較穩的和比較衝的，選的次數一樣。 || Steadier and bolder, equally often.
+{n} 題裡，比較穩的和比較衝的，各選了 {n2} 題。 || Of {n} questions, the steadier and the bolder one were taken {n2} times each.
+{n1} 題有 {n2} 題選比較穩的。 || Took the steadier one in {n2} of {n1} questions.
+{n1} 題有 {n2} 題選比較衝的。 || Took the bolder one in {n2} of {n1} questions.
+你的錢，一路到 {n} 歲 || Your money, all the way to {n}
+一路到 {n} 歲 || All the way to age {n}
+接下來做三件事 || Three things to do next
+想好薪水少一點的時候怎麼辦 || Plan for a time with less pay
+先查清楚退休後每月有多少收入 || Find out your real monthly income after retiring
+這筆錢先不要拿去做別的事 || Do not use this money for other things
+留意每月的花費，不要變多 || Keep monthly spending from growing
+先想清楚退休後每月要花多少 || Work out what you will spend a month after retiring
+先問清楚{x}要花多少 || Find out what {x} will really cost
+這個影響最大：{x}，錢夠用會從 {n1} 次變 {n2} 次。 || This matters most: with {x}, the money is enough {n2} times instead of {n1}.
+這個影響最大：{x}，錢夠用會從 {n1} 次變 不到 1 次。 || This matters most: with {x}, the money is enough under 1 time instead of {n1}.
+{x}，錢夠用會從 {n1} 次變 {n2} 次。 || With {x}, the money is enough {n2} times instead of {n1}.
+{x}，錢夠用會從 {n1} 次變 不到 1 次。 || With {x}, the money is enough under 1 time instead of {n1}.
+影響最大。{x}，錢夠用會從 {n1} 次變 {n2} 次。 || Matters most. With {x}, the money is enough {n2} times instead of {n1}.
+這是先猜的數字。影響最大。{x}，錢夠用會從 {n1} 次變 {n2} 次。 || This number was a guess, and it matters most. With {x}, the money is enough {n2} times instead of {n1}.
+這是先猜的數字。{x}，錢夠用會從 {n1} 次變 {n2} 次。 || This number was a guess. With {x}, the money is enough {n2} times instead of {n1}.
+{x}少一成 || 10% less {x}
+{x}多一成 || 10% more {x}
+如果{x}少一成 || With 10% less {x}
+如果{x}多一成 || With 10% more {x}
+退休後的收入 || Income after retiring
+每月的收入 || Monthly income
+現在的花費 || Spending until retirement
+退休後的花費 || Spending after retiring
+每月的花費 || Monthly spending
+現在有的錢 || Money today
+每年回來看一次 || Look at this again every year
+每一項差一成，錢都一樣夠用。 || Even with any one amount 10% worse, the money is enough as often.
+每一項差一成，次數都沒有變少。 || With any one amount 10% worse, the count stays the same.
+計畫裡沒有一定要付的錢，有變化再重算就好。 || Nothing in the plan must be paid. Work it out again when something changes.
+試著每月少花 {n} 元 || Try to spend ${n} less a month
+看看{x}能不能少花一成 || See if {x} can cost 10% less
+花費先照現在這樣就好 || Keep spending as it is
+再少花一成，次數也不會變多。 || Spending 10% less would not add to the count.
+帶這份報告去見顧問 || Take this report to an adviser
+也帶上：貸款、公司的退休金、TFSA 和 RRSP 裡有多少。 || Bring too: any loans, your work pension, and what is in your TFSA and RRSP.
+其他也很靠近你的 || Others that are close to you
+只有一個組合夠近，所以沒有別的可以換。 || Only one mix is close enough, so there is no other to switch to.
+什麼時候要重新看一次 || When to look at this again
+這份報告沒有算到的 || What this report does not cover
+稅、帳戶種類、別的存款和貸款、顧問的費用。 || Tax, account types, other savings and loans, and the adviser's fee.
+這是試算，不是投資建議，要由持牌顧問確認。 || This is a trial calculation, not investment advice. A licensed adviser must confirm it.
+組合 || Mix
+離你幾分 || Distance
+錢夠用 || Money is enough
+目標也做得到 || Goals met too
+{n} 歲一般 || Typical at {n}
+{n} 年內最低 || Lowest within {n} years
+一年配息 || Dividends a year
+一年基金費用 || Fund fees a year
+你選的 || Your pick
+客戶選的 || Client's pick
+薪水穩嗎？會不會中斷？ || Is the pay steady? Could it stop for a while?
+退休後每月真的有 {x} 嗎？ || Is the monthly income after retiring really {x}?
+{x}，真的都可以拿來投資嗎？ || Can all of the {x} really be invested?
+現在每月真的只花 {x} 嗎？ || Is monthly spending now really only {x}?
+退休後每月真的只花 {x} 嗎？ || Will monthly spending after retiring really be only {x}?
+{x}真的只要這麼多嗎？ || Will {x} really cost only this much?
+每月的收入和花費，還是一樣嗎？ || Are monthly income and spending still the same?
+還有什麼沒說到的？ || What has not been mentioned yet?
+別的存款、貸款、公司的退休金、帳戶種類、投資經驗，都還沒問。 || Other savings, loans, a work pension, account types and investing experience were never asked.
+計畫裡沒有一定要付的錢，所以不用算這個。 || Nothing in the plan must be paid, so this is not worked out.
+都用客戶選的這個組合來算。 || All worked out with the one mix the client picked.
+走 100 種未來，錢夠用幾次。虛線是 90 次，到了就算很穩。 || Out of 100 futures, how often the money is enough. The dashed line is 90: from there on it counts as solid.
+走 100 種未來，錢夠用幾次。虛線是 90 次，到了就算很穩。只列影響最大的四樣。 || Out of 100 futures, how often the money is enough. The dashed line is 90: from there on it counts as solid. Only the four largest effects are shown.
+照現在的計畫 || The plan as it is
+90 次以上，很穩 || 90 and up, solid
+70 到 89，要小心 || 70 to 89, take care
+不到 70，不夠 || Under 70, not enough
+30 秒看完 || Read in 30 seconds
+見面時用 || For the meeting
+查證用 || To check
+客戶要走穩的路。 || The client wants a steady road.
+客戶要走衝的路。 || The client wants a bold road.
+客戶要走中間的路。 || The client wants the middle road.
+客戶沒有比，照情況選。 || The client did not compare, so it follows the situation.
+只放現金完全不夠。 || With cash only, it is never enough.
+只放現金100 次只有 {n} 次夠用。 || With cash only, it is enough in just {n} of 100.
+只放現金100 次有 {n} 次夠用，不一定要投資。 || With cash only, it is enough in {n} of 100, so investing is optional.
+用這個組合，100 次有 {n} 次夠用。 || With this mix, it is enough in {n} of 100.
+用這個組合，100 次有 不到 1 次夠用。 || With this mix, it is enough in under 1 of 100.
+計畫裡沒有一定要付的錢，照喜好選就可以。 || Nothing in the plan must be paid, so taste can decide.
+見面先問這幾件 || Ask these first
+為什麼合適 || Why it fits
+需要 || Need
+撐得住 || Can carry
+願意 || Willing
+費用 || Fees
+只放現金，100 次有 {n} 次夠用。 || With cash only, it is enough in {n} of 100.
+只放現金，100 次有 不到 1 次夠用。 || With cash only, it is enough in under 1 of 100.
+{n} 年內運氣差，{$1}最低剩 {$2}。 || With bad luck, {$1} falls to {$2} at the lowest within {n} years.
+{x}，運氣差還剩 {$}。 || {x}, with bad luck {$} is left.
+客戶沒有比。 || The client did not compare.
+基金一年約 {n} 元。 || About ${n} a year for the funds.
+基金一年約 {n} 元，{n2} 個裡面最低。 || About ${n} a year for the funds, the lowest of the {n2}.
+基金一年約 {n} 元，{n2} 個裡面最高。 || About ${n} a year for the funds, the highest of the {n2}.
+不含顧問費。 || The adviser's fee is not included.
+還比過哪些 || What else was offered
+只有一個組合夠近，客戶選的就是它。 || Only one mix is close enough, and the client took it.
+客戶選了最靠近偏好的那一個。 || The client took the one closest to their preference.
+客戶選的，不是最靠近偏好的那一個。 || The client did not take the one closest to their preference.
+情況變差，還夠嗎？ || If things get worse, is it still enough?
+客戶每一題選了什麼 || What the client chose in each question
+題 || No.
+選了 || Took
+沒選 || Left
+多確定 || How sure
+直接選 || Chose at once
+差不多，選不出來 || About the same, could not choose
+再問一次，沒有改 || Asked again, kept it
+再問一次，改選這個 || Asked again, switched to this
+客戶說過結論不像自己，再比了一題，結果還是一樣。 || The client said the result was not like them and compared once more. The result stayed the same.
+哪些是客戶填的，哪些是先猜的 || What the client filled in and what was guessed
+客戶填的 || Filled in by the client
+先猜的 || Guessed
+沒有。 || None.
+改過的答案 || Answers that were changed
+哪些數字是我們自己訂的 || Numbers we set ourselves
+100 次裡 90 次以上算很穩，70 到 89 次算還可以。 || 90 or more of 100 counts as solid, 70 to 89 as okay.
+離偏好 4 分以內才列出來，每個至少差 10%，最多 4 個。 || Only mixes within a distance of 4 are listed, each at least 10% different, 4 at most.
+運氣差，是 100 次裡最差的 10 次。 || Bad luck means the worst 10 of 100.
+賣選擇權的加拿大股，最多放 30%。 || Canadian stocks that sell options: 30% at most.
+偏好是從這 {n} 題學來的，不是百分之百確定。 || The preference was learned from these {n} questions and is not certain.
+用過去的市場資料，重新排出 2,000 種未來。長期報酬用 2026 年 FP Canada 的準則。 || Past market data is reshuffled into 2,000 futures. Long-term returns follow the FP Canada guidelines of 2026.
+都是今天的錢，物價每年漲 2.1%。 || All in today's dollars, with prices rising 2.1% a year.
+沒有算到的 || What is not covered
+稅、帳戶種類、顧問費、保險、老了以後換組合。 || Tax, account types, the adviser's fee, insurance, and changing the mix in old age.
+生活費 || Living costs
+客戶有目標，選衝的組合可能是為了目標，不一定是不怕起伏，見面時可以問一下。 || The client has goals. The bolder mix may be for the goals and not because swings are fine, so it is worth asking.
+支出 || Spending
+收入 || Income
+一次 || Once
+每月 || Monthly
+兼職 || Side job
+租金 || Rental income
+遺產 || Inheritance
+薪水 || Pay
+退休金 || Pension
+別的收入 || Other income
+花錢還是拿錢 || Money out or money in
+看支出還是收入 || Show spending or income
+怎麼拿？ || How is it received?
+每月拿多少 || Amount per month
+拿多少 || Amount
+拿幾年 || For how many years
+例如：獎金 || For example: a bonus
+每月拿 {$}，拿 {n} 年 || {$} a month for {n} years
+一次拿 {$} || {$} once
+先拿 {$}， || {$} first, 
+{x} 一次 {$} || {x} {$} once
+會花的和會多拿的都放上來，之後都能改。 || Add what you will spend and any extra income. You can change it later.
+先確認{x}真的拿得到 || Make sure {x} will really come in
+{x}真的拿得到這麼多嗎？ || Will {x} really bring in this much?
+{x}的收入 || {x}: amount
+算出你需要多少錢 || Work out how much you need
+每一種組合，都先試走一次 || Every mix gets a trial run first
+不夠用的，先拿掉 || The ones that fall short go first
+夠用，也合你喜好的組合 || A mix that is enough and suits you
+選這個 || Pick this
+最適合你的 || Best for you
+人生的花費疊起來，變成需要的錢。每一種組合先試走一次，留下夠用的，選一個喜歡的 || Life's costs stack up into the money you need. Every mix gets a trial run, the ones that are enough stay, and one is picked
+買房 {n} || Home {n}
+小孩 {n} || Kids {n}
+買車 {n} || Car {n}
+旅行 {n} || Trip {n}
+房租 {n} || Rent {n}
+兼職 {n} || Side job {n}
+租金 {n} || Rental income {n}
+遺產 {n} || Inheritance {n}
+大事 {n} || Big event {n}
+別的收入 {n} || Other income {n}
+全部疊起來，每月 || Stacked, a month
+兩個比一比，選你喜歡的 || Compare two, pick one you like
+換個情況 || Try a what-if
+情況已改 || What-if on
+如果情況變了 || What if things change
+好了 || Done
+還原 || Reset
+照計畫 || As planned
+少 {n}% || {n}% less
+多 {n}% || {n}% more
+早 {n} 年 || {n} year(s) earlier
+晚 {n} 年 || {n} year(s) later
+早 {n} 年退休 || Retire {n} year(s) earlier
+晚 {n} 年退休 || Retire {n} year(s) later
+{x}少 {n}% || {x} {n}% less
+{x}多 {n}% || {x} {n}% more
+總共 {$} || {$} in total
+{n} 歲退休 || Retire at {n}
+退休年紀 || Retirement age
+退休前的生活費 || Living costs before retiring
+退休後的生活費 || Living costs after retiring
+這個情況沒辦法算，請換一個。 || This case can't be worked out. Please try another.

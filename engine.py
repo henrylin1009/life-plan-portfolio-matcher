@@ -416,14 +416,6 @@ def ready_mixes(avoid=()):
         out.append((s, w))
     if ok[3] and safe != [3]: out.append((None, np.eye(6)[3]))
     return out
-def endings(R, mixes, client):
-    """For each ready-made mix: the money at the end in every simulated future, the chance of paying the musts and each wish, and what is left at the end of each year (rows: 1 in 10 is lower, middle). Same formula as simulate."""
-    r = R[:, :client['years']*12]; out = []; paid = []; left = []; f = _flows(client)
-    for _, w in mixes:
-        _, V, raw, _ = _walk(r, w, client['money'], f, _soft(client), _first(client)); raw = _helped(r, raw, client); out.append(np.maximum(V[:, -1], 1.)); p = _paid(raw, _items(client)); hold = points(client, True)
-        if hold: k = np.nonzero(_items(client)[0]['line'])[0]; p[0] = ((raw[:, k]+_later(_items(client))[0][k] >= -1e-6).all(1) & _there(V, hold)).mean()
-        paid.append(p); left.append(np.maximum(np.percentile(V[:, 11::12], [10, 50], axis=0), 1.))
-    return np.array(out), np.array(paid), np.array(left)
 def story(R, w, client, buys=()):
     """What one portfolio does on the way: the money at the end of each year (rows: 1 in 10 is lower, middle; high: 1 in 10 is higher), the chance of ever falling more than a fifth from the top, and the usual longest time below an old top (years).
     cut: for spending that can be cut, the chance that it ever is, and the share of it that is paid (usual, 1 in 10 is lower). None = there is no such spending.
@@ -449,8 +441,9 @@ def tightest(R, w, client):
     if not len(due): return c['years']
     V = _walk(R[:, :c['years']*12], w, c['money'], f, _soft(c), _first(c))[1]; gap = V[:, due]-need[due]; least = gap.min(1); order = np.argsort(least); n = len(order); some = order[n//20:3*n//20]; return int(np.median(due[gap[some].argmin(1)])//12)+1
 def without_goals(client):
-    """The client the portfolios are chosen for: a goal (a big sum nobody needs to live on) is not in it, so it never changes the need line, the score or which portfolios are left."""
-    return {**client, 'needs': [n for n in client['needs'] if n['must']]}
+    """The client the portfolios are chosen for: a goal (a big sum or a monthly cost nobody needs to live on) is not in it, so it never changes the need line, the score or which portfolios are left."""
+    outs = [o for o in client['outs'] if not (o.get('extra') and o.get('less'))]+[{**{k: v for k, v in o.items() if k != 'less'}, 'monthly': must_part(o)} for o in client['outs'] if o.get('extra') and o.get('less') and must_part(o) > 0]
+    return {**client, 'outs': outs, 'needs': [n for n in client['needs'] if n['must']]}
 class Goals:
     """The chances of buying what the client would like, with one portfolio. Two of them for each goal: buy = there is enough money in that year; both = and after buying, everything that must be paid is still paid to the end.
     Amounts are in today's prices and rise by `rise` a year until they are bought. Several goals are bought together, so no money is counted twice."""
@@ -581,12 +574,15 @@ def facts(client, R, MX, tick=None, table=None):
     """Everything that follows from the client's numbers. Change one number and all of it is worked out again."""
     return dict(client=client, N=need_line(client), table=simulate(R, MX, client, tick) if table is None else table)
 NEAR = .02                                                       # first pay what is needed: only portfolios this close to the best chance are left to choose from. 6 to 20 times what two such chances differ by luck in 2,000 futures
+OKAY = .70                                                       # below this the plan does not hold. From here to the certainty the client asks for it may go on, with a warning. Our own choice, like the 90
 def surest(F): return np.minimum(F[..., 11], 1-F[..., 5])        # the chance that everything that must be paid or held is
 def safety(f, MX):
     """The portfolios to choose from: safe enough, and hardly less sure than the surest one. With plenty of money that is nearly all of them, near the need line only the steady ones."""
-    ok = filter_feasible(f['table'], f['client'], MX)
+    F, c = f['table'], f['client']; ok = filter_feasible(F, c, MX)
+    if not len(ok): ok = np.where(allowed(MX, c) & (-F[:, 3] <= c.get('max_fall', 1.)) & (surest(F) >= OKAY-1e-9))[0]      # none is sure enough: the best ones, if they come near
     if not len(ok): return ok
     p = surest(f['table'][ok]); return ok[p >= p.max()-NEAR-1e-9]
+def level(best, sure=.9): return 'green' if best >= sure-1e-9 else 'yellow' if best >= OKAY-1e-9 else 'red'
 def zone(light, calm): return 3 if light == 'red' else 1 if calm else 2      # 1: all cash is enough. 2: only an invested portfolio is. 3: nothing is
 def cash_card(R, MX, F, client):
     """What to change so that all cash is enough: the smallest single changes. Also how far cash goes with nothing changed (years, sure enough), and the share of the spending that cash can carry."""
@@ -631,37 +627,16 @@ def fair(F, money, a, b):
     """Is this worth asking? Each side is clearly better in something the page shows, and where one side ends with more than twice the money, the other side is better by 3 steps in something else."""
     u = clear(F, money, a, b); twice = 1/2/STEP[0]; other = u[..., 1:]
     return (u.max(-1) >= 1) & (u.min(-1) <= -1) & ((u[..., 0] <= twice) | (other.min(-1) <= -3)) & ((u[..., 0] >= -twice) | (other.max(-1) >= 3))
-BOARD = (21, 11); PICK = 8.; ALIKE = 10.                         # the picture to pick on: steps across and up; how much one pick counts, tuned on 540 made-up clients (see 先挑圖測試.md); how much a step should look like its neighbours
-def board(F, W):
-    """The picture to pick on: which safe portfolio each place is (row numbers of F). Across: swings, steadiest to boldest. Up: yield, from the least to the most there is at about those swings, so no place is empty.
-    In each place the one with the most growth and money in bad luck close by. Then a few rounds in which each place also looks for a mix like its neighbours, so that a small move is a small change."""
-    (nx, ny), s, y = BOARD, F[:, 8], F[:, 4]; u = (s-s.min())/max(np.ptp(s), 1e-9); good = F[:, 6]+BAD_END*F[:, 17]; good = (good-good.min())/max(np.ptp(good), 1e-9); G = np.empty((nx, ny), int); near = {}
-    for i, x in enumerate(np.linspace(0, 1, nx)):
-        d = abs(u-x); k = np.flatnonzero(d <= max(.04, np.sort(d)[min(len(d)-1, 7)])); a, b = y[k].min(), y[k].max(); v = (y[k]-a)/max(b-a, 1e-9)
-        for j, q in enumerate(np.linspace(0, 1, ny)): c = (d[k]/.05)**2+((v-q)/.1)**2-.5*good[k]; near[i, j] = k, c; G[i, j] = k[c.argmin()]
-    for _ in range(4):
-        for (i, j), (k, c) in near.items(): m = np.mean([W[G[p]] for p in ((i-1, j), (i+1, j), (i, j-1), (i, j+1)) if 0 <= p[0] < nx and 0 <= p[1] < ny], 0); G[i, j] = k[(c+ALIKE*((W[k]-m)**2).sum(1)).argmin()]
-    return G
 class Talk:
     """What is learned from the taps: the weights of the terms of one formula."""
     def __init__(self, f, ok, seed=0, n=3000):
-        self.way = grades; self.picked = False; self.rng = r = np.random.default_rng(seed); self.f = f; self.ok = ok; W = self.tastes = np.ones((n, 6)); W[:, 1] = CALM_TOP*r.uniform(0, 1, n)**CALM; W[:, 2] = r.uniform(0, 1, n)*(r.random(n) >= NO_YIELD); W[:, 3] = NICE*bool(points(f['client'], False)); W[:, 4] = BAD_END; W[:, 5] = np.exp(r.normal(0, 1, n))*(r.random(n) >= NO_EXTRA)*(f['client']['goal'] > 0)
+        self.way = grades; self.rng = r = np.random.default_rng(seed); self.f = f; self.ok = ok; W = self.tastes = np.ones((n, 6)); W[:, 1] = CALM_TOP*r.uniform(0, 1, n)**CALM; W[:, 2] = r.uniform(0, 1, n)*(r.random(n) >= NO_YIELD); W[:, 3] = NICE*bool(points(f['client'], False)); W[:, 4] = BAD_END; W[:, 5] = np.exp(r.normal(0, 1, n))*(r.random(n) >= NO_EXTRA)*(f['client']['goal'] > 0)
         X = terms(f, ok); U = W @ X.T; size = np.maximum(np.ptp(U, 1), 1e-9)[:, None]; self.S = U/size; self.X, self.size = X, size; self.lp = np.zeros(n) if f['client'].get('nerve') is None else NERVE[f['client']['nerve']]*(W[:, 1]-W[:, 1].mean())/W[:, 1].std(); self.asked = []
         top = np.unique(self.S.argmax(1)); self.pool = np.unique(np.r_[top, self.rng.choice(len(ok), min(250, len(ok)), replace=False)])
     @property
     def part(self): return self.tastes[:, [0, 2]] @ self.X[:, [0, 2]].T/self.size      # the score when only the money and the yield are told. Seldom asked for and large, so not kept
-    def yield_pair(self):
-        """The first question for everyone: two real portfolios, the new one with more yield and a lower middle end, as alike as possible in everything else. None = there is no such pair."""
-        F = self.f['table'][self.ok]; k = np.arange(len(F)) if len(F) < 700 else np.random.default_rng(0).choice(len(F), 700, replace=False); d = lambda v: v[k][:, None]-v[k][None]; more, less = d(F[:, 4]), d(F[:, 0])
-        if np.isnan(F[:, 15]).any(): F[k, 15] = self.f['slow'](self.ok[k])
-        s = more/.02-np.abs(d(F[:, 6]-.45*F[:, 8]+.5*F[:, 4]))/.004-np.abs(d(F[:, 8]))/.02-np.abs(d(F[:, 9]))/.05-np.abs(d(F[:, 10]))/.10-np.abs(d(F[:, 1]))/.4-np.abs(d(F[:, 15]))/.2; s[(more < .01) | (less > -.01)] = -99
-        i, j = np.indices(s.shape); s[~fair(F[k], self.f['client']['money'], i, j)] = -99
-        a, b = np.unravel_index(s.argmax(), s.shape); return (int(k[a]), int(k[b])) if s[a, b] > -99 else None
     def p(self): p = np.exp(self.lp-self.lp.max()); return p/p.sum()
     def recommend(self): return int((self.p() @ self.S).argmax())            # the same as solve(f, ok, tastes, p())
-    def hear(self, G, at):
-        """The place picked on the picture, as one answer: tastes that like it more than the other places count more. One pick in five is taken as pure chance, so it never decides alone."""
-        S = self.S[:, G.ravel()]; z = np.exp(PICK*(S-S.max(1, keepdims=True))); self.lp += np.log(.8*z[:, at[0]*G.shape[1]+at[1]]/z.sum(1)+.2/S.shape[1]); self.picked = True
     def next_question(self, focus=None, own=None, apart=1.25):
         """The pair (new, now) whose answer is expected to improve the recommendation most, and by how much. apart: only pairs that look different, one side swings so many times as much or pays a point more dividend; the first question asks for more. focus: what the client just gave as a reason. Among the questions that are nearly as useful, the one that tells most about it; nothing else changes."""
         p, S, now = self.p(), self.S, self.recommend()
@@ -681,18 +656,32 @@ class Talk:
         b = int(g.argmax()); here = Q[T, 1] == now
         if here.any() and g[here].max() >= STAY*g[b]: b = int(np.where(here, g, -9).argmax())
         return tuple(int(v) for v in Q[T[b]]), float(gain[b])
-    def update(self, pair, y, part=False):
+    def ahead(self, pair, part=False, X=None):
+        """How much more each possible person likes the first of the two. X: the terms of the two as they were shown, when the page showed them with a changed case."""
+        if X is not None: return (self.tastes @ (X[0]-X[1]))/self.size[:, 0]
+        S = self.part if part else self.S; return S[:, pair[0]]-S[:, pair[1]]
+    def update(self, pair, y, part=False, X=None):
         """part: the client only heard about the money and the yield, so nothing else may learn from this answer."""
-        a, b = pair; S = self.part if part else self.S; self.lp += np.log((grades(S[:, a]-S[:, b])[:, y] if y < 4 else three(S[:, a]-S[:, b])[:, y-4])+1e-9); self.asked.append(pair)
-    def should_stop(self, gain, most=12): return len(self.asked) >= most or (len(self.asked) >= (2 if self.picked else 3) and gain < .0012)
+        d = self.ahead(pair, part, X); self.lp += np.log((grades(d)[:, y] if y < 4 else three(d)[:, y-4])+1e-9); self.asked.append(pair)
+    def should_stop(self, gain, most=12): return len(self.asked) >= most or (len(self.asked) >= 3 and gain < .0012)
 
 def calmer_bolder(talk):
     """Beside the recommendation: the best one with at least a fifth less swings, and the best one with a fifth more swings and more money in the end. None = there is none."""
     s = talk.p() @ talk.S; F = talk.f['table'][talk.ok]; i = talk.recommend(); best = lambda m: int(np.where(m, s, -9).argmax()) if m.any() else None
     return best(F[:, 8] <= .8*F[i, 8]), best((F[:, 8] >= 1.2*F[i, 8]) & (F[:, 0] > F[i, 0]))
-def top3(talk, MX):
-    s = talk.p() @ talk.S; out = []
-    for j in np.argsort(-s):
-        if all(np.abs(MX[talk.ok[j]]-MX[talk.ok[m]]).sum()/2 >= .2 for m in out): out.append(int(j))
-        if len(out) == 3: break
-    return out
+CLOSE = 4.                                                       # our own choice: how far from the client's preference a portfolio may be to be offered
+SPREAD = .10; OFFERS = 4                                         # how different the portfolios must be inside, and how many are offered at most
+def distance(talk):
+    """How far each portfolio is from what the client was heard to want: over the possible people, the average of how much score each would lose against their own best one, times 100. Even the best portfolio has a distance, because the people do not agree."""
+    return 100*(talk.p() @ (talk.S.max(1, keepdims=True)-talk.S))
+def similar(talk, MX, base=None, most=None):
+    """The portfolios closest to the client's preference, as places in ok, the best first and then by distance.
+    1 the limit: a distance of CLOSE at most. 2 the spread: the one that is least like those already taken, until OFFERS or until nothing differs by 10 points. The best one is always there.
+    base: what to start from, when it is not the one with the highest score. most: the largest swings, after "too bumpy"."""
+    d = distance(talk); F = talk.f['table'][talk.ok]; W = MX[talk.ok]; i = talk.recommend() if base is None else int(base); out = [i]
+    left = np.flatnonzero((d <= CLOSE+1e-9) & (np.abs(W-W[i]).sum(1)/2 >= SPREAD-1e-9) & (F[:, 8] <= (np.inf if most is None else max(most, F[i, 8]))))
+    while len(out) < OFFERS and len(left):
+        D = np.abs(W[left][:, None]-W[out][None]).sum(2)/2; k = max(range(len(left)), key=lambda k: (round(float(D[k].min()), 6), round(float(D[k].sum()), 6), -float(d[left[k]])))
+        if D[k].min() < SPREAD-1e-9: break
+        out.append(int(left[k]))
+    return [i]+sorted(out[1:], key=lambda j: d[j])

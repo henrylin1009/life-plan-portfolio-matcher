@@ -15,8 +15,8 @@ def life(v, living):
     if living < 100: return None
     m = abs(v)/living; return '幾乎沒有' if m < .05 else '不到 1 個月的生活費' if m < 1 else f'約 {m:.0f} 個月的生活費' if m < MONTHS else f'約 {m/12:.0f} 年的生活費'
 def look(s):
-    """The year every card looks at: when the pay stops, else 30 years from now, at most the end."""
-    Y = s.e['years']; stop = max((i['end'] for i in s.e['ins'] if i.get('pay') and i['end'] < Y), default=0); return stop or min(30, Y)
+    """The year every card looks at: when the pay stops, age 80 for who has stopped already, else 30 years from now, at most the end."""
+    Y = s.e['years']; stop = max((i['end'] for i in s.e['ins'] if i.get('pay') and i['end'] < Y), default=0); age = s.c.get('age') or 0; return stop or (80-age if age and age < 80 < age+Y else min(30, Y))
 def when(s, y): return f'{s.c["age"]+y} 歲' if s.c.get('age') else f'第 {y} 年底'
 def aged(s, text):
     """第 10 年 -> 第 10 年（42 歲）, and the names of the client's own sums."""
@@ -52,14 +52,12 @@ def pair(s, x, y):
     got = lambda k: big(abs(d[k])) if k else None
     return dict(sides=out, same=not up and not down, kinds=[up, down], amounts=[got(up), got(down)], raw=[abs(d[up]) if up else None, abs(d[down]) if down else None], base=base(s), look=look(s))
 def own(s, row): n = nums(s, lines(s, row), s.F[int(row)]); return dict(words(s, n), fan=fan(s, lines(s, row)))
-def board(s, b):
-    """The picture to pick on, in words. b: what film.board worked out."""
-    return dict(size=b['size'], at=b['at'], look=look(s), rows=[dict(w=r['w'], fan=fan(s, [l[1:] for l in r['lines']]), **words(s, nums(s, [l[1:] for l in r['lines']], f))) for r, f in zip(b['rows'], b['F'])])
 def fit(s):
     """How many portfolios suit, how often the best one and all cash are enough, and the bars from calm to bold."""
     import carry
-    may = E.allowed(s.MX, s.e); must = bool(E._items(s.e)[0]['line'].any()); wish = sorted({s.c['names'][j] for j, n in enumerate(s.c['needs']) if not n['must'] and j < len(s.c['names'])})
-    return dict(count=int(may[s.ok].sum()), total=int(may.sum()), bars=carry.bars(s), cash=carry.cash(s), best=carry.full(E.surest(s.F[may]).max()), sure=round(s.e['sure']*100), must=must, wish=wish)
+    may = E.allowed(s.MX, s.e); must = bool(E._items(s.e)[0]['line'].any()); wish = list(dict.fromkeys([s.c['names'][j] for j, n in enumerate(s.c['needs']) if not n['must'] and j < len(s.c['names'])]+[o['kind'] for o in s.c['outs'] if o.get('extra') and o.get('less') and o.get('kind')]))
+    best = float(np.nanmax(np.where(may, E.surest(s.F), 0)))
+    return dict(level=E.level(best, s.e['sure']) if must else 'green', count=int(may[s.ok].sum()), total=int(may.sum()), bars=carry.bars(s), cash=carry.cash(s), best=carry.full(best), sure=round(s.e['sure']*100), must=must, wish=wish)
 def told(s):
     """The real choices of the comparisons: (kind taken, kind given up, the words on the card). A tie is left out."""
     out = []
@@ -72,17 +70,17 @@ def why(s):
     """Card 1. Only what was really chosen."""
     c = told(s); road = [t for t in c if {t['took'], t['gave']} & {'fall', 'bad'} and 'end' in (t['took'], t['gave'])]; n = len(road); flat = sum(t['took'] != 'end' for t in road); last = (road or c or [None])[-1]
     last = last if last and last['took'] and last['gave'] else None; swap = last and dict(gave=last['cost'], gave_money=last['lost'], got=last['good'], got_money=last['got'])
-    if s.stay or s.took is not None:      # what this change itself costs and gives, against the one the answers led to
+    if s.took is not None:      # what this change itself costs and gives, against the one the answers led to
         t = '這是你自己換的組合。'; p = pair(s, s.ok[s.shown()], s.ok[s.t.recommend()]); a = p['sides'][0]; k = p['kinds']; swap = dict(gave=a['cost'], gave_money=p['amounts'][1], got=a['good'], got_money=p['amounts'][0]) if all(k) else None
     elif not c: t = '兩邊對你來說都差不多。' if s.log else '你沒有比，所以照你的情況選。'
     elif not n: t = '比較的時候，你在意的是領錢。' if sum(q['took'] == 'pay' for q in c)*2 > len(c) else '你有時選這邊，有時選那邊。'
     elif n == 1: t = f'你選了比較{"平" if flat else "快"}的路。'
     elif flat in (0, n): t = f'{n} 次，你每次都選比較{"平" if flat else "快"}的路。'
     else: t = f'{n} 次裡有 {flat} 次，你選了比較平的路。' if flat*2 > n else f'{n} 次裡有 {n-flat} 次，你選了比較快的路。' if flat*2 < n else '你有時要穩，有時要快。'
-    return dict(title=t, swap=swap, text='所以照你一開始挑的位置，不替你猜。' if s.at is not None else '所以照你的情況，選整體比較好的那個。')
+    return dict(title=t, swap=swap, text='所以照你的情況，選整體比較好的那個。')
 def parts(s, row, mine):
     """What is in the portfolio, and what happens when one part is taken away and shared among the others."""
-    w = s.MX[row]; have = [int(k) for k in np.argsort(-w, kind='stable') if w[k] > 1e-9]; gone = {}
+    w = s.MX[row]; have = [k for k in range(6) if w[k] > 1e-9]; gone = {}      # always the same order
     if len(have) > 1:
         W = np.array([np.where(np.arange(6) == k, 0, w)/(1-w[k]) for k in have]); R = S.futures(s.e['years']); y = when(s, look(s))
         for k, v, f in zip(have, W, E.simulate(R, W, s.e)):
@@ -109,4 +107,4 @@ def ending(s, made):
         bars.append(dict(name=b['name'], end=n['end'], text=text, small=q['small'], life='壞年幾乎不跌。' if n['part'] < .003 else f'壞年跌{q["fall_life"]}。' if q['fall_life'] else '', warn=None if b['safe'] else '一定要付的錢，這個不夠穩。', change=b.get('change')))
     soft = K.others(s, j)['calm'] if not s.kept and s.took is None else None; dreams = [dict(name=s.c['names'][d['at']] if d['at'] < len(s.c['names']) else '那筆錢', when=when(s, d['year']), chance=hundred(d['chance'], made['living']['ok']) if made['living']['kind'] == 'pay' else d['both'], note='買了就不用再付房租，所以機會比不買高。' if made['living']['kind'] == 'pay' and int(d['chance']*100+1e-6) > made['living']['ok']+1 and s.c['needs'][d['at']].get('stops') else None, ways=[aged(s, w) for w in d.get('ways') or []][:2]) for d in s.dreams(s.MX[row], True)]
     live = {**made['living'], 'title': aged(s, made['living']['title']), 'lines': [aged(s, t) for t in made['living']['lines']]}
-    return dict(why=why(s), mix=parts(s, row, mine), me=me, base=base(s), look=y, bad=made['bad'], dip=dip(s, row), living=live, worst=made['worst'] and aged(s, made['worst']['text']), dreams=dreams, bars=bars, calm=None if soft is None else pair(s, int(s.ok[soft]), row), mine=bool(s.mine is not None and not s.stay and s.took is None and not s.alike(s.mine, s.t.recommend())), stay=bool(s.stay), kept=bool(s.kept), calmer=bool(s.shaky))
+    return dict(why=why(s), mix=parts(s, row, mine), me=me, base=base(s), look=y, bad=made['bad'], dip=dip(s, row), living=live, worst=made['worst'] and aged(s, made['worst']['text']), dreams=dreams, bars=bars, calm=None if soft is None else pair(s, int(s.ok[soft]), row))

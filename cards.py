@@ -12,10 +12,10 @@ tens = lambda f: 10*(1+min(float(f[9]), 0.))                     # what is left 
 def why(s):
     """Card 1. Only what the client really chose, and only a pattern when nothing chosen says the opposite."""
     got = s.taken(); n = len(got); p = s.pattern()
-    if s.stay or s.took is not None: return dict(kind='own', title='這是你自己選的組合。', text=f'你比了 {len(s.log)} 次，最後換回一開始挑的那個。' if s.stay else '你看過兩個以後，換成了這一個。')
+    if s.took is not None: return dict(kind='own', title='這是你自己選的組合。', text='你看過兩個以後，換成了這一個。')
     if p: k, w, n, b = p; return dict(kind='steady', title=f'你{"兩" if n == 2 else n if n > 10 else TEN[n]}次都選了，{GOOD[k]}的那邊。' if w == n else f'你選了 {n} 次，有 {w} 次選{GOOD[k]}的那邊。', text=f'為了這個，你接受{COST[b]}。')
     if n: a, b = got[-1]; return dict(kind='mixed', title='你沒有一直選同一邊。', text=f'選了 {n} 次，各有取捨。最近一次，你選了{GOOD[a]}，接受{COST[b]}。')
-    if s.log: return dict(kind='same', title='兩邊對你來說，都差不多。', text='所以主要照你一開始在圖上挑的位置。' if s.at is not None else '所以照你的情況，選整體比較好的那個。')
+    if s.log: return dict(kind='same', title='兩邊對你來說，都差不多。', text='所以照你的情況，選整體比較好的那個。')
     return dict(kind='one', title='照你的情況，適合的不多。', text='所以沒有讓你比，直接看這一個。' if len(s.ok) == 1 else '你沒有比，所以照你的情況選。')
 def trade(s):
     """The learned taste as one trade: how much more is usually wanted at the end for a bad year that loses 2% of the account more. Read off the safe portfolios: how a deeper bad year goes with swings and bad luck there. None = they hardly differ."""
@@ -94,24 +94,23 @@ def living(s, row):
     return dict(kind='pay', ok=k, title=f'{name}，100 種未來裡{"全部都夠" if ok > 1-1e-9 else f"有 {k} 種都夠" if k else "不到 1 種夠"}。', lines=out)
 def others(s, mine):
     """Card 6: five portfolios from all cash to all stocks, next to the one on the page."""
-    ok, F = s.ok, s.F[s.ok]; p = s.t.p() @ s.t.S; best = lambda m: int(np.where(m, p, -9).argmax()) if m.any() else None; i = mine; calm, bold = best(F[:, 8] <= .8*F[i, 8]), best((F[:, 8] >= 1.2*F[i, 8]) & (F[:, 0] > F[i, 0])); W = [np.eye(6)[3]]; name = ['全部現金']; other = None if s.mine is None or s.alike(s.mine, s.t.recommend()) else s.t.recommend() if s.stay else s.mine
+    ok, F = s.ok, s.F[s.ok]; p = s.t.p() @ s.t.S; best = lambda m: int(np.where(m, p, -9).argmax()) if m.any() else None; i = mine; calm, bold = best(F[:, 8] <= .8*F[i, 8]), best((F[:, 8] >= 1.2*F[i, 8]) & (F[:, 0] > F[i, 0])); W = [np.eye(6)[3]]; name = ['全部現金'];
     if 3 in (s.e.get('avoid') or []): W, name = [], []
-    for n, j in (('穩一點', calm), ('你的', mine), ('冒險一點', bold), ('照你的回答' if s.stay else '你一開始挑的', other)):
+    for n, j in (('穩一點', calm), ('你的', mine), ('冒險一點', bold)):
         if j is not None: W.append(s.MX[ok[j]]); name.append(n)
-    if s.mine is None and s.wish is not None: W.append(s.MX[s.wish]); name.append('你一開始挑的')      # not one of the safe ones
     full = [w for t, w in E.ready_mixes(s.e.get('avoid') or []) if t == 10]
     if full: W.append(full[0]); name.append('全部股票')
     W = np.array(W); keep = [k for k, w in enumerate(W) if name[k] == '你的' or np.abs(w-s.MX[ok[mine]]).sum() > 1e-6]; W, name = W[keep], [name[k] for k in keep]; f = E.simulate(S.futures(s.e['years']), W, s.e); good = set(E.filter_feasible(f, s.e, W)); me = f[name.index('你的')]; Y = s.e['years']; must = E._items(s.e)[0]['line'].any(); out = []
     for k, (n, v) in enumerate(zip(name, f)):
         d = np.exp(v[0])-np.exp(me[0]); left = tens(v); fall = f'壞的一年 10 萬會剩 {left:.1f} 萬' if v[9] < -.002 else '壞的一年也幾乎不會跌'; own = '' if f'{left:.1f}' == f'{tens(me):.1f}' else f'，你的是 {tens(me):.1f} 萬'; say = f'第 {Y} 年底一般剩 {big(np.exp(v[0]))}，{fall}。' if n == '你的' else f'第 {Y} 年底一般{"多" if d > 0 else "少"}剩 {near(d)}，{fall}{own}。'
         if k not in good and n != '你的': say += f'一定要付的錢，付得出來的機會是 {T.chance(E.surest(v))}，不夠穩。' if must else '它超過你設的限制。'
-        out.append(dict(name=n, safe=n == '你的' or k in good, end=float(np.exp(v[0])), text=say, swings=float(v[8]), change=None if n not in ('你一開始挑的', '照你的回答') else 'mine' if n == '你一開始挑的' else 'answers', weights=[float(q) for q in W[k]]))
+        out.append(dict(name=n, safe=n == '你的' or k in good, end=float(np.exp(v[0])), text=say, swings=float(v[8]), weights=[float(q) for q in W[k]]))
     out.sort(key=lambda o: (o['swings']))      # from calm to bold
     far = np.linspace(0, len(ok)-1, min(400, len(ok))).astype(int); return dict(bars=out, dots=[[round(float(F[j, 8]), 4), round(float(np.exp(F[j, 0])))] for j in far], calm=calm)
 def make(s):
     """All seven. The page draws them, it works nothing out."""
     j = s.shown(); row = int(s.ok[j]); w = s.MX[row]; f = s.F[row]; e = s.e; m, Y = e['money'], e['years']; o = others(s, j); gone = without(s, w); L = s.lines(); M = S.M
-    blocks = [dict(k=int(k), name=M.ASSETS[k], share=round(float(w[k])*100), yuan=T.about(w[k]*m), job=JOB[k], pay=T.about(w[k]*M.YIELD[k]*m), fee=T.about(w[k]*M.MER[k]*m), gone=gone.get(int(k))) for k in np.argsort(-w, kind='stable') if w[k] > 1e-9]
+    blocks = [dict(k=int(k), name=M.ASSETS[k], share=round(float(w[k])*100), yuan=T.about(w[k]*m), job=JOB[k], pay=T.about(w[k]*M.YIELD[k]*m), fee=T.about(w[k]*M.MER[k]*m), gone=gone.get(int(k))) for k in range(6) if w[k] > 1e-9]
     soft = o['calm']; g = None if soft is None else s.F[s.ok[soft]]; often = Y/10
     two = None if g is None else [['壞的一年，10 萬剩', f'{tens(f):.1f} 萬', f'{tens(g):.1f} 萬'], [f'第 {Y} 年底，一般剩', big(np.exp(f[0])), big(np.exp(g[0]))], [f'第 {Y} 年底，運氣差剩', big(np.exp(f[1])), big(np.exp(g[1]))]]
-    return dict(why=why(s), trade=trade(s), worst=worst(s, row), mix=dict(text=character(w), blocks=blocks, pay=T.about(float(f[4])*m), fee=T.about(float(w @ M.MER)*m)), end=dict(year=Y, today=big(np.exp(f[0])/(1+s.c.get('grow', 0.))**Y), usual=big(np.exp(f[0])), low=big(np.exp(f[1]))), bad=dict(left=round(tens(f), 1), loss=bool(f[9] < -.002), back=recover(w), often='10 年裡大約會碰到 1 次', count=f'{Y} 年裡大約會碰到 {round(often)} 次' if often >= 1.5 else '10 年裡大約會碰到 1 次'), living=living(s, row), others={k: v for k, v in o.items() if k != 'calm'}, accept=dict(two=two, weights=None if soft is None else [float(v) for v in s.MX[s.ok[soft]]], done=s.kept, back=bool(s.shaky)), life=dict(line=L['asset'][1], need=L['need'] if L['kind'] == 'need' else None, events=[dict(year=n['year'], text=f'{{{i}}}') for i, n in enumerate(s.c['needs'])]+[dict(year=y, text='收入停') for y in sorted({i['end'] for i in e['ins'] if i['end'] < Y})[:1]]))
+    return dict(why=why(s), trade=trade(s), worst=worst(s, row), mix=dict(text=character(w), blocks=blocks, pay=T.about(float(f[4])*m), fee=T.about(float(w @ M.MER)*m)), end=dict(year=Y, today=big(np.exp(f[0])/(1+s.c.get('grow', 0.))**Y), usual=big(np.exp(f[0])), low=big(np.exp(f[1]))), bad=dict(left=round(tens(f), 1), loss=bool(f[9] < -.002), back=recover(w), often='10 年裡大約會碰到 1 次', count=f'{Y} 年裡大約會碰到 {round(often)} 次' if often >= 1.5 else '10 年裡大約會碰到 1 次'), living=living(s, row), others={k: v for k, v in o.items() if k != 'calm'}, accept=dict(two=two, weights=None if soft is None else [float(v) for v in s.MX[s.ok[soft]]], done=s.kept), life=dict(line=L['asset'][1], need=L['need'] if L['kind'] == 'need' else None, events=[dict(year=n['year'], text=f'{{{i}}}') for i, n in enumerate(s.c['needs'])]+[dict(year=y, text='收入停') for y in sorted({i['end'] for i in e['ins'] if i['end'] < Y})[:1]]))

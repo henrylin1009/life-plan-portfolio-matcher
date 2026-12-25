@@ -86,7 +86,7 @@ def clean(d):
             real = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
             if not isinstance(s, list) or not 2 <= len(s) <= 80 or any(not isinstance(p, list) or len(p) != 2 or type(p[0]) is not int or not real(p[1]) or not 0 <= p[1] <= 1000 for p in s) or s[0] != [n['start']+1, 1] or any(a[0] >= b[0] for a, b in zip(s, s[1:])) or s[-1][0] > n['end']: raise Bad(kind, '花費的線有一個點不對，請再看一下')
             if any(p[1] != 1 for p in s): n['shape'] = [[p[0], float(p[1])] for p in s]
-    for kind, flag in (('ins', 'pay'), ('outs', 'follow'), ('outs', 'extra'), ('ins', 'once'), ('outs', 'once'), ('ins', 'flat'), ('outs', 'flat')):       # which lines are a salary, and which spending may grow with it
+    for kind, flag in (('ins', 'pay'), ('ins', 'extra'), ('outs', 'follow'), ('outs', 'extra'), ('ins', 'once'), ('outs', 'once'), ('ins', 'flat'), ('outs', 'flat')):       # which lines are a salary, and which spending may grow with it
         for n, o in zip(c[kind], d.get(kind) or []):
             if not isinstance(o.get(flag) or False, bool): raise Bad(kind, '資料的格式不對')
             if o.get(flag): n[flag] = True
@@ -114,16 +114,19 @@ def clean(d):
 # ---------- what if ----------
 ONE = dict(needs='need', ins='in', outs='out', keep='keep'); ROWS = {v: k for k, v in ONE.items()}      # how a line is called in the key of a change
 KNOB = dict(less='其中可以少的', monthly='每月多少', start='從第幾年', end='到第幾年', amount='多少錢', year='幾年後')
+def whole(form):
+    """The same client when every goal must be paid too, and the rent stops at the home. None = there is no goal, or it can not be drawn."""
+    B = ((form or {}).get('plan') or {}).get('blocks') or []
+    if not any(b.get('dir') == 'out' and not b.get('must') and not b.get('off') for b in B): return None
+    try: return clean({**form, 'plan': {**form['plan'], 'blocks': [{**b, 'must': True} for b in B]}})
+    except Bad: return None
+
 def knobs(c):
     """Everything a client can change in "what if": key, name, value as shown on the page, and which slider fits."""
     out = [dict(key='money', name='帳戶裡有多少錢', value=c['money'], kind='money'), dict(key='years', name='看幾年', value=c['years'], kind='years'), dict(key='goal', name='目標', value=c['goal'], kind='goal'), dict(key='grow', name='物價每年漲多少', value=round(c['grow']*100, 2), kind='grow')]
     for kind, what, keys in (('outs', '支出', ('monthly', 'start', 'end')), ('ins', '收入', ('monthly', 'start', 'end')), ('needs', '大筆要用的錢', ('amount', 'year')), ('keep', '想保有的錢', ('amount', 'year'))):
         for j, n in enumerate(c[kind]): out += [dict(key=f'{ONE[kind]}{j}_{k}', name=f'{what}{j+1 if len(c[kind]) > 1 else ""}：{"開始時每月多少" if k == "monthly" and n.get("shape") else KNOB[k]}', value=n[k]+(k == 'start'), kind={'start': 'from', 'end': 'to', 'less': 'monthly'}.get(k, k)) for k in keys+(('less',) if n.get('less') else ())]
     return out+[dict(key='other', name='別處的現金', value=c.get('other', 0.), kind='other'), dict(key='sure', name='要付的錢，要多少把握', value=round(c['sure']*100, 2), kind='sure')]
-def say_change(c, key, v, year=None):
-    if key == 'sudden': return f'第 {year} 年突然要花 {T.short(v)}'
-    k = next(k for k in knobs(c) if k['key'] == key); show = lambda v: {'money': T.short, 'other': T.short, 'goal': T.short, 'amount': T.short, 'monthly': lambda v: f'{v:,.0f} 元', 'grow': lambda v: f'{v:g}%', 'sure': lambda v: f'{v:g}%', 'from': lambda v: f'第 {v:.0f} 年', 'to': lambda v: f'第 {v:.0f} 年'}.get(k['kind'], lambda v: f'{v:.0f} 年')(v)
-    return f'{k["name"]}，從 {show(k["value"])}改成 {show(v)}'
 def refit(n, old):
     """After the years of a line changed: a last point that stood on the last year moves with it, points outside are cut off where the line crosses the edge."""
     if 'shape' not in n: return
@@ -185,39 +188,18 @@ def as_form(c):
 
 class Session:
     """like: another talk with the same answers, whose tastes are kept (used by "what if")."""
-    def __init__(self, client, seed=1, R=None, like=None): self.c = client; self.seed = seed; self.R = R; self.like = like; self.log = []; self.now = None; self.gap = None; self.ok = []; self.known = {}; self.pinch = {}; self.idle = None; self.before = []; self.done = self.extra = False; self.crash = None; self.doubts = []; self.fine = self.told = self.who = False; self.rounds = self.more = 0; self.cap = self.no = None
+    def __init__(self, client, seed=1, R=None, like=None): self.c = client; self.seed = seed; self.R = R; self.like = like; self.log = []; self.now = None; self.gap = None; self.ok = []; self.known = {}; self.pinch = {}; self.idle = None; self.before = []; self.done = self.extra = False; self.crash = None; self.doubts = []; self.who = False; self.rounds = self.more = 0; self.cap = self.no = None
     def run(self, tick=None, table=None, stage=lambda text: None):
         """The slow part. True = something is reachable, False = see gap. table: the big table if it was already worked out. stage: told what is being done now."""
         self.MX = E.build_mixes()
         if self.R is None: self.R = futures(self.c['years'])
-        self.goals = {}; self.wants = sorted(((j, n) for j, n in enumerate(self.c['needs']) if not n['must']), key=lambda t: t[1]['year']); self.wants = [next(t for t in self.wants if t[0] == j) for j in self.like.turns()] if self.like and sorted(self.like.turns()) == sorted(j for j, _ in self.wants) else self.wants; self.asked_goal = None; self.took = None; self.offers = {}; self.f = E.facts(E.without_goals(self.c), self.R, self.MX, tick, table); self.F, self.e = self.f['table'], self.f['client']; self.f['slow'] = lambda rows: E.simulate(futures(self.e['years']), self.MX[rows], self.e, slow=True)[:, 15]; self.ok = E.safety(self.f, self.MX); stage('stress'); self.light, self.weak, self.calm = E.light(self.R, futures(self.c['years']+5), self.F, self.e, self.MX); self.zone = E.zone(self.light, self.calm); self.final = self.guessed = self.picked = self.first = self.fell = None; self.back = False
+        self.goals = {}; self.wants = sorted(((j, n) for j, n in enumerate(self.c['needs']) if not n['must']), key=lambda t: t[1]['year']); self.wants = [next(t for t in self.wants if t[0] == j) for j in self.like.turns()] if self.like and sorted(self.like.turns()) == sorted(j for j, _ in self.wants) else self.wants; self.asked_goal = None; self.took = self.alt = None; self.offers = {}; self.f = E.facts(E.without_goals(self.c), self.R, self.MX, tick, table); self.F, self.e = self.f['table'], self.f['client']; self.f['slow'] = lambda rows: E.simulate(futures(self.e['years']), self.MX[rows], self.e, slow=True)[:, 15]; self.ok = E.safety(self.f, self.MX); stage('stress'); self.light, self.weak, self.calm = E.light(self.R, futures(self.c['years']+5), self.F, self.e, self.MX); self.zone = E.zone(self.light, self.calm); self.first = self.fell = None; self.back = False
         stage('talk' if len(self.ok) else 'gap')
         self.cash = float(E.surest(self.F[(self.MX[:, 3] > .999).argmax()])); may = E.allowed(self.MX, self.e) & (-self.F[:, 3] <= self.e.get('max_fall', 1.)); v = float(np.floor(np.where(may, E.surest(self.F), 0).max()*100+1e-6)/100); self.best = v if v >= .5 else None
         if len(self.ok):
-            self.V = E.seen(self.F).copy(); self.t = E.Talk(self.f, self.ok, self.seed); self.V[:, 2] *= E.has_need(self.e); self.G = None; self.mine = self.at = self.wish = None; self.stay = False; self.kept = self.shaky = False; self.t.way = E.three; self.x = E.steps(self.V, self.c['money'])
+            self.V = E.seen(self.F).copy(); self.t = E.Talk(self.f, self.ok, self.seed); self.V[:, 2] *= E.has_need(self.e); self.kept = False; self.t.way = E.three; self.x = E.steps(self.V, self.c['money'])
             if self.like: self.t.lp = self.like.t.lp.copy(); self.log = self.like.log; self.crash = self.like.crash; self.done = True      # the same possible people in the same order, so what was learned still fits
-        if self.zone > 1: at = [j for j, n in enumerate(self.c['needs']) if n['must']]; self.gap = {re.sub(r'^need(\d+)', lambda m: f'need{at[int(m[1])]}', k): v for k, v in self.fix_card().items()}      # the card counts only the needs, the page counts the goals too
         self.total = int(may.sum()); self.R = None; return len(self.ok) > 0
-    def fix_card(self):
-        """Every line of the card leads to a plan that all cash can pay. Only when cash already can, and what the client refuses is in the way, it is the card of the portfolios."""
-        self.months = self.most = None
-        if self.calm or self.cash >= self.e['sure']-1e-9: return E.gap_card(self.R, self.MX, self.F, self.e)
-        out, self.months, self.most = E.cash_card(self.R, self.MX, self.F, self.e); return out
-    def cash_says(self):
-        """How far all cash goes with the plan as it is."""
-        if self.months is None: return []
-        y, m = divmod(self.months, 12); sure = f'{self.e["sure"]*100:.0f}%'; long = ' '.join(t for t in (f'{y} 年' if y else '', f'{m} 個月' if m else '') if t); out = [f'全部放現金，有 {sure} 把握可以付 {long}。' if long else '全部放現金，一開始就付不出來。']; outs = self.c['outs']
-        if self.most is not None and outs:
-            if len(outs) == 1: q = 100 if outs[0]['monthly'] >= 1000 else 10; v = np.floor(outs[0]['monthly']*self.most/q+1e-6)*q; out.append(f'要付滿 {self.e["years"]} 年，每月最多花 {v:,.0f} 元{"，後面照同樣比例" if outs[0].get("shape") else ""}（現在 {outs[0]["monthly"]:,.0f}）。')
-            else: out.append(f'要付滿 {self.e["years"]} 年，每筆支出最多花現在的 {np.floor(self.most*100+1e-6):.0f}%。')
-        return out
-    def held_first(self, w):
-        """The cash that is kept first, in words, next to the cash of the portfolio on the page. None = nothing was asked for."""
-        c = self.c; off = bool(c.get('spare_off')); r = E.reserve({**c, 'spare_off': False})
-        if not r: return None
-        say = lambda v: T.about(v); m = c['spare_months']; parts = [t for t in (r['near'] and f'一年內要付的，扣掉收入，{say(r["near"])}', r['sudden'] and f'急用，{m:g} 個月花費，{say(r["sudden"])}', r['share'] and f'急用，再加帳戶的 {c["spare_share"]*100:g}%，{say(r["share"])}') if t]
-        if c.get('other_ready') and m: parts = [t.replace(' 個月花費，', ' 個月花費，扣掉別處的現金，還要 ') for t in parts]
-        return dict(off=off, cut=r['cut'], want=say(r['want']), keep=say(r['part']*c['money']), part=f'{r["part"]*100:.1f}%', parts=parts, own=bool(w[3]*c['money'] >= r['want']-1e-6), cash=say(w[3]*c['money']), later=f'{w[3]*100:.0f}%', now=[float(v) for v in E.today(w, 0. if off else r['part'])])
     def elsewhere(self, row):
         """The cash elsewhere next to one portfolio: numbers of the account alone and of everything together, and what that money does and does not do. None = there is none."""
         c = self.e
@@ -267,49 +249,27 @@ class Session:
         if self.now: return self.now
         if self.done and not self.extra: return None
         t, F, x = self.t, self.V, self.x
-        if self.at is None and not self.log and (pair := t.yield_pair()):            # without a first pick, start with yield: more cash every year, less money at the end
-            a, b = (int(self.ok[k]) for k in pair); s = T.yield_question((F[a, 3]-F[b, 3])*self.e['money'], np.exp(F[b, 0])-np.exp(F[a, 0]), self.e['years']); d = np.zeros(4); d[[0, 3]] = (x[a]-x[b])[[0, 3]]
-            self.now = dict(n=1, pair=pair, a=a, b=b, here=False, up=[3], down=[0], d=d, text=s, part=True); return self.now
-        first = 1.25 if self.log else FIRST; pair, gain = t.next_question('短期跌' if self.extra else self.log[-1]['why'] if self.log else None, self.mine if not self.log else None, apart=first)
-        if first == FIRST and self.mine is not None and pair is not None and not self.wide(pair): pair, gain = t.next_question(apart=first)      # nothing is far enough from the client's own pick: two others
-        if pair is None and not self.log and self.mine is not None: pair, gain = t.next_question(apart=first)
+        pair, gain = t.next_question('短期跌' if self.extra else self.log[-1]['why'] if self.log else None, apart=1.25 if self.log else FIRST)      # the first two are far apart, or the furthest there is
         if pair is None or (t.should_stop(gain, self.c['most']) and not self.extra): self.done = True; self.extra = False; return None
         a, b = self.ok[pair[0]], self.ok[pair[1]]; here = pair[1] == t.recommend(); up, down = T.differences(F[a], F[b], x[a], x[b])
         if not up+down: self.done = True; self.extra = False; return None         # nothing the client could see
         self.now = dict(n=len(self.log)+1, pair=pair, a=int(a), b=int(b), here=bool(here), up=up, down=down, d=x[a]-x[b], text='你要換嗎？', part=False); return self.now
-    def wide(self, pair): v = self.F[self.ok[list(pair)], 8]; return bool(v.max() >= FIRST*max(v.min(), 1e-4)-1e-9)
     def facts(self, row):
         """Everything the program lets anyone say about one portfolio: short sentences, each with its own number."""
         c = self.e; s = self.story(row); f = self.F[row]; Y = c['years']; out = {}
         for n, y in self.years(): lo, mid = s['left'][:, y-1]; out[n[0]+'一般'] = f'{y} 年後一般有 {T.money(mid)}'; out[n[0]+'差'] = f'{y} 年後運氣差時剩 {T.money(lo)}'
         if E.has_need(c): out['gap'] = f'運氣差時，最緊那刻（大約第 {self.tight(row)} 年）的錢'+('剛好夠' if (g := T.show(2, self.V[row])) == '剛好' else '比需要的'+g)
         return {**out, '配息': f'每年配息 {f[4]*100:.1f}%，照現在的錢約 {f[4]*c["money"]:,.0f} 元', '跌兩成': f'途中跌超過兩成的機會是 {s["fifth"]*100:.0f}%', '回本': f'跌下去以後，最久一般要 {s["under"]:.1f} 年才回到原來的高點'}
-    def save(self): self.before.append(dict(kept=self.kept, shaky=self.shaky, mine=self.mine, at=self.at, wish=self.wish, stay=self.stay, heard=self.t.picked, final=self.final, guessed=self.guessed, picked=self.picked, first=self.first, fell=self.fell, back=self.back, lp=self.t.lp.copy(), asked=list(self.t.asked), log=list(self.log), now=self.now, done=self.done, extra=self.extra, crash=self.crash, asked_goal=self.asked_goal, took=self.took, fine=self.fine, told=self.told, who=self.who, rounds=self.rounds, more=self.more, cap=self.cap, no=self.no))
-    def board(self):
-        """The picture to pick on, place by place: row numbers in ok."""
-        if self.G is None: self.G = E.board(self.F[self.ok], self.MX[self.ok])
-        return self.G
-    def pick(self, at):
-        """The client's first pick on the picture, made over every mix that is allowed, whatever the plan can carry. It counts as one answer about taste. wish: its row. mine: its place among the safe ones, None when it is not one of them."""
-        import plan; G = plan.board(self)
-        if not (isinstance(at, list) and len(at) == 2 and all(type(v) is int and 0 <= v < n for v, n in zip(at, G.shape))): raise Bad('at', '請在圖上點一個位置')
-        if self.log or self.now: raise Bad('at', '已經開始比了')
-        self.save(); plan.hear(self, at); self.at = at; self.wish = int(G[tuple(at)]); k = np.flatnonzero(self.ok == self.wish); self.mine = int(k[0]) if len(k) else None
-    def place(self, j):
-        """Where a portfolio is on the picture: the place that looks most like it."""
-        G = self.board(); F = self.F[self.ok]; d = lambda k: (F[G, k]-F[j, k])/max(np.ptp(F[:, k]), 1e-9); return [int(v) for v in np.unravel_index((d(8)**2+d(4)**2+.05*(G != j)).argmin(), G.shape)]
-    def alike(self, a, b):
-        """Close enough to be one point on the picture: the swings and the yield differ by less than a tenth of what there is."""
-        F = self.F[self.ok]; return a == b or all(abs(F[a, k]-F[b, k]) <= .1*np.ptp(F[:, k]) for k in (8, 4))
+    def save(self): self.before.append(dict(kept=self.kept, first=self.first, fell=self.fell, back=self.back, lp=self.t.lp.copy(), asked=list(self.t.asked), log=list(self.log), now=self.now, done=self.done, extra=self.extra, crash=self.crash, asked_goal=self.asked_goal, took=self.took, alt=self.alt, who=self.who, rounds=self.rounds, more=self.more, cap=self.cap, no=self.no, dice=self.t.rng.bit_generator.state))
     def undo(self):
         """Back to just before the last answer. The same question is shown again. False = nothing to go back to."""
         if not self.before: return False
-        b = self.before.pop(); self.t.lp = b.pop('lp'); self.t.asked = b.pop('asked'); self.t.picked = b.pop('heard'); self.__dict__.update(b); return True
-    def answer(self, y, why=None):
-        """why: only decides what the next question is about."""
-        self.save(); q = {**self.now, 'why': why}; self.now = None; self.fell = dict(took=T.mix(self.MX[q['a' if y in (0, 1, 4) else 'b']]), left=T.mix(self.MX[q['b' if y in (0, 1, 4) else 'a']]), sure=y in (0, 3, 4, 6)) if self.extra else self.fell; self.extra = False; self.t.update(q['pair'], y, q['part']); self.log.append({**q, 'y': y, 'answer': E.ANSWERS[y], 'new': T.mix(self.MX[q['a']]), 'old': T.mix(self.MX[q['b']])}); self.agree()
+        b = self.before.pop(); self.t.lp = b.pop('lp'); self.t.asked = b.pop('asked'); self.t.rng.bit_generator.state = b.pop('dice'); self.__dict__.update(b); return True
+    def answer(self, y, why=None, X=None):
+        """why: only decides what the next question is about. X: see Talk.ahead."""
+        self.save(); q = {**self.now, 'why': why}; self.now = None; self.fell = dict(took=T.mix(self.MX[q['a' if y in (0, 1, 4) else 'b']]), left=T.mix(self.MX[q['b' if y in (0, 1, 4) else 'a']]), sure=y in (0, 3, 4, 6)) if self.extra else self.fell; self.extra = False; self.t.update(q['pair'], y, q['part'], X); self.log.append({**q, 'y': y, 'answer': E.ANSWERS[y], 'new': T.mix(self.MX[q['a']]), 'old': T.mix(self.MX[q['b']])})
         if q.get('kind'): self.settle(y)
-    # ---------- after the comparisons: a bad year (fine), the weakest spot (told), and one more comparison when the client wants it
+    # ---------- after the comparisons: one of the similar portfolios (alt), a calmer one, or one more comparison
     ROUNDS = 2; MORE = 2                                         # how often "too bumpy" and "one more" can be asked for
     def put(self, new, now, kind):
         """One more comparison between two places in ok, although the questions were over. kind: calm = too bumpy, more = the client wants one more."""
@@ -321,38 +281,29 @@ class Session:
         way = self.t.rng.bit_generator.state; pair, _ = self.t.next_question(apart=1.25); self.t.rng.bit_generator.state = way; return pair
     def settle(self, y):
         """After a comparison that was asked for: the portfolio is worked out again. Somebody who found it too bumpy never gets a bumpier one than the one just taken; after the last round it is the one taken."""
-        q = self.log[-1]; kind = q.get('kind'); F = self.F[self.ok, 8]; new, now = q['pair']; got = new if y == 4 else now
+        q = self.log[-1]; kind = q.get('kind'); F = self.F[self.ok, 8]; new, now = q['pair']; got = new if y == 4 else now; self.alt = None; self.who = False      # the list is made again
         if kind == 'calm':
-            self.rounds += 1; self.took = None; self.fine = False; self.cap = got; k = self.t.recommend()
+            self.rounds += 1; self.took = None; self.cap = got; k = self.t.recommend()
             if self.rounds >= self.ROUNDS or F[k] > 1.05*F[got]: self.took = got
         elif kind == 'more':
-            self.more += 1; self.told = False; was = self.log[-1]['was']
+            self.more += 1
             if self.cap is not None and y != 5 and F[got] > 1.05*F[self.cap]: self.cap = None      # took the bolder side after all
             self.took = None; k = self.t.recommend()
             if self.cap is not None and F[k] > 1.05*F[self.cap]: self.took = self.cap
-            self.fine = self.fine and self.shown() == was
     def skip(self):
         """No more questions."""
         self.save(); self.now = None; self.done = True; self.extra = False
-    def last_check(self):
-        """The last question: the recommendation next to the runner-up, in a random order, without saying which is which. None = there is no second one, or it was answered."""
-        top = E.top3(self.t, self.MX)
-        if self.mine is not None: top = [self.mine] if self.alike(self.mine, self.t.recommend()) else [self.mine, self.t.recommend()]      # the client's own pick next to what the answers say
-        if self.guessed is not None or len(top) < 2: return None
-        if not self.final: self.final = [int(j) for j in top] if self.mine is not None else [int(j) for j in np.random.default_rng(self.seed+len(self.log)).permutation(top[:2])]
-        return [self.card(self.MX[self.ok[j]], self.F[self.ok[j]]) for j in self.final]
-    def confirm(self, pick): self.skip(); self.picked = self.final[pick]; self.agree(); self.stay = self.mine is not None and self.picked == self.mine and not self.alike(self.mine, self.t.recommend())
-    def agree(self):
-        """Is the one picked in the last check the recommendation? Looked at again when the fall question after it changed the recommendation."""
-        if self.picked is not None: self.guessed = self.picked == self.t.recommend()
     def moved(self):
         """Did the fall question change the recommendation the client was about to get?"""
         return self.first is not None and self.fell is not None and self.first != self.t.recommend()
     def shown(self):
         """The place in ok of the portfolio on the page. Going back to the first one changes only this, nothing that was learned."""
-        return self.took if self.took is not None else self.mine if self.stay else self.first if self.back and self.moved() else self.t.recommend()
+        return self.alt if self.alt is not None else self.base()
+    def base(self):
+        """What the answers led to, before the client picks one of the similar ones."""
+        return self.took if self.took is not None else self.first if self.back and self.moved() else self.t.recommend()
     def changed(self):
-        if not self.moved() or self.took is not None or self.stay: return None
+        if not self.moved() or self.took is not None: return None
         a, b = (self.MX[self.ok[j]] for j in (self.first, self.t.recommend())); return dict(old=T.mix(a), new=T.mix(b), back=self.back, because=f'預演大跌時你說會「{DRILL[self.crash]}」，後來多問的那題你選了「{self.fell["took"]}」，沒有選「{self.fell["left"]}」（{"很確定" if self.fell["sure"] else "只差一點"}）')
     def part(self, share): return f'跌 {T.short(round(share*self.e["money"], -2))}，是帳戶的 {100*share:.0f}%'
     def cut(self, row):
@@ -377,14 +328,6 @@ class Session:
         at, a, b, p, q = self.offers[k]; n = self.c['needs'][at]; f = self.F[self.ok]; before = self.turns()[:self.turns().index(at)]; pct = T.chance
         one = lambda j, c: dict(weights=[float(v) for v in self.MX[self.ok[j]]], numbers=[['買得到，後面也付得出來' if self.secure(int(self.ok[j])) else '買得到', pct(c)], *self.bad_years(f[j]), [self.label(1), T.show(1, self.V[self.ok[j]])], [self.label(0), T.show(0, self.V[self.ok[j]])]])
         return dict(at=at, year=n['year'], text=T.short(n['amount']), before=before, two=[one(a, p), one(b, q)], needs=self.secure(int(self.ok[a])) and [self.secure(int(self.ok[j]))['mine'] for j in (a, b)])
-    def accept(self, what, calm=None):
-        """The last card. keep: this one. calm: change to the steadier one that was shown beside it. Only the portfolio changes, nothing that was learned; one step back undoes it."""
-        self.save(); self.kept = True
-        if what == 'calm': self.took = calm; self.shaky = True
-        if what in ('mine', 'answers'): self.kept = False; self.took = None; self.stay = what == 'mine'      # the first pick, or back to what the answers say
-    def reach(self, pick):
-        """pick 1: show the bolder one. The tastes stay as they were learned."""
-        got = self.offers[(self.t.recommend(), tuple(self.turns()))]; self.save(); self.asked_goal = pick; self.took = got[2] if pick else None
     def lines(self, bought=False):
         """The portfolio on the page next to the need, today and at the end of each year. thin: where the gap is smallest, with usual and with bad luck.
         kind: need = there is a need line; income = what must be paid is covered by later income, the line is 0; none = nothing to pay or to hold, so no line and no gap."""
@@ -400,10 +343,6 @@ class Session:
             if ways and 'ways' not in out[j]:
                 f = g.ways(n['year'], n['amount'], self.e['sure'], buys(i), n.get('rise')); out[j]['ways'] = None if f is None else [t for t in (f['save'] and f'每月多存 {f["save"]:,.0f} 元，存到第 {n["year"]} 年', f['later'] and f'晚一點，第 {f["later"]} 年才買', f['cheaper'] and f'買便宜一點，{T.short(f["cheaper"])}以內（今天的價錢）') if t]
         return [out[j] for j, _ in self.wants]
-    def all_dreams(self, w):
-        """The chance of buying all of them and still paying everything. None = there is only one."""
-        if len(self.wants) < 2: return None
-        return self.dreams(w)[-1]['both']
     def years(self): Y = self.e['years']; return [(n, y) for n, y in (('短期', 1), ('中期', (Y+1)//2), ('長期', Y)) if n == '長期' or (n == '短期' and Y > 1) or 1 < y < Y]
     def story(self, row):
         if row not in self.known: self.known[row] = E.story(futures(self.e['years']), self.MX[row], self.e)
@@ -455,9 +394,6 @@ class Session:
         w = self.MX[[x, y]]; st = w[:, [0, 1, 4, 5]].sum(1); k = int(abs(w[0]-w[1]).argmax()); pc = lambda v: f'{v*100:.0f}%'
         why = f'A 有 {pc(st[0])} 放股票類，B 有 {pc(st[1])}。股票類一般長得快，壞的一年也跌得多。{f"放 {Y} 年，每年差一點，最後就差很多。" if Y > 1 else ""}' if abs(st[0]-st[1]) >= .15 else f'股票類 A 有 {pc(st[0])}，B 有 {pc(st[1])}，差得不多。差別主要來自{M.ASSETS[k]}：A {pc(w[0][k])}，B {pc(w[1][k])}。'+('它把一部分上漲的機會換成配息。' if k == 4 else '')
         return dict(blocks=blocks, text='。'.join(t for t in (*list(blocks.values())[:2], '所以是在選：'+blocks['選']))+'。', why=why)
-    def ranges(self, b, a):
-        """The money of both at the end of every year: bad luck, usual, good luck. Only for looking."""
-        return [[[round(float(v)) for v in line] for line in (*self.story(r)['left'], self.story(r)['high'])] for r in (b, a)]
     def taken(self):
         """The real choices, one by one: (what was taken, what was given up for it), in kinds. A tie is left out."""
         out = []
@@ -470,16 +406,6 @@ class Session:
         got = self.taken(); won = [a for a, _ in got]; lost = [b for _, b in got]; k = max(GOOD, key=lambda k: won.count(k) if k not in lost else 0)
         if won.count(k) < 2 or k in lost: return None
         c = [b for a, b in got if a == k]; return k, won.count(k), len(got), max(sorted(set(c)), key=c.count)
-    def because(self):
-        """Why the answers point to another portfolio than the first pick, in one sentence. Only what was really chosen."""
-        p = self.pattern(); got = self.taken()
-        if p: return f'因為你選了 {p[2]} 次，{"每次都" if p[1] == p[2] else f"有 {p[1]} 次"}選{GOOD[p[0]]}的那邊。'
-        if got: a, b = got[-1]; return f'因為你選了 {len(got)} 次，兩種都有選。最近一次選了{GOOD[a]}，接受{COST[b]}。'
-        return '因為你比的時候，說兩邊差不多，沒有特別偏向一開始挑的。'
-    def apart(self):
-        """How far the first pick and the answers' portfolio are from each other, seen from the answers' one."""
-        m = self.e['money']; a, b = (self.F[self.ok[j]] for j in (self.t.recommend(), self.mine)); near = lambda v: T.short(float(f'{abs(v):.2g}')); end = np.exp(a[0])-np.exp(b[0]); fall = (a[9]-b[9])*m; Y = self.e['years']
-        return '跟你一開始挑的比：'+(f'第 {Y} 年底一般{"多" if end > 0 else "少"}剩 {near(end)}' if abs(end) >= .005*np.exp(b[0]) else f'第 {Y} 年底一般差不多')+'，'+(f'壞的一年{"少" if fall > 0 else "多"}跌 {near(fall)}' if abs(fall) >= .002*m else '壞的一年差不多')+'。'
     def event(self, n):
         """The year of the client's own that comparison n is about, in turn: what they want to buy or pay, when the pay stops, the last year. (year, words), {0} = the name of a sum, put in by the page."""
         e = self.e; Y = e['years']; way = {n['year']: f'{{{j}}}那年' for j, n in enumerate(self.c['needs'])}; stop = max((i['end'] for i in e['ins'] if i['end'] < Y), default=0)
@@ -493,45 +419,12 @@ class Session:
         k = [t[0] for t in say]; up, down = int(np.argmax(k)), int(np.argmin(k)); one = lambda t, i: t[1].format(t[i])
         if not k[up] > 0 > k[down]: return None
         a, b = say[up], say[down]; kind = ('end', 'bad', 'fall', 'pay'); return [dict(title=a[4], good=one(a, 2), cost=one(b, 3), kind=kind[up]), dict(title=b[4], good=one(b, 2), cost=one(a, 3), kind=kind[down])]
-    def echo(self):
-        """One line on the choice just made: what was taken and what it costs. Only what was on the page, no praise."""
-        if not self.log: return None
-        q = self.log[-1]; s = self.sides(q['a'], q['b'], q['n'])
-        if not s: return None
-        if q['y'] == 5: return '你說兩個差不多。這也算一個答案。'
-        k = s[0 if q['y'] in (0, 1, 4) else 1]; return f'你剛才選了{k["good"]}，也接受{k["cost"]}。'
     def about(self, b, a, first=False):
         """What this question is about: the biggest thing each side has more of, in one short sentence each. None = that side has nothing more."""
         e = self.e; m = e['money']; F = self.F[[b, a]]; Y = e['years']; near = lambda v: T.short(float(f'{v:.2g}')); end = np.exp(F[:, :2]); d = lambda v: float(v[1]-v[0])
         say = [(d(end[:, 0])/end[:, 0].max(), f'第 {Y} 年底一般多剩約 {near(abs(d(end[:, 0])))}'), (d(F[:, 4])/.03, f'每年多拿約 {near(abs(d(F[:, 4]))*m)}配息')]
         if not first: say += [(d(end[:, 1])/end[:, 1].max(), f'第 {Y} 年底運氣差時多剩約 {near(abs(d(end[:, 1])))}'), (d(F[:, 9])/max(abs(F[:, 9]).max(), .06), f'壞的一年少跌約 {near(abs(d(F[:, 9]))*m)}')]
         best = lambda w: max(((v*w, t) for v, t in say if v*w > SAME), default=(0, None))[1]; return [best(-1), best(1)]
-    def suppose(self, d):
-        """The client asks "what if" before choosing. Both portfolios of this question are worked out again on a copy, nothing else changes. d: see ASKS. Returns what was worked out and a table with both sides."""
-        kind = d.get('kind'); e = self.e; Y = e['years']; num = lambda k, lo, hi, w: check_ask(d.get(k), lo, hi, w)
-        if kind not in ASKS: raise Bad('ask', '這個還不會算')
-        c = {**e, 'ins': [dict(n) for n in e['ins']], 'outs': [dict(n) for n in e['outs']], 'needs': [dict(n) for n in e['needs']]}; look = Y; note = None
-        if kind == 'look': look = num('year', 1, Y, '第幾年'); said = f'第 {look} 年還有多少'
-        elif kind == 'stop':
-            y = num('year', 1, Y, '第幾年'); n = min(num('years', 1, RANGE['years'][1], '停幾年'), Y-y+1); a, b = y-1, y-1+n; look = b; cut = []
-            if not any(i['start'] < b and i['end'] > a for i in e['ins']): raise Bad('ask', f'你填的資料裡，第 {y} 年沒有收入，所以沒有東西會停')
-            for i in c['ins']: cut += [{**i, 'start': p, 'end': q} for p, q in ((i['start'], min(i['end'], a)), (max(i['start'], b), i['end'])) if p < q]
-            c['ins'] = cut; said = f'第 {y} 年起，收入'+('一直停到最後' if b == Y else f'停 {n} 年')
-        elif kind == 'sudden': look = num('year', 1, Y, '第幾年'); v = num('amount', 1, 1e9, '多少錢'); c['needs'].append(dict(year=look, amount=float(v), must=True)); said = f'第 {look} 年突然要付 {T.short(v)}'
-        elif kind == 'longer':
-            n = num('years', 1, 20, '多幾年')
-            if Y+n > RANGE['years'][1]: raise Bad('ask', f'最多算到第 {RANGE["years"][1]} 年，所以最多再加 {RANGE["years"][1]-Y} 年')
-            for i in c['ins']+c['outs']: i['end'] = Y+n if i['end'] == Y else i['end']
-            c['years'] = look = Y+n; said = f'多用 {n} 年，看到第 {Y+n} 年'; note = '一直到最後的收入和花費，都照舊多算這幾年。'
-        else:
-            v = num('percent', 0, 10, '百分之幾'); c['grow'] = v/100; said = f'物價每年漲 {v:g}%'
-            if not c['ins']+c['outs']: note = '你沒有填每月的收入和支出，所以帳戶的數字不變，只是同樣的錢能買的東西變少。'
-        W = np.array([self.MX[r] for r in (self.now['b'], self.now['a'])]); R = futures(c['years']); F = E.simulate(R, W, c); then = [E.story(R, w, c)['left'] for w in W]; was = [self.story(r)['left'] for r in (self.now['b'], self.now['a'])]; old = self.F[[self.now['b'], self.now['a']]]
-        pct = T.chance; pair = lambda left, y: [[T.money(l[1, y-1]), '運氣差剩 '+T.money(l[0, y-1])] for l in left]; rows = []; same = kind == 'look'
-        def add(name, before, after): rows.append(dict(name=name, before=None if same else before, after=after))
-        if E.has_need(c) and not same: add('要付的錢，付得完的機會', [[pct(v), None] for v in E.surest(old)] if E.has_need(e) else None, [[pct(v), None] for v in E.surest(F)])
-        for y in sorted({look, c['years']} if not same else {look}): add(f'第 {y} 年底，一般剩', pair(was, y) if y <= Y else None, pair(then, y))
-        return dict(said=said, note=note, rows=rows, kind=kind)
     def beside(self, f, k):
         """Next to all cash in the same futures, at the end of the last year. k: 12 = usual, 13 = bad luck."""
         if self.e.get('against') == 'own': return None
@@ -554,8 +447,3 @@ class Session:
         numbers = [[self.label(k), T.show(k, D), self.note(k, f, w)] for k in range(4) if k != 2 or E.has_need(c)]+[list(h[:3]) for h in self.held(f) if h[4]['year'] < c['years']]+([[f'第 {c["years"]} 年底，達到目標的機會', pct(f[2]), None]] if c['goal'] else [])+self.bad_years(f)+[['一路上可能的大跌', pct(-f[3]), self.part(-f[3])] if c.get('against') == 'own' else ['途中最慘的時候，比全放現金', f'{"少" if f[14] < 0 else "多"} {abs(f[14])*100:.0f}%', '20 次有 1 次更差']]+([['可以少的花費，一般付得出', cut['usual'], f'有 {cut["chance"]} 的機會要先減']] if cut else [])
         return dict(weights=[float(v) for v in w], mix=T.mix(w), funds=T.funds(w), numbers=numbers, needs=([dict(text='一定要付的錢'+('和要保有的錢，全部都夠' if E.points(c, True) else '，全部付得出來')+'的機會'+('（算上別處的錢）' if c.get('other_use') else ''), must=True, chance=T.chance(f[11]))] if E._items(c)[0]['line'].any() else [])+[dict(text=f'第 {n["year"]} 年有 {T.short(n["amount"])}的機會', must=n['must'], chance=T.chance(p), keep=True) for *_, p, n in self.held(f)]+[dict(text=T.need({**d, 'amount': float(f'{d["amount"]:.3g}')}), must=False, chance=d['both']) for d in self.dreams(w)],
                     fee=f'{fee*100:.2f}%', fee_money=f'{c["money"]*fee:,.0f} 元', gave_up=f'{self.label(lose)}：最好的組合是 {top}，這個是 {mine}' if top != mine else None)
-    def result(self):
-        ok, c = self.ok, self.e; rec = self.t.recommend(); calm, bold = E.calmer_bolder(self.t); mine = self.shown(); rows = [('你選的', mine), ('照喜好推薦的', rec), *((n, j) for n, j in (('穩一點', calm),) if j is not None)] if self.took is not None or self.stay else [('推薦', rec), ('穩一點', calm), ('衝一點', bold)] if mine == rec else [('選回的', mine), ('現在推薦的', rec), *((n, j) for n, j in (('穩一點', calm), ('衝一點', bold)) if j != mine)]; cards = [dict(role=n, row=int(ok[j]), cut=self.cut(int(ok[j])), **self.card(self.MX[ok[j]], self.F[ok[j]], self.cut(int(ok[j])))) for n, j in rows if j is not None]
-        if c['now']: w = np.array(c['now']); f = E.simulate(futures(c['years']), w[None], c)[0]; cards.append(dict(role='現在的組合', row=None, safe=bool(len(E.filter_feasible(f[None], c, w[None]))), **self.card(w, f)))
-        calmer = self.shaky and self.took is not None
-        return dict(own=self.stay or calmer, calmer=calmer, two_minds=c.get('nerve') is not None and self.crash is not None and (c['nerve'] == 0) != (self.crash != 1), crash=None if self.crash is None else DRILL[self.crash], recap=T.recap(self.c), reachable=len(ok), cares=T.from_taps(self.log), top=cards, questions=self.log, guessed=self.guessed, sure=f'{c["sure"]*100:.0f}%', tastes=[[n, float(v), float(z)] for n, v, z in zip(E.TERMS, self.t.p() @ self.t.tastes, self.t.p() @ (self.t.tastes > 0)) if v and n in E.LEARNED], lines=self.lines(), lines_after=self.lines(True) if self.wants else None, secure=self.secure(int(ok[mine])), reserve=self.held_first(self.MX[ok[mine]]), elsewhere=self.elsewhere(int(ok[mine])), took=None if self.took is None else next((v[0] for v in self.offers.values() if v and v[2] == self.took), None), changed=self.changed(), dreams=self.dreams(self.MX[ok[mine]], True), all_dreams=self.all_dreams(self.MX[ok[mine]]))

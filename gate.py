@@ -5,9 +5,9 @@ WORD = os.environ.get('SITE_PASSWORD', '').strip(); LONG = 12*3600       # a bro
 OPEN = os.environ.get('IGM_OPEN') == '1'                          # no password: anybody may come in. The limits below stay. Without this the site does not open unless there is a password
 SEEN = defaultdict(deque); LOCK = threading.Lock()
 # what: (how many, in how many seconds), for one person and for the whole site
-LIMIT = {'enter': [(8, 60), (60, 86400)], 'any': [(300, 60)], '/api/ready': [(30, 60), (600, 86400)], '/api/ways': [(15, 60), (200, 86400)], '/api/chat': [(10, 60), (80, 86400)], '/api/start': [(10, 60), (80, 86400)]}
+LIMIT = {'enter': [(8, 60), (60, 86400)], 'any': [(300, 60)], '/api/ready': [(30, 60), (600, 86400)], '/api/start': [(10, 60), (80, 86400)]}
 AI = [(15, 60), (100, 86400)]                                    # questions to the AI of one person, all kinds together. One whole talk takes about 30
-SITE = {'enter': [(40, 60)], '/api/chat': [(20, 60), (400, 86400)], '/api/start': [(20, 60), (500, 86400)]}
+SITE = {'enter': [(40, 60)], '/api/start': [(20, 60), (500, 86400)]}
 def ready():
     if not OPEN and len(WORD) < 8: sys.exit('沒有設網頁密碼，不開。')
 def sign(t): return hmac.new(hashlib.sha256(b'igm'+WORD.encode()).digest(), str(t).encode(), 'sha256').hexdigest()

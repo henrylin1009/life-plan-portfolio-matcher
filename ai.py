@@ -1,8 +1,7 @@
-"""The line to the AI. It has one job: listen in the talk, see chat.py. It never sees the portfolios, the simulation or the scores.
+"""The line to the AI. Every question to an AI goes through ask(): for the words on the compare page (yours.py) and for Ask AI (askai.py). It never chooses a portfolio.
 To switch company, set IGM_AI: gemini, nemotron, kimi, or off for no AI. A key comes from the environment. GEMINI_API_KEY or NVIDIA_API_KEY."""
-import json, os, re, sys, threading, time, urllib.error, urllib.request
-from collections import defaultdict, deque
-import chat
+import hashlib, json, os, re, sys, threading, time, urllib.error, urllib.request
+from collections import Counter, OrderedDict, defaultdict, deque
 USE = os.environ.get('IGM_AI', 'gemini'); SPARE = os.environ.get('IGM_AI_SPARE', 'gemini-old')      # the main model, and the one that takes over when the free questions of the main one are used up today. Any name of MODELS, empty = none
 NV = 'https://integrate.api.nvidia.com/v1'
 MODELS = {'nemotron': dict(url=NV, key='NVIDIA_API_KEY', model='nvidia/nemotron-3.5-super-vl-120b-a12b', extra={'chat_template_kwargs': {'enable_thinking': False}}),
@@ -23,15 +22,17 @@ def key(name):
 NOW = threading.local(); LEFT = [None]                           # who asks (set by web.py for each request), and the check of how much this person has left (online only)
 LINE = threading.Lock(); LAST = defaultdict(deque); OVER = {}             # when the last questions went out, and the day on which the free ones ran out
 def today(): return time.strftime('%Y-%m-%d', time.gmtime(time.time()-8*3600))      # the free questions start again at midnight in California
-def turn(minute, use):
-    """Wait for a place in the line: at most so many a minute for the whole site. A long line = say so instead of waiting."""
+FIRST = [0]; KNOWN = OrderedDict(); COUNT = Counter()             # visitors who are waiting, answers of this run (memory only), and how many questions went out, by place
+def turn(minute, use, later=False):
+    """Wait for a place in the line: at most so many a minute for the whole site. A long line = say so instead of waiting. later: work in the background, a visitor who is waiting goes first."""
     until = time.time()+10
     while True:
         with LINE:
             now = time.time(); q = LAST[use]
             while q and q[0] < now-60: q.popleft()
-            if len(q) < minute and (not q or now-q[-1] >= .5): q.append(now); return
-            free = q[-1]+.5 if len(q) < minute else q[0]+60
+            free = max(q[-1]+.5 if q else now, q[0]+60 if len(q) >= minute else now)
+            if later and FIRST[0]: free = max(free, now+.3)
+            if free <= now: q.append(now); return
         if free > until: raise AIError('排隊的人太多')
         time.sleep(max(.05, free-time.time()))
 def shape(m, system, user, tokens, form):
@@ -42,23 +43,38 @@ def words(d): return ''.join(p.get('text', '') for p in d['candidates'][0]['cont
 def why_not(text):
     """From a 429: is the whole day used up, and how long to wait."""
     m = re.search(r'"retryDelay":\s*"([\d.]+)s"', text); return 'PerDay' in text, float(m[1]) if m else 2.
-def ask(system, user, tokens=700, tries=3, wait=20, form=None):
-    """The answer in words. When the free questions of the main model are used up for today, the spare model answers. Only when neither can: say so."""
+def note(place, what):
+    """The simple count, in the log. Nothing a client wrote is in it."""
+    with LINE: COUNT[place, what] += 1; print('AI 次數：'+'、'.join(f'{p} {w} {n}' for (p, w), n in sorted(COUNT.items())), file=sys.stderr)
+def ask(system, user, tokens=700, tries=3, wait=20, form=None, place='其他', again=False, later=False):
+    """The answer in words. When the free questions of the main model are used up for today, the spare model answers. Only when neither can: say so.
+    The same question with the same facts is answered from memory. place: who asks, for the count. again: the answer before could not be used. later: nobody is waiting for it."""
     if USE not in MODELS: raise AIError('AI 關掉了')
+    k = hashlib.sha256(json.dumps([system, user, form], ensure_ascii=False).encode()).digest()
+    with LINE:
+        if k in KNOWN: KNOWN.move_to_end(k); return KNOWN[k]
     if LEFT[0] and getattr(NOW, 'who', None) and not LEFT[0](NOW.who): raise DayOver('這個人今天問太多次了')
-    try: return _ask(USE, system, user, tokens, tries, wait, form)
-    except DayOver:
-        if SPARE not in MODELS or SPARE == USE: raise
-        try: return _ask(SPARE, system, user, tokens, tries, max(wait, MODELS[SPARE].get('wait', 0)), form)
-        except AIError as e:                                      # only busy: that passes, so it is not "used up for today"
-            print('備用的 AI：', e, file=sys.stderr); raise
-def _ask(use, system, user, tokens, tries, wait, form):
+    note(place, '重寫' if again else '問')
+    with LINE: FIRST[0] += not later
+    try:
+        try: t = _ask(USE, system, user, tokens, tries, wait, form, later)
+        except DayOver:
+            if SPARE not in MODELS or SPARE == USE: raise
+            t = _ask(SPARE, system, user, tokens, tries, max(wait, MODELS[SPARE].get('wait', 0)), form, later)
+    except AIError: note(place, '失敗'); raise
+    finally:
+        with LINE: FIRST[0] -= not later
+    with LINE:
+        KNOWN[k] = t
+        while len(KNOWN) > 300: KNOWN.popitem(last=False)
+    return t
+def _ask(use, system, user, tokens, tries, wait, form, later):
     """One model. Busy or no answer: a little later once more, three times in all."""
     m = MODELS[use]; k = key(m['key']); url, body, head = shape(m, system, user, tokens, form); body = json.dumps(body).encode(); err = ''
     tries = max(tries, m.get('tries', 0))                         # often busy, but then it says so at once
     for n in range(tries):
         if OVER.get(use) == today(): raise DayOver('今天的次數用完了')
-        turn(m.get('minute', 40), use); rest = min(n+1., 2.5)
+        turn(m.get('minute', 40), use, later); rest = min(n+1., 2.5)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, body, {**head(k), 'Content-Type': 'application/json', 'Accept': 'application/json'}), timeout=wait) as r: text = words(json.load(r))
             text = re.sub(r'<think>.*?</think>', '', text, flags=re.S).strip()
@@ -75,20 +91,6 @@ def _ask(use, system, user, tokens, tries, wait, form):
         if n+1 < tries: time.sleep(rest)
     if OVER.get(use) == today(): raise DayOver('今天的次數用完了')
     raise AIError(err)
-def talk(table, missing, half, asked, past, text, age=None):
-    """One turn of the talk: what was heard, and a few words back. None = twice an answer that can not be used."""
-    bad = None
-    for _ in range(2):
-        d = chat.read(ask(*chat.ask(table, missing, half, asked, past, text, bad), form=chat.FORM)); chat.tidy(d, text); bad = chat.wrong(d, age)
-        if not bad: return dict(change=d.get('change') or [], answer=d.get('answer') or 'other', say=chat.calm(d.get('say')), check=(d.get('check') or '').strip())
-        print('AI 重寫：', bad, file=sys.stderr)
-    return None
-def gap(fact, question):
-    """One thing that does not add up, worked out by the page, in the AI's own words."""
-    d = chat.read(ask(chat.GAP, f'事實：{fact}\n要問的：{question}', tokens=200, form=chat.GAP_FORM)); say = (d or {}).get('say')
-    if not isinstance(say, str) or not re.search('[？?]', say) or len(say) > 160: return None
-    known = set(re.findall(r'[\d.]+', fact.replace(',', ''))); return say.strip() if set(re.findall(r'[\d.]+', say.replace(',', ''))) <= known else None
-
 if __name__ == '__main__':                                       # python3 ai.py : one question, to see whether the key works
     try: print('AI 回答：', ask('用一句台灣繁體中文回答。', '你好', tokens=100)); print('可以用了。')
     except AIError as e: print('還不行：', e)

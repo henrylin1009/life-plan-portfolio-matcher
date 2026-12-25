@@ -1,5 +1,5 @@
 """The English of everything. One table for the page and the program: lang.txt, a line for each sentence, Chinese || English.
-In a line {$} is an amount, {n} a number, {x} anything, which is looked up again. A sentence that is not in the table is cut at its marks and looked up in parts. The page does the same, see mk22 / lang.js."""
+In a line {$} is an amount, {n} a number, {x} anything, which is looked up again. A sentence that is not in the table is cut at its marks and looked up in parts. The page does the same, see lang.js in page.html."""
 import functools, os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); ZH = re.compile('[\u3400-\u9fff]')
 def table(): return [tuple(p.strip(' ') for p in l.rstrip('\n').split('||')) for l in open(os.path.join(HERE, 'lang.txt'), encoding='utf-8') if '||' in l and l[0] != '#']
@@ -31,10 +31,11 @@ def look(t):
     if t in WHOLE: return WHOLE[t]
     if re.fullmatch(r'-?\$?[\d,.]+ ?(萬元?|元)', t): return money(t)
     if t[-1] != '。' and t+'。' in WHOLE: return WHOLE[t+'。'].rstrip('.')
-    for _, r, names, out in RULES:
+    for _, r, names, tpl in RULES:
         m = r.fullmatch(t)
         if not m or any(k[1] == 'x' and not fine(v) for k, v in zip(names, m.groups())): continue
-        for k, v in zip(names, m.groups()): out = out.replace(k, money(v) if k[1] == '$' else v if k[1] == 'n' else en(v))
+        out = tpl
+        for k, v in zip(names, m.groups()): out = out.replace(k, money(v) if k[1] == '$' else v if k[1] == 'n' else low(en(v)) if ZH.search(v) and re.search('[a-z,] $', tpl.split(k)[0]) else en(v))
         return many(out)
     if len(t) > 1 and t[-1] not in '。？！，、；：' and (o := look(t+'。')): return o.rstrip('.')
     return None

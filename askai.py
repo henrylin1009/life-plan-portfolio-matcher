@@ -42,7 +42,7 @@ def stop_of(p):
     """The age at which the work ends in the picture, 0 = there is none."""
     if p.get('stop') is not None: return max(p['stop'], 0)
     return next((a[0] for a, b in zip(p['income'], p['income'][1:]) if a[0] == b[0]), 0)
-def annuity(n): r = E.RATE/12; return r/(1-(1+r)**(-12*n))
+def annuity(n, rate=None): r = (E.RATE if rate is None else rate)/12; return r/(1-(1+r)**(-12*n)) if r else 1/(12*n)
 def named(p, t):
     """The block the client means."""
     L = [b for b in p['blocks'] if not b.get('off')]; t = str(t or '').strip().lower(); hit = [b for b in L if t and t in (b['name'].lower(), lang.en(b['name']).lower())] or [b for b in L if t and (t in b['name'].lower() or b['name'].lower() in t or t in lang.en(b['name']).lower() or lang.en(b['name']).lower() in t)]
@@ -62,7 +62,7 @@ def one(f, d):
             q = [x for x in q if x[0] < end]; q.append([end, at([[x+n, v] for x, v in b['points']], end) if n > 0 else b['points'][-1][1]])
             if len(q) > 1 and q[-2][0] == q[-1][0]: q.pop(-2)
             if b.get('loan') and len(q) > 2:
-                k = annuity(q[-1][0]-q[-2][0])/annuity(z-b['points'][-2][0]); q = q[:-2]+[[x, v*k] for x, v in q[-2:]]
+                r = b.get('rate'); k = annuity(q[-1][0]-q[-2][0], r)/annuity(z-b['points'][-2][0], r); q = q[:-2]+[[x, v*k] for x, v in q[-2:]]
         b['points'] = q; return f'{b["name"]}{"晚" if n > 0 else "早"} {abs(n)} 年，改成 {a+n} 歲'
     if what == 'price':
         b = named(p, d.get('name')); house = b.get('price'); now = house or (b['points'][0][1]*(12 if once(b) else 1)); v = now*(1+number(d, 'percent', -95, 900)/100) if d.get('percent') else now+number(d, 'by', -1e9, 1e9) if d.get('by') else number(d, 'amount', 1, 1e9)
@@ -145,7 +145,7 @@ def work(s, form, ch):
     most = max(s.c['years'], c['years']); L = min(say.look(s), c['years']); a, was, m0 = numbers(s, s.c, w0, L, most); b, then, must = numbers(s, c, w, L, most); A, Z = wishes(s, s.c, w0, was), wishes(s, c, w, was)
     out = [gone(s, s.c, w0, most), gone(s, c, w, most)]; rows = [dict(name=k, before=a.get(k, '沒有'), after=b.get(k, '沒有')) for k in dict.fromkeys([*a, *b])]; rows = [r for r in rows if not (r['before'] == r['after'] == say.big(0))]
     if any(out): rows.append(dict(name='一般的情況，錢用完的年紀', before=out[0] or '不會用完', after=out[1] or '不會用完'))
-    rows += [dict(name=f'{n}（可以不做）付得出來，後面也夠用', before=A[n], after=Z[n]) for n in A if n in Z]
+    rows += [dict(name=f'{n}（目標）付得出來，後面也夠用', before=A[n], after=Z[n]) for n in A if n in Z]
     return dict(said='、'.join(said), rows=rows, then=then, must=must, age=out[1], form=None if w is not w0 else f, unsafe=must and then > 1-s.e['sure']+1e-9 and was <= 1-s.e['sure']+1e-9, same=all(r['before'] == r['after'] for r in rows))
 def gone(s, c, w, most):
     """The age at which the money is used up in the middle future, None = it lasts."""
@@ -279,7 +279,7 @@ HOW = {'zh': '要改多少？例如「晚 2 年」或「每月少 200 元」。'
 def hear(form, text, past, tongue):
     """What was asked. past: the question before and what was asked back."""
     q = dict(plan=plan_words(form), **({'asked_before': past[0], 'you_asked_back': past[1]} if past else {}), question=text, language='English' if tongue == 'en' else '台灣繁體中文')
-    r = json.loads(re.search(r'\{.*\}', ai.ask(HEAR, json.dumps(q, ensure_ascii=False), tokens=500, form=FORM(list(dict.fromkeys(e['name'] for e in q['plan']['events'])))), re.S)[0]); ch = [{k: v for k, v in d.items() if v is not None and v != ''} for d in r.get('changes') or [] if isinstance(d, dict) and d.get('what') in WHAT]
+    r = json.loads(re.search(r'\{.*\}', ai.ask(HEAR, json.dumps(q, ensure_ascii=False), tokens=500, place='問 AI', form=FORM(list(dict.fromkeys(e['name'] for e in q['plan']['events'])))), re.S)[0]); ch = [{k: v for k, v in d.items() if v is not None and v != ''} for d in r.get('changes') or [] if isinstance(d, dict) and d.get('what') in WHAT]
     for d in ch:
         if 'percent' in d:
             try: d['percent'] = float(str(d['percent']).strip(' %'))
@@ -330,7 +330,7 @@ def put(how, data, tongue, plain=False, same=True, client=None, question=None):
     """The finished numbers in words. None = no answer that can be used."""
     whole = json.dumps({**({'question' if tongue == 'en' else '問題': question} if question else {}), **({'client' if tongue == 'en' else '客戶': client} if client else {}), **(lang.deep(data) if tongue == 'en' else data)}, ensure_ascii=False); known = spans.nums(whole) | {1., 2., 3., 100.} | {round(float(v)*1e6, 2) for v in re.findall(r'\$([\d.]+)M', whole)}; bad = ''
     for turn in range(2):
-        try: t = json.loads(re.search(r'\{.*\}', ai.ask(how[tongue], whole+bad, tokens=500, form=SAY), re.S)[0]).get('say')
+        try: t = json.loads(re.search(r'\{.*\}', ai.ask(how[tongue], whole+bad, tokens=500, form=SAY, place='問 AI', again=bool(bad)), re.S)[0]).get('say')
         except (TypeError, ValueError, AttributeError): continue
         why = '不要寫數字' if plain and isinstance(t, str) and re.search(r'\d', t) else '結果變了不少，不要說差不多' if not same and isinstance(t, str) and re.search(r'差不多|沒什麼變|幾乎一樣|hardly|barely|almost the same|much the same', t) else wrong(t, known, tongue)
         if why is None: return spans.neat(t) if tongue == 'zh' else t.strip()
@@ -372,7 +372,7 @@ def shown(s, page):
     r = int(s.ok[s.shown()]); t = page.get('trouble') or {}; l = page['lives']; out = {'組合': held(s, r), **({'最大的弱點': page['weak']['title']+page['weak']['text']} if page['weak'].get('kind') != 'fall' else {'最大的弱點': '壞的那一年會跌'}), f'{l["when"]}，運氣差、普通、運氣好': l['three'], f'{l["last"]}，運氣差、普通、運氣好': l['end']}
     if t: out['從現在到最後，100 次裡付不出一定要付的錢'] = t['says']
     if t.get('count'): out['這些不夠，多半發生在'] = t['span']
-    if page.get('together'): out['錢不夠時可以不做的'] = page['together']['text']+page['together']['all']+page['together']['low']
+    if page.get('together'): g = page['together']; out['需求和目標'] = f'需求 100 次裡做得到 {g["need"]} 次，目標也一起做是 {g["n"]} 次。'+g['text']+g['all']+g['low']
     if (m := musts(s, r)): out['100 次裡，大筆的錢'] = m
     if page.get('best'): out['改一件事'] = page['best']['title']+page['best']['more']
     if page.get('dip'): d = page['dip']; out['整段路最深的一次跌，20 種未來有 1 種會這樣'] = f'{d["top"]}會剩 {d["left"]}，約 {d["whole"]}回到原來'
