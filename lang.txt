@@ -2250,3 +2250,92 @@ AI 寫的 || Written by AI
 {n1} 歲加上{x}，每月付 {$}，付 {n2} 年 || At {n1}, add: {x}, {$} a month for {n2} years
 {n1} 歲加上{x}，每月拿 {$}，拿 {n2} 年 || At {n1}, add: {x}, {$} a month for {n2} years
 {n1} 歲加上{x}，先付 {$1}，每月付 {$2}，付 {n2} 年：{y} || At {n1}, add: {x}, {$1} first, then {$2} a month for {n2} years: {y}
+# ---- the fixed sentences of the last page and both reports, see tell.py
+請不要填真實資料，這裡不保存。 || Please do not enter real details. Nothing is saved here.
+這是模擬，不是保證，也不是投資建議。 || This is a simulation, not a promise and not investment advice.
+這是模擬，不是保證，也不是投資建議，要由持牌顧問確認。 || This is a simulation, not a promise and not investment advice. A licensed adviser must confirm it.
+沒有算 || Not worked out
+這個組合怎麼來的 || Where this portfolio comes from
+可以多留意 || Worth keeping an eye on
+接下來可以做的事 || What you could do next
+計畫裡沒有一定要付的錢，所以這裡沒有算夠不夠。 || There is nothing in the plan that must be paid, so this page does not say whether the money is enough.
+照你填的計畫，100 次模擬裡有 {n} 次夠用。 || With the plan you entered, the money is enough in {n} of 100 simulations.
+照客戶填的計畫，100 次模擬裡有 {n} 次夠用。 || With the plan the client entered, the money is enough in {n} of 100 simulations.
+照你填的計畫，100 次模擬裡有 {n} 次夠用，比我們用的標準 90 次少。 || With the plan you entered, the money is enough in {n} of 100 simulations, fewer than the 90 we use as our mark.
+照客戶填的計畫，100 次模擬裡有 {n} 次夠用，比我們用的標準 90 次少。 || With the plan the client entered, the money is enough in {n} of 100 simulations, fewer than the 90 we use as our mark.
+照你填的計畫，100 次模擬裡有 {n} 次夠用，還沒到 90 次。 || With the plan you entered, the money is enough in {n} of 100 simulations, not yet 90.
+把{x}也算進去，是 {n} 次。 || With {x} counted too, it is {n}.
+把{x}也算進去，是 不到 1 次。 || With {x} counted too, it is less than 1.
+只放現金的話，是 {n} 次。 || With cash alone, it is {n}.
+只放現金的話，是 不到 1 次。 || With cash alone, it is less than 1.
+你沒有比過，所以還不知道偏好。 || You did not compare any, so your preference is not known yet.
+客戶沒有比過，所以還不知道偏好。 || The client did not compare any, so their preference is not known yet.
+你比較的時候，每一題都說差不多。 || In the comparisons, you said "about the same" every time.
+客戶比較的時候，每一題都說差不多。 || In the comparisons, the client said "about the same" every time.
+你比較的時候，都選起伏小的。 || In the comparisons, you always chose the one with smaller ups and downs.
+客戶比較的時候，都選起伏小的。 || In the comparisons, the client always chose the one with smaller ups and downs.
+你比較的時候，多半選起伏小的。 || In the comparisons, you mostly chose the one with smaller ups and downs.
+客戶比較的時候，多半選起伏小的。 || In the comparisons, the client mostly chose the one with smaller ups and downs.
+你比較的時候，都選長期賺比較多的。 || In the comparisons, you always chose the one that may earn more in the long run.
+客戶比較的時候，都選長期賺比較多的。 || In the comparisons, the client always chose the one that may earn more in the long run.
+你比較的時候，多半選長期賺比較多的。 || In the comparisons, you mostly chose the one that may earn more in the long run.
+客戶比較的時候，多半選長期賺比較多的。 || In the comparisons, the client mostly chose the one that may earn more in the long run.
+你比較的時候，兩種都選過，整體比較偏向起伏小的。 || In the comparisons, you chose both kinds, and overall lean towards smaller ups and downs.
+客戶比較的時候，兩種都選過，整體比較偏向起伏小的。 || In the comparisons, the client chose both kinds, and overall leans towards smaller ups and downs.
+你比較的時候，兩種都選過，整體比較偏向長期賺比較多的。 || In the comparisons, you chose both kinds, and overall lean towards earning more in the long run.
+客戶比較的時候，兩種都選過，整體比較偏向長期賺比較多的。 || In the comparisons, the client chose both kinds, and overall leans towards earning more in the long run.
+你比較的時候，比較想每年多領一點。 || In the comparisons, you leaned towards more income each year.
+客戶比較的時候，比較想每年多領一點。 || In the comparisons, the client leaned towards more income each year.
+你比較的時候，有時選起伏小的，有時選長期賺比較多的，還看不出偏哪邊。 || In the comparisons, you sometimes chose smaller ups and downs and sometimes more in the long run, so there is no clear lean yet.
+客戶比較的時候，有時選起伏小的，有時選長期賺比較多的，還看不出偏哪邊。 || In the comparisons, the client sometimes chose smaller ups and downs and sometimes more in the long run, so there is no clear lean yet.
+這個組合起伏比較小，長期也可能賺得少一點。 || This portfolio has smaller ups and downs, and may also earn a little less in the long run.
+這個組合長期可能賺比較多，中間也可能跌比較深。 || This portfolio may earn more in the long run, and may also fall further on the way.
+這個組合的起伏和成長，都在中間。 || This portfolio is in the middle for both ups and downs and growth.
+這個組合長期可能賺比較多，中間也可能跌比較深，和你偏的方向不太一樣。 || This portfolio may earn more in the long run and may also fall further on the way, which is not quite the way you lean.
+這個組合長期可能賺比較多，中間也可能跌比較深，和客戶偏的方向不太一樣。 || This portfolio may earn more in the long run and may also fall further on the way, which is not quite the way the client leans.
+這個組合起伏比較小，長期也可能賺得少一點，和你偏的方向不太一樣。 || This portfolio has smaller ups and downs and may also earn a little less in the long run, which is not quite the way you lean.
+這個組合起伏比較小，長期也可能賺得少一點，和客戶偏的方向不太一樣。 || This portfolio has smaller ups and downs and may also earn a little less in the long run, which is not quite the way the client leans.
+填的數字準不準 || How accurate the numbers you entered are
+影響最大的是{x} || What matters most: {x}
+如果少一成，會從 {n} 次變成 {n1} 次。 || If it is a tenth lower, {n} of 100 becomes {n1}.
+如果多一成，會從 {n} 次變成 {n1} 次。 || If it is a tenth higher, {n} of 100 becomes {n1}.
+如果少一成，會從 {n} 次變成 不到 1 次。 || If it is a tenth lower, {n} of 100 becomes less than 1.
+如果多一成，會從 {n} 次變成 不到 1 次。 || If it is a tenth higher, {n} of 100 becomes less than 1.
+影響最大的是{x}，如果少一成，會從 {n} 次變成 {n1} 次，差別不大。 || What matters most: {x}. If it is a tenth lower, {n} of 100 becomes {n1}, a small difference.
+影響最大的是{x}，如果多一成，會從 {n} 次變成 {n1} 次，差別不大。 || What matters most: {x}. If it is a tenth higher, {n} of 100 becomes {n1}, a small difference.
+影響最大的是{x}：如果少一成，會從 {n} 次變成 {n1} 次。 || What matters most: {x}. If it is a tenth lower, {n} of 100 becomes {n1}.
+影響最大的是{x}：如果多一成，會從 {n} 次變成 {n1} 次。 || What matters most: {x}. If it is a tenth higher, {n} of 100 becomes {n1}.
+影響最大的是{x}：如果少一成，會從 {n} 次變成 不到 1 次。 || What matters most: {x}. If it is a tenth lower, {n} of 100 becomes less than 1.
+影響最大的是{x}：如果多一成，會從 {n} 次變成 不到 1 次。 || What matters most: {x}. If it is a tenth higher, {n} of 100 becomes less than 1.
+每一項差一成，次數都沒有變。差更多的話，還是要重算。 || With each amount a tenth worse, the count stays the same. With more than that, it has to be worked out again.
+每一項差一成，次數都沒有變，但所有結果都從這個數字開始。 || With each amount a tenth worse, the count stays the same, but every result starts from this number.
+這筆錢以後要用在哪裡 || What this money will be used for
+填了花費和時間，才能算夠不夠。 || Once the spending and the timing are entered, it can be worked out whether the money is enough.
+你的選擇比較偏穩。 || Your choices lean towards steadier.
+你的選擇比較偏衝。 || Your choices lean towards bolder.
+你比較想每年多領一點。 || You lean towards more income each year.
+你的選擇還看不出偏哪邊。 || Your choices show no clear lean yet.
+你還沒有比過。 || You have not compared any yet.
+客戶的選擇比較偏穩。 || The client's choices lean towards steadier.
+客戶的選擇比較偏衝。 || The client's choices lean towards bolder.
+客戶比較想每年多領一點。 || The client leans towards more income each year.
+客戶的選擇還看不出偏哪邊。 || The client's choices show no clear lean yet.
+客戶還沒有比過。 || The client has not compared any yet.
+可以先確認{x} || You could first check: {x}
+可以先確認填的數字 || You could first check the numbers you entered
+可以先想想這筆錢的用途 || You could first think about what this money is for
+收入或花費有大改變時，可以再算一次 || When income or spending changes a lot, you could work it out again
+數字變了，結果也會跟著變。 || When the numbers change, the result changes too.
+薪水穩不穩？中間會不會中斷？ || How steady is your pay? Could it stop for a while?
+退休金每月真的有 {$}嗎？ || Is your pension really {$} a month?
+這 {$}，都可以拿來投資嗎？ || Can all of this {$} be invested?
+現在每月大約花 {$}，對嗎？ || You spend about {$} a month now, is that right?
+退休後每月大約花 {$}，對嗎？ || You will spend about {$} a month after retiring, is that right?
+{x}的時間和金額，有多確定？ || How certain are the timing and the amount of this: {x}?
+{x}的時間和價錢，可以調整嗎？ || Could the timing and the price of this change: {x}?
+一起算進去，100 次模擬裡有 {n} 次夠用。 || With it counted too, the money is enough in {n} of 100 simulations.
+一起算進去，100 次模擬裡有 不到 1 次夠用。 || With it counted too, the money is enough in less than 1 of 100 simulations.
+這筆錢以後打算用在哪裡？ || What do you plan to use this money for?
+長期賺得少一點，可以接受嗎？ || Is it acceptable to earn a little less in the long run?
+以前遇過大跌嗎？那時候怎麼做？ || Have you been through a big fall before? What did you do?
+起伏和成長，比較在意哪一個？ || Which matters more to you, ups and downs or growth?

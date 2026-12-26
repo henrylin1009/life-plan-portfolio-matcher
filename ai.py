@@ -49,7 +49,7 @@ def note(place, what):
 def ask(system, user, tokens=700, tries=3, wait=20, form=None, place='其他', again=False, later=False, patience=10):
     """The answer in words. When the free questions of the main model are used up for today, the spare model answers. Only when neither can: say so.
     The same question with the same facts is answered from memory. place: who asks, for the count. again: the answer before could not be used. later: nobody is waiting for it. patience: how many seconds it may stand in the line."""
-    if USE not in MODELS: raise AIError('AI 關掉了')
+    if USE not in MODELS or getattr(NOW, 'off', False): raise AIError('AI 關掉了')
     k = hashlib.sha256(json.dumps([system, user, form], ensure_ascii=False).encode()).digest()
     with LINE:
         if k in KNOWN: KNOWN.move_to_end(k); return KNOWN[k]

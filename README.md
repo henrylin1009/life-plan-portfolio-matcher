@@ -79,7 +79,7 @@ python3 web.py
 
 Open http://127.0.0.1:8766/. Set `PORT` to use another port.
 
-For the language model, set `GEMINI_API_KEY` in your environment. `IGM_AI=off` turns it off, and everything except the chat still works. What the language model gets is sent to the company that runs it, so do not type real details.
+For the language model, set `GEMINI_API_KEY` in your environment. `IGM_AI=off` turns it off, and everything except the chat still works. The same server also has a link without AI: open the page with `?ai=off` at the end of the address. Then there is no chat, fixed sentences fill the same boxes, and `ai.py` refuses every question from that page. What the language model gets is sent to the company that runs it, so do not type real details.
 
 ## Tests
 
@@ -99,6 +99,7 @@ After the steps above. `test_model.py` checks the fast engine against sums done 
 | `session.py`, `learn.py`, `probe.py`, `blocks.py`, `choices.py` | one client's run, from plan to answer |
 | `whatif.py` | the compare page with a changed case |
 | `say.py`, `words.py`, `cards.py`, `spans.py`, `ending.py`, `film.py`, `record.py`, `carry.py`, `report.py`, `you.py` | words and numbers for each screen and both reports |
+| `tell.py` | the fixed sentences of the last page and both reports: for the link without AI, and when the AI can not be reached |
 | `ai.py`, `chat.py`, `letter.py`, `yours.py`, `askai.py`, `facts.py` | the language model: the chat, the reports, the compare page, what it is told, and the check of what it says |
 | `lang.py`, `lang.txt` | Chinese to English, one line for each sentence, and the amounts of the Chinese page |
 | `test_*.py` | the tests |

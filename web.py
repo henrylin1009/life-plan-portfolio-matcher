@@ -3,7 +3,7 @@ Demo only, not investment advice. Made-up numbers only."""
 import functools, hashlib, http.server, json, os, secrets, sys, threading, time, urllib.parse, webbrowser
 from collections import OrderedDict
 import numpy as np
-import market as M, engine as E, words as T, session as S, ai, cards, film, gate, say, spans, learn, probe, record, ending, askai, lang, report, carry, facts, yours, choices, whatif, you, chat, letter
+import market as M, engine as E, words as T, session as S, ai, cards, film, gate, say, spans, learn, probe, record, ending, askai, lang, report, carry, facts, yours, choices, whatif, you, chat, letter, tell
 HERE = os.path.dirname(os.path.abspath(__file__))
 # one colour for each asset, and the colour of the text on it: the only place, every page and report asks for it here
 COLORS = [['#1f5b4e', '#fff'], ['#79b7a1', '#121816'], ['#ecd9a0', '#121816'], ['#cfd6d2', '#121816'], ['#b98900', '#fff'], ['#5c86a8', '#fff']]
@@ -280,18 +280,22 @@ def low_of(r, row): z = yours.side(r.s, row, r.form, r.whole()); return dict(low
 def made(r, F):
     """The numbers of both reports, worked out once."""
     page = end(r)['page']; k = (r.s.shown(), r.answers(), r.s.took, json.dumps(F, ensure_ascii=False), len(r.changed))
-    if getattr(r, 'report', (None,))[0] != k: r.report = k, report.make(r, page, F)
+    if getattr(r, 'report', (None,))[0] != k: r.report = k, report.make(r, page, F); r.report[1]['told'] = tell.make(r.report[1])
     return r.report[1], page
 def letters(d):
-    """The words of the last page and both reports, see letter.py. said and keep: what the client wrote to the AI on the way. why: no words, so the page shows its version without AI."""
+    """The words of the last page and both reports, see letter.py. said and keep: what the client wrote to the AI on the way. told: the fixed sentences for the same boxes, see tell.py. why: no words of the AI, so the page shows told."""
     r = room(d); tongue = lang.of(d); keep = chat.book(d)[0]; said = [chat.short(t, 160) for t in (d.get('said') if isinstance(d.get('said'), list) else [])[-letter.SAID:]]
+    with r.lock:
+        if r.state != 'result': return dict(text=None, why='past')
+        R, page = made(r, report.facts(d.get('facts'))); told = R['told']
+    if getattr(ai.NOW, 'off', False) or not has_key(): return dict(text=None, told=told, why='off')
     with r.ailock:
         with r.lock:
             if r.state != 'result': return dict(text=None, why='past')
-            R, page = made(r, report.facts(d.get('facts'))); C = letter.clues(r, R, page, [t for t in said if t], keep)
+            C = letter.clues(r, R, page, [t for t in said if t], keep)
         try: got = letter.write(C, tongue, R['taste'])
-        except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(text=None, why=e.why)
-        return dict(text=got, why=None if got else 'unclear')
+        except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(text=None, told=told, why=e.why)
+        return dict(text=got, told=told, why=None if got else 'unclear')
 def reports(d):
     """The two reports of the last page. facts: the client's answers as the page has them, with what was only a first guess."""
     r = room(d)
@@ -473,6 +477,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return self.headers.get('Host') in good and (o is None or o in ['http://'+h for h in good])
     def run(self, todo, d):
         if CLOUD: ai.NOW.who = gate.who(self)
+        ai.NOW.off = d.get('ai') == 'off'                         # the link without AI: whatever is asked for, ai.ask refuses
         lang.use(d)
         try: self.send(200, todo(d))
         except S.Bad as e: self.send(400, dict(error=str(e), field=e.field))

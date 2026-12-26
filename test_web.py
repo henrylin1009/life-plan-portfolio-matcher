@@ -6,7 +6,7 @@ from test_yours import PEOPLE, plan
 seen = []
 def raw(path, body=None, code=200, data=None, **head):
     c = http.client.HTTPConnection('127.0.0.1', PORT, timeout=120); data = data if data is not None else None if body is None else json.dumps(body).encode()
-    c.request('GET' if data is None else 'POST', path, data, {'Content-Type': 'application/json', **head}); r = c.getresponse(); text = r.read().decode(); assert r.status == code, (path, r.status, text[:200])
+    c.request('GET' if data is None else 'POST', path, data, {'Content-Type': 'application/json', **head}); r = c.getresponse(); text = r.read().decode(); assert code in (None, r.status), (path, r.status, text[:200])
     if path == '/': return text
     seen.append(text); return json.loads(text)
 def post(to, code=200, /, **d): return raw('/api/'+to, d, code)
@@ -119,9 +119,28 @@ def agree():
         if b:
             seen_ += 1; top = min(page['best']['tried'], key=lambda g: g['part']); assert b['text'] == top['text'] and b['was'] == R['ok'] == 100-t['k'] and b['ok'] > b['was'] and b['text'] in K, (n, b, t)
             if '少花' in b['text']: assert '從現在到' in b['text'] and (b['early'] is None or b['early'] > 0), b
-        assert post('letter', id=d['id'], said=['你好'], keep=[], facts=[]) == dict(text=None, why='busy')      # no AI here: the page keeps its version without AI
+        assert post('letter', id=d['id'], said=['你好'], keep=[], facts=[]) == dict(text=None, told=R['told'], why='off'); fixed(R, n)      # no AI here: the page shows the fixed sentences
     assert seen_; print(f'三個數字：{len(PEOPLE)} 個人的結論頁、兩份報告和 AI 線索都一樣，{seen_} 個有最有用的一件')
-if __name__ == '__main__':                                       # python3 test_web.py [whole | other | undo | first | bad | switch | case | agree]
+def fixed(R, n):
+    """The fixed sentences hold for this client: every number is one of the report, nothing is promised or ordered, and all of it has English."""
+    import lang
+    T = R['told']; flat = [x for v in T.values() for x in ([v] if isinstance(v, str) else [y for p in v for y in p])]; all_ = ' '.join(flat); nums = lambda t: {x.replace(',', '').rstrip('.') for x in re.findall(r'\d[\d,.]*', t.replace('\u2060', ''))}
+    assert all(flat) and len(T['do']) == 2 and len({q for q, _ in T['ask']}) == 3 and not nums(all_)-nums(json.dumps(R, ensure_ascii=False))-{'90', '100'}, (n, T)
+    assert not re.search('一定(?!要付)|很穩|適合你|推薦|應該|None|[{}]|。。', all_), (n, all_); assert not R['must'] or R['ok'] >= 90 or '比我們用的標準 90 次少' in T['why'], (n, T)
+    assert not [x for x in flat if lang.ZH.search(lang.en(x))], [x for x in flat if lang.ZH.search(lang.en(x))]
+def link():
+    """The link without AI: also on a server that has a key, no question goes out, whatever is asked for. The other link does ask."""
+    was = ai.USE, ai._ask, W.has_key; out = []
+    def none(*a): out.append(1); raise ai.AIError('test')
+    ai.USE, ai._ask, W.has_key = 'gemini', none, lambda: True
+    try:
+        for off in (dict(ai='off'), {}):
+            d = begin(PEOPLE['退休'], **off); c = post('compare', id=d['id'], **off); post('talk', None, id=d['id'], text='我想早點退休', page='cmp', **off) if off else None
+            if not off: assert post('compare', id=d['id'], key=c['key'], ai=True)['yours'] is None and out; out.clear()
+            d, _ = compare(d); d = post('step', id=d['id'], what='take', at=0, **off); r = post('letter', id=d['id'], said=[], keep=[], facts=[], **off); assert r['text'] is None and r['told']['title'] and r['why'] == ('off' if off else 'busy') and bool(out) != bool(off), (off, r, out)
+    finally: ai.USE, ai._ask, W.has_key = was
+    print('沒有 AI 的網址：伺服器有 AI 也一次都沒有問；AI 連不上時用固定句子')
+if __name__ == '__main__':                                       # python3 test_web.py [whole | other | undo | first | bad | switch | case | agree | link]
     srv = W.make(0); PORT = srv.server_port; threading.Thread(target=srv.serve_forever, daemon=True).start(); t = time.time()
-    for part in [globals()[n] for n in sys.argv[1:]] or (whole, other, undo, first, bad, switch, case, talk, functions, agree): part()
+    for part in [globals()[n] for n in sys.argv[1:]] or (whole, other, undo, first, bad, switch, case, talk, functions, agree, link): part()
     print(f'全部通過，{time.time()-t:.0f} 秒')
