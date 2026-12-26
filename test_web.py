@@ -24,6 +24,20 @@ def compare(d, side=lambda n: 0):
 def walk(c, side=lambda n: 0, at=0):
     d = begin(c); assert d['state'] == 'question' and d['done'] == 0, d; m = post('reel', id=d['id']); assert m['groups'] and all(g['paths'] for g in m['groups']) and m['more']
     d, n = compare(d, side); assert d['state'] == 'similar' and 3 <= n <= 8; return post('step', id=d['id'], what='take', at=at), n
+def functions():
+    """What the chat on the blocks page uses: how often a plan is enough, a sum at an age, the smallest change that is enough, and what the AI may send back."""
+    import chat, lang
+    c = next(iter(PEOPLE.values())); less = lambda v: {**c, 'plan': {**c['plan'], 'living': [[a, max(x+v, 0)] for a, x in c['plan']['living']]}}; age = c['plan']['age']; n = lambda v, **k: post('try', client=less(v), **k)
+    L = [less(v) for v in range(6000, -1, -250)]; r = post('seek', clients=L); one = [post('try', client=q) for q in L]; first = next((i for i, q in enumerate(one) if q['level'] == 'green'), None)
+    assert r['at'] == first and (first is None or r['best'] == one[first]['best']) and [q['best'] for q in one] == sorted(q['best'] for q in one), r
+    G = [n(v, goal=dict(age=age+20, amount=300000))['goal'] for v in (1000, 0, -500)]; assert G == sorted(G) and 'goal' not in n(0), G
+    for bad in (dict(age=age, amount=1e5), dict(age=age+200, amount=1e5), dict(age='x', amount=1), dict(age=age+5, amount=-1)): post('try', 400, client=c, goal=bad)
+    post('seek', 400, clients=[]); post('seek', 400, clients='x'); post('seek', 400, clients=[c]*61)
+    P = chat.plans; money = [dict(what='add', name='超跑', dir='out', how='once', amount=1e6, age=40)]; lang.CUR.set('twd')
+    assert P('do', {}, [dict(money[0])], '1m', [], '買超跑 1m', [], None) == (None, {}) and P('do', {}, [dict(money[0])], '買超跑', [], '買超跑', [], None)[0]      # a price nobody said is not used
+    d = [dict(money[0])]; P('do', {}, d, '1m', [], '買超跑 1m', [], None); assert 'age' not in d[0]; d = [dict(money[0])]; P('do', {}, d, '1m', [], '40 歲買超跑 1m', [], None); assert d[0]['age'] == 40
+    assert P('say', dict(say='我試過了，會多 3 次。'), [], '', [], '', [], None)[0] and P('find', dict(goal=dict(what='sum', age=60, amount=2e7)), [], '', [], '60 歲想有 2000 萬', [], None)[1]['ways'] and P('find', dict(goal=dict(what='sum', age=60, amount=3e7)), [], '', [], '60 歲想有 2000 萬', [], None)[0]
+    assert P('say', dict(say='好。', show=[2, 9, 2]), [], '', [], '', [], [1, 2])[1] == dict(show=[2]) and chat.counted('1m') >= {1e6} and 1e6 not in chat.counted('1 month'); lang.CUR.set('cad'); print('聊天的三個 function：通過')
 def talk():
     """The chat at the side: without the AI it says so and nothing breaks, wrong input is turned away, and trying a change gives the same count as the page."""
     c = next(iter(PEOPLE.values())); a = post('try', client=c); b = post('ready', client=c, who='t'); assert a['ok'] and a['best'] == b['fit']['best'] and a['level'] == b['fit']['level'], (a, b['fit'])
@@ -109,5 +123,5 @@ def agree():
     assert seen_; print(f'三個數字：{len(PEOPLE)} 個人的結論頁、兩份報告和 AI 線索都一樣，{seen_} 個有最有用的一件')
 if __name__ == '__main__':                                       # python3 test_web.py [whole | other | undo | first | bad | switch | case | agree]
     srv = W.make(0); PORT = srv.server_port; threading.Thread(target=srv.serve_forever, daemon=True).start(); t = time.time()
-    for part in [globals()[n] for n in sys.argv[1:]] or (whole, other, undo, first, bad, switch, case, talk, agree): part()
+    for part in [globals()[n] for n in sys.argv[1:]] or (whole, other, undo, first, bad, switch, case, talk, functions, agree): part()
     print(f'全部通過，{time.time()-t:.0f} 秒')

@@ -2210,3 +2210,43 @@ AI 寫的 || Written by AI
 薪水和花費都會跟著物價一起漲。不確定就不用改。 || Pay and spending rise together with prices. Not sure? Leave it.
 退休金要去哪裡查？ || Where can I look up my pension?
 也帶上：貸款、公司的退休金、別的投資帳戶裡有多少。 || Bring too: any loans, your work pension, and what is in your other investment accounts.
+想改什麼就直接說，我幫你改，不喜歡可以還原。 || Just say what to change and I'll change it. You can always undo it.
+也可以說你想達到什麼。 || You can also tell me what you want to reach.
+最早可以幾歲退休？ || How early can I retire?
+錢夠用到最後：{n} 次 || Money lasts: {n} times
+錢夠用到最後：不到 1 次 || Money lasts: fewer than 1 time
+次數最多 || Most often
+年紀是先猜的，不對就跟我說 || I guessed the age, tell me if it's wrong
+原來 100 次裡 {n} 次夠用，現在 100 次裡 {n2} 次夠用。 || It was enough in {n} of 100, now in {n2} of 100.
+原來 100 次裡 {n} 次夠用，現在 100 次裡不到 1 次夠用。 || It was enough in {n} of 100, now in fewer than 1 of 100.
+原來 100 次裡不到 1 次夠用，現在 100 次裡 {n} 次夠用。 || It was enough in fewer than 1 of 100, now in {n} of 100.
+原來 100 次裡不到 1 次夠用，現在 100 次裡不到 1 次夠用。 || It is still enough in fewer than 1 of 100.
+找不到那一張，或是計畫後來又改過。 || I can't find that card, or the plan has changed since.
+再說一次你要改什麼就好。 || Just tell me again what to change.
+好，用這個。 || Okay, this one.
+{n} 歲要有 {$}，用今天的錢算。 || {$} at age {n}, in today's money.
+照現在的計畫 {n} 歲退休，100 次裡 {n2} 次夠用。 || Retiring at {n} as planned is enough in {n2} of 100.
+再早就到不了 90 次了。 || Any earlier falls below 90.
+只改退休的年紀，還到不了 90 次。 || Changing only the retirement age does not reach 90.
+要 100 次裡 90 次夠用，最早可以這時候退休： || The earliest age that is still enough in 90 of 100:
+這樣就到得了。 || That gets you there.
+這樣就夠了，不用再改別的。 || That is enough, nothing else has to change.
+照現在的計畫，100 次裡 {n} 次到得了，不用改。 || Your plan now gets there in {n} of 100, no change needed.
+照現在的計畫，100 次裡 {n} 次夠用，已經很穩了。 || Your plan now is enough in {n} of 100. That's very steady already.
+照現在的計畫，100 次裡 {n} 次到得了。 || Your plan now gets there in {n} of 100.
+照現在的計畫，100 次裡不到 1 次到得了。 || Your plan now gets there in fewer than 1 of 100.
+只有這樣的話，100 次裡 {n} 次夠用。 || On its own that is enough in {n} of 100.
+只有這樣的話，100 次裡不到 1 次夠用。 || On its own that is enough in fewer than 1 of 100.
+只有這樣的話，100 次裡 {n} 次到得了。 || On its own that gets there in {n} of 100.
+只有這樣的話，100 次裡不到 1 次到得了。 || On its own that gets there in fewer than 1 of 100.
+要到 90 次，選一種就好： || To reach 90, any one of these will do:
+只改一樣都到不了 90 次，最多是這樣： || No single change reaches 90. The most each can do:
+我再想一下…… || Let me think a bit more…
+付 {n} 年 || for {n} years
+{n} 歲起 1 年沒有收入 || No income for 1 year from age {n}
+{n} 歲加上{x}，一次付 {$} || At {n}, add: {x}, {$} once
+{n} 歲加上{x}，一次拿 {$} || At {n}, add: {x}, {$} once
+{n1} 歲加上{x}，先付 {$1}，每月付 {$2}，付 {n2} 年 || At {n1}, add: {x}, {$1} first, then {$2} a month for {n2} years
+{n1} 歲加上{x}，每月付 {$}，付 {n2} 年 || At {n1}, add: {x}, {$} a month for {n2} years
+{n1} 歲加上{x}，每月拿 {$}，拿 {n2} 年 || At {n1}, add: {x}, {$} a month for {n2} years
+{n1} 歲加上{x}，先付 {$1}，每月付 {$2}，付 {n2} 年：{y} || At {n1}, add: {x}, {$1} first, then {$2} a month for {n2} years: {y}

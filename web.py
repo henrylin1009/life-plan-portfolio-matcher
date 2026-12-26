@@ -376,9 +376,38 @@ def helped(d):
             try: q[h] = askai.why(q, tongue, r.sheet(tongue))
             except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(say=None, why=e.why)
         return dict(say=q[h])
+LADDER = np.array([[(k+1)//2, k-(k+1)//2-(k > 5), 10-k, 0, 0, k > 5] for k in range(11)])/10      # from all bonds to all stocks: enough to see how often a sum can be reached
+def wanted(d):
+    """The sum the client wants to have at an age, in today's money: (age, amount), or None."""
+    g = d.get('goal')
+    if not isinstance(g, dict): return None
+    a, v = g.get('age'), g.get('amount')
+    if any(isinstance(x, bool) or not isinstance(x, (int, float)) for x in (a, v)) or not 1 <= v <= 1e9: raise S.Bad('goal', '這個數字太大或太小，算不了。')
+    return int(a), float(v)
+def counted(client, goal):
+    """How often the best portfolio is enough with this plan, and how often the sum is there at that age. For the sum: the best of eleven portfolios from calm to bold, of those that hold the plan as well as it can be."""
+    c = settle(S.clean(client)); e = E.without_goals(c); R = S.futures(e['years']); best = float(E.search(R, e)); must = E._items(e)[0]['line'].any(); out = dict(best=carry.full(best), level=E.level(best, e['sure']) if must else 'green')
+    if goal:
+        y = goal[0]-int(client['plan']['age'])
+        if not 1 <= y <= e['years']: raise S.Bad('goal', '那個年紀不在這個計畫裡。')
+        got = []
+        for w in LADDER[E.allowed(LADDER, e)]: V, lost, _ = E.fates(R, w, e); got.append((float((lost == 0).mean()), float((V[:, y]/(1+c.get('grow', 0.))**y >= goal[1]).mean())))
+        line = min(e['sure'], max(h for h, _ in got))-1e-9; out['goal'] = carry.full(max(g for h, g in got if h >= line))
+    return out
 def attempt(d):
-    """How often the best portfolio is enough with this plan. The chat on the blocks page asks this for every change it offers, one after the other."""
-    e = E.without_goals(settle(S.clean(d.get('client')))); best = float(E.search(S.futures(e['years']), e)); return dict(ok=True, best=carry.full(best), level=E.level(best, e['sure']) if E._items(e)[0]['line'].any() else 'green')
+    """How often this plan is enough. The chat on the blocks page asks this for every change it shows."""
+    return dict(ok=True, **counted(d.get('client'), wanted(d)))
+def seek(d):
+    """The smallest change that is enough. clients: the same plan with more and more of one change, drawn by the page. Halved again and again, so forty of them take about six counts. at None = not even the last one is enough, and the numbers are of that one."""
+    L = d.get('clients'); goal = wanted(d); got = {}
+    if not isinstance(L, list) or not 1 <= len(L) <= 60: raise S.Bad('clients', '這個改法算不了。')
+    def ok(i):
+        if i not in got: got[i] = counted(L[i], goal)
+        return got[i]['goal'] >= 90 if goal else got[i]['level'] == 'green'
+    lo, hi = 0, len(L)-1
+    if not ok(hi): return dict(ok=True, at=None, **got[hi])
+    while lo < hi: m = (lo+hi)//2; lo, hi = (lo, m) if ok(m) else (m+1, hi)
+    ok(hi); return dict(ok=True, at=hi, **got[hi])
 def looking(r, d, page):
     """The numbers of the page the client looks at, for the chat: (facts, session, plan)."""
     s = r.s; form = r.form
@@ -415,7 +444,7 @@ def talk(d):
     if s is None and d.get('id'):                                # back from the comparisons: what was chosen there still counts for the talk
         try: q = room(d); s = q.s if q.s.log else None; old = page == 'q6' or q.form != form
         except S.Bad: pass
-    try: got = chat.ask(page, text, tongue, facts_, form, s, keep, last, old)
+    try: got = chat.ask(page, text, tongue, facts_, form, s, keep, last, old, *chat.results(d) if page == 'chart' else ())
     except ai.AIError as e: print('AI：', e, file=sys.stderr); return dict(kind='off', why=e.why)
     except ValueError: return dict(kind='off', why='no')
     if page != 'done' or got['kind'] not in ('change', 'earliest'): return got
@@ -428,7 +457,7 @@ def talk(d):
         if any(c.get('short') for c in ch): w['said'] += SHORT
         first, _ = askai.direct(s, form, w, ch, r); why = [] if w['same'] else askai.causes(ch, form); out['cases'].append(dict(said=w['said'], rows=w['rows'], first=first, why=why, unsafe=w['unsafe'], same=w['same']))
     return out
-GET = {'/api/setup': setup, '/api/state': state}; POST = {'/api/start': start, '/api/ready': ready, '/api/reel': reel, '/api/compare': compare, '/api/answer': answer, '/api/step': step, '/api/back': back, '/api/story': story, '/api/report': reports, '/api/letter': letters, '/api/talk': talk, '/api/try': attempt, **({'/api/helper': helper, '/api/helped': helped} if ASK else {})}
+GET = {'/api/setup': setup, '/api/state': state}; POST = {'/api/start': start, '/api/ready': ready, '/api/reel': reel, '/api/compare': compare, '/api/answer': answer, '/api/step': step, '/api/back': back, '/api/story': story, '/api/report': reports, '/api/letter': letters, '/api/talk': talk, '/api/try': attempt, '/api/seek': seek, **({'/api/helper': helper, '/api/helped': helped} if ASK else {})}
 
 class Handler(http.server.BaseHTTPRequestHandler):
     timeout = 30
@@ -466,7 +495,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path not in POST: return self.send(404, dict(error='沒有這一頁'))
         try:
             n = int(self.headers.get('Content-Length') or 0)
-            if not 0 < n <= 40000 or 'application/json' not in (self.headers.get('Content-Type') or ''): raise ValueError
+            if not 0 < n <= (200000 if self.path == '/api/seek' else 40000) or 'application/json' not in (self.headers.get('Content-Type') or ''): raise ValueError
             d = json.loads(self.rfile.read(n))
             if not isinstance(d, dict): raise ValueError
         except (ValueError, RecursionError): return self.send(400, dict(error='資料的格式不對', field=''))
