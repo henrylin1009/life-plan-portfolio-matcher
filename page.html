@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>你的錢，怎麼投資才適合你？</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How should your money be invested to fit you?</title>
+<meta name="description" content="See what your life may cost, then find the portfolio that fits you. A demo that takes about 5 minutes. Not investment advice."><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:title" content="How should your money be invested to fit you?"><meta property="og:description" content="See what your life may cost, then find the portfolio that fits you. A demo that takes about 5 minutes. Not investment advice.">
 <link rel="icon" href="data:,">
 <style>
 :root{color-scheme:light;--r:22px;--ink:#121816}
@@ -228,7 +229,7 @@ const nt_=t=>TW()?t.replace(/(?<!NT)\$(?=\d)/g,'NT$'):t,T_=t=>{t=String(t);retur
 const WAS=new Map,ATT=['aria-label','placeholder','aria-valuetext'],oneT=n=>{const v=n.nodeValue;if(ZH.test(v)&&!n.parentElement?.closest('script,style,[data-raw]')){const e=T_(v);if(e!=v){n.was=v;n.nodeValue=e}}},oneA=(e,a)=>{const v=e.getAttribute(a);if(v&&ZH.test(v)){const n=T_(v);if(n!=v){(e.wasA??={})[a]=v;e.setAttribute(a,n)}}};
 const sweep=r=>{if(r.nodeType==3)return oneT(r);if(r.nodeType!=1)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);while(w.nextNode())oneT(w.currentNode);for(const e of[r,...r.querySelectorAll('[aria-label],[placeholder],[aria-valuetext]')])for(const a of ATT)oneA(e,a)};
 new MutationObserver(L=>{for(const m of L)if(m.type=='childList')m.addedNodes.forEach(sweep);else if(m.type=='characterData')oneT(m.target);else oneA(m.target,m.attributeName)}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATT});
-const TITLE=document.title,head_=()=>{document.documentElement.lang=EN()?'en':'zh-Hant';document.title=T_(TITLE);const l=document.querySelector('#lang span');l.textContent=EN()?'中文':'English';l.lang=EN()?'zh-Hant':'en';$('lang').setAttribute('aria-label',EN()?'Now in English. 切換成中文':'現在是中文。Switch to English');curB()};
+const TITLE='你的錢，怎麼投資才適合你？',head_=()=>{document.documentElement.lang=EN()?'en':'zh-Hant';document.title=T_(TITLE);const l=document.querySelector('#lang span');l.textContent=EN()?'中文':'English';l.lang=EN()?'zh-Hant':'en';$('lang').setAttribute('aria-label',EN()?'Now in English. 切換成中文':'現在是中文。Switch to English');curB()};
 const swap=()=>{LANG=EN()?'zh':'en';try{localStorage.setItem('lang',LANG)}catch{}again_()},again_=()=>{TC.clear();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),N=[];while(w.nextNode())N.push(w.currentNode);for(const n of N)if(n.was){n.nodeValue=n.was;n.was=null}for(const e of document.querySelectorAll('*'))if(e.wasA){for(const a in e.wasA)e.setAttribute(a,e.wasA[a]);e.wasA=null}head_();sweep(document.body);const y=scrollY;anew();scrollTo(0,y)};
 // amounts that stand alone
 const mny=v=>SG_()+f(num(v))+(EN()?'':DONE_),SG_=()=>EN()?SG():'',mnu=v=>mny(v)+(EN()?'':' 元'),mo=v=>EN()?mny(v)+'/mo':mnu(v),wanA=(v,top)=>{const a=num(Math.abs(v),9);return EN()?(v<0?'-':'')+SG()+(a>=1e6?+(a/1e6).toFixed(2)+'M':a>=1e3?+(a/1e3).toFixed(1)+'K':a):num_((v<0?-a:a)/1e4,TW()?1:2)+(top?DONE_+' 萬':'')};
