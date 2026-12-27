@@ -20,8 +20,8 @@ def read(form, d):
     except askai.No: raise bad
     return json.dumps([size, years], sort_keys=True), f
 def other(s, form):
-    """The same talk seen with the changed plan: the same portfolios in the same futures, and the same moment in the second question."""
-    spans.middle(s); t = copy.copy(s); [t.__dict__.pop(k, None) for k in ('views_', 'sides_', 'ways_')]; t.c = S.clean(form); t.e = E.without_goals(t.c); return t
+    """The same talk seen with the changed plan: the same portfolios in the same futures, and the same moments."""
+    spans.stops(s); t = copy.copy(s); [t.__dict__.pop(k, None) for k in ('views_', 'sides_', 'ways_')]; t.c = S.clean(form); t.e = E.without_goals(t.c); return t
 def terms(t, rows):
     """What the formula sees of these portfolios with the changed plan."""
     W = t.MX[list(rows)]; return E.terms(dict(client=t.e, table=E.simulate(S.futures(t.e['years']), W, t.e)), np.arange(len(W)))

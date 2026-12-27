@@ -97,7 +97,7 @@ def dip(s, row):
                 often='20 次有 1 次會跌這麼深，哪一年都可能。' if abs(part-v) < .02 else f'20 次有 1 次會跌 {v*100:.0f}% 左右，哪一年都可能。')
 def hundred(chance, base):
     """A chance as so many of 100, next to the number on top of the same card. One or two futures of 2,000 are no difference, so then both say the same."""
-    k = int(chance*100+1e-6); k = base if 0 <= k-base <= 1 else k; return '100 種裡全部都夠' if k == 100 else f'100 種裡有 {k} 種' if k else '100 種裡不到 1 種'
+    k = int(chance*100+1e-6); k = base if 0 <= k-base <= 1 else k; return '100 個你裡全部都夠' if k == 100 else f'100 個你裡有 {k} 個' if k else '100 個你裡不到 1 個'
 def ending(s, made):
     """The seven cards. made: what cards.make worked out."""
     j = s.shown(); row = int(s.ok[j]); me = own(s, row); R = S.futures(s.e['years']); W = np.array([b['weights'] for b in made['others']['bars']]); F = E.simulate(R, W, s.e); y = look(s); mine = nums(s, lines(s, row), s.F[row]); bars = []

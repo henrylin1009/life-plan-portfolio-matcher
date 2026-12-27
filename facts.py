@@ -24,7 +24,7 @@ def big(b):
     return dict(名稱=b['name'], 年紀=f'{l[0][0]} 歲', 多少=pay, 要不要緊=kind)
 def light(s, fit):
     if not fit['must']: return {'結果': '沒有一定要付的錢'}
-    n = lambda v: '不到 1 次' if v < 1 else f'{v} 次'; return {'結果': '沒有組合夠用' if fit['level'] == 'red' else '還可以，但沒有到很穩，計畫可能要再調整' if fit['level'] == 'yellow' else '只放現金就夠用' if s.zone == 1 else '要投資才夠用', '夠用的意思': f'一定要付的錢都付得出來。100 次裡 {fit["sure"]} 次以上是很穩，{round(100*E.OKAY)} 次以上還可以', '適合的組合': f'{fit["total"]:,} 種裡有 {fit["count"]:,} 種', '只放現金，100 次裡夠用': n(fit['cash']), '最好的組合，100 次裡夠用': n(fit['best']), '最好的組合，100 次裡不夠': n(100-fit['best'])}
+    n = lambda v: '不到 1 個' if v < 1 else f'{v} 個'; return {'結果': '沒有組合夠用' if fit['level'] == 'red' else '還可以，但沒有到很穩，計畫可能要再調整' if fit['level'] == 'yellow' else '只放現金就夠用' if s.zone == 1 else '要投資才夠用', '夠用的意思': f'一定要付的錢都付得出來。100 個你裡 {fit["sure"]} 個以上是很穩，{round(100*E.OKAY)} 個以上還可以', '適合的組合': f'{fit["total"]:,} 種裡有 {fit["count"]:,} 個', '只放現金，100 個你裡夠用': n(fit['cash']), '最好的組合，100 個你裡夠用': n(fit['best']), '最好的組合，100 個你裡不夠': n(100-fit['best'])}
 def left(p, age):
     """What is left of a month at this age: pay less living costs and the big things that run then. The AI must not calculate, so it is given."""
     at = lambda l: next((v0 if a1 == a0 else v0+(v1-v0)*(age+.5-a0)/(a1-a0) for (a0, v0), (a1, v1) in zip(l, l[1:]) if a0 <= age+.5 <= a1), 0.); v = at(p['income'])-at(p['living'])

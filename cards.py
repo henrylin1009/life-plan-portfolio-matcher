@@ -81,7 +81,7 @@ def without(s, w):
 def living(s, row):
     """Card 5: of 100 futures, how many pay everything that must be paid. Rounded down, never better than it is."""
     R, e, w = S.futures(s.e['years']), s.e, s.MX[row]; V, year, _ = E.fates(R, w, e); must = E._items(e)[0]['line'].any() or bool(E.points(e, True)) or e['floor'] > 0; n = len(V)
-    if not must: c = np.eye(6)[3]; U = E.fates(R, c, e)[0]; ok = (V[:, -1] > U[:, -1]).mean(); return dict(kind='cash', ok=int(ok*100+1e-9), title=f'100 種未來裡，有 {int(ok*100+1e-9)} 種比全放現金多。', lines=['你沒有填一定要付的錢，所以這裡比的是全放現金。'])
+    if not must: c = np.eye(6)[3]; U = E.fates(R, c, e)[0]; ok = (V[:, -1] > U[:, -1]).mean(); return dict(kind='cash', ok=int(ok*100+1e-9), title=f'100 個你裡，有 {int(ok*100+1e-9)} 個比全放現金多。', lines=['你沒有填一定要付的錢，所以這裡比的是全放現金。'])
     ok = float((year == 0).mean()); k = int(ok*100+1e-9); pay = any(o['monthly'] for o in e['outs']); y = s.tight(row); out = []; name = '生活費' if pay else '要付的錢'
     due = next((j for j, d in enumerate(s.c['needs']) if d['must'] and d['year'] in (y, y-1)), None); stop = any(i['end'] in (y, y-1) and i['end'] < e['years'] for i in e['ins']); out.append(f'最緊的是第 {y} 年'+(f'，剛付完{{{due}}}' if due is not None else '，收入剛停' if stop else '')+'。')
     if ok < 1-1e-9 and pay:
@@ -91,7 +91,7 @@ def living(s, row):
             for _ in range(7): mid = (lo+hi)/2; lo, hi = (lo, mid) if less(mid) >= .5 else (mid, hi)
             out.append(f'不夠的那些，有一半只要一開始就每月少花 {int(np.ceil(hi/50)*50):,} 元，就過得去。')
         else: out.append('不夠的那些，少花一點也不容易補回來。')
-    return dict(kind='pay', ok=k, title=f'{name}，100 種未來裡{"全部都夠" if ok > 1-1e-9 else f"有 {k} 種都夠" if k else "不到 1 種夠"}。', lines=out)
+    return dict(kind='pay', ok=k, title=f'{name}，100 個你裡{"全部都夠" if ok > 1-1e-9 else f"有 {k} 個都夠" if k else "不到 1 個夠"}。', lines=out)
 def others(s, mine):
     """Card 6: five portfolios from all cash to all stocks, next to the one on the page."""
     ok, F = s.ok, s.F[s.ok]; p = s.t.p() @ s.t.S; best = lambda m: int(np.where(m, p, -9).argmax()) if m.any() else None; i = mine; calm, bold = best(F[:, 8] <= .8*F[i, 8]), best((F[:, 8] >= 1.2*F[i, 8]) & (F[:, 0] > F[i, 0])); W = [np.eye(6)[3]]; name = ['全部現金'];

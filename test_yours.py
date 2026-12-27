@@ -1,4 +1,4 @@
-"""What was made for the compare page: the need line agrees with the 90 of 100 test, the same counts everywhere, the smallest change is really the smallest, the talk with its third button, and what the AI may not say. No AI is asked, only made-up clients."""
+"""What was made for the compare page: the need line agrees with the 90 of 100 test, the same counts everywhere, the smallest change is really the smallest, and the walk without AI. No AI is asked, only made-up clients."""
 import copy, json, os, time
 os.environ['IGM_AI'] = 'off'
 import numpy as np
@@ -32,26 +32,11 @@ def smallest():
     v = next(v for v in range(50, 3000, 50) if n(Y.cut(c, v)) >= .9); y = next(y for y in range(1, 9) if n(Y.later(c, y)) >= .9)
     for t in L: assert (f'少花 {v:,}' in t) if '少花' in t else (f'晚 {y} 年' in t) if '退休' in t else '旅行' in t, (t, v, y)
     print('改法是最小的一步：', L)
-def words():
-    f = dict(names=['穩的', '衝的'], whole=True, good={'穩的': ['前幾年運氣差時少得比較少'], '衝的': ['比較常做得到目標']}, enough={'需求，100 次裡做得到': '兩邊都是 98 次', '目標也一起做，100 次裡做得到': {'穩的': '51 次', '衝的': '94 次'}, '65 歲總共的錢，一般運氣': {'穩的': '55.6 萬', '衝的': '75.2 萬'}, '65 歲總共的錢，運氣差': {'穩的': '49.3 萬', '衝的': '55.3 萬'}}, bear={'現在的錢': '4 萬', '前 3 年運氣差時，最低剩': {'穩的': '3.78 萬', '衝的': '3.38 萬'}}, change={'穩的：要在 100 次裡有 90 次做得到目標，選一樣就夠': ['退休前每月少花 200', '晚 2 年退休，改成 67 歲']})
-    ok = dict(headline='衝的比較常做得到目標，穩的前幾年運氣差時少得比較少。', enough='需求兩邊都是 98 次。目標也一起做，穩的 51 次，衝的 94 次。65 歲時，穩的一般有 55.6 萬，衝的有 75.2 萬。運氣差的話，穩的有 49.3 萬，衝的有 55.3 萬。', bear='你現在有 4 萬。前 3 年運氣差時，穩的最低剩 3.78 萬，衝的剩 3.38 萬。', change='想選穩的又想做到目標，可以退休前每月少花 200，或晚 2 年退休，改成 67 歲。')
-    assert Y.wrong(dict(ok), f, 'zh') == {}
-    bad = [('headline', '穩的比較常做得到目標，衝的前幾年運氣差時少得比較少。'), ('headline', '推薦衝的，穩的少得比較少。'), *(('enough', ok['enough'].replace(a, b)) for a, b in (('穩的 51 次，衝的 94 次', '穩的 94 次，衝的 51 次'), ('運氣差的話，', ''), ('55.6', '56'), ('65 歲時', '目標也一起做'))), ('bear', ok['bear'].replace('運氣差時', '')), ('bear', ok['bear'].replace('，衝的剩 3.38 萬', '')), ('bear', ok['bear'].replace('前 3 年', '')), ('change', ok['change'].replace('200', '250')), ('change', ok['change'].replace('穩的', '衝的'))]
-    for k, t in bad: assert k in Y.wrong({**ok, k: t}, f, 'zh'), t
-    g = dict(names=['配息少的', '配息多的'], whole=True, good={'配息少的': [], '配息多的': []}, enough={'需求，100 次裡做得到': {'配息少的': '100 次', '配息多的': '99 次'}, '目標也一起做，100 次裡做得到': '兩邊都是 99 次'})      # 99 is one side's and both sides' number
-    assert 'enough' not in Y.wrong(dict(enough='需求配息少的 100 次，配息多的 99 次。目標也一起做，兩邊都是 99 次。'), g, 'zh') and 'enough' in Y.wrong(dict(enough='需求配息少的 100 次。目標也一起做，兩邊都是 99 次。'), g, 'zh')
-    assert Y.tags('pays out more each year') == {'pay'}
-    old = ai.ask; asked = []
-    try:
-        ai.ask = lambda *a, **k: asked.append(1) or json.dumps({**ok, 'bear': '你會剩 9 萬，穩的和衝的都一樣是這樣。'}, ensure_ascii=False); assert Y.talk(f, {}) is None and len(asked) == 2
-        ai.ask = lambda *a, **k: json.dumps(lang.local(ok, 'zh'), ensure_ascii=False); assert [q['t'] for q in Y.talk(f, {})] == [None, *Y.ASKED]
-    finally: ai.ask = old
-    print(f'{len(bad)} 種說錯的話都擋下，兩次都錯就不顯示')
 def talk():
     """Without AI everything goes on. The question back has fixed words, and "about the same" is a middle answer."""
     r = room(PEOPLE['沒大事']); n = 0; asked = 0
     while r.state == 'question' and n < 20:
-        n += 1; c = W.compare(dict(id=r.id, kind='cmp')); assert len(c['pages']) == 3 and W.compare(dict(id=r.id, kind='cmp', ai=True))['yours'] is None
+        n += 1; c = W.compare(dict(id=r.id, kind='cmp')); assert 3 <= len(c['stops']) <= 5 and c['stops'][-1]['at'] == 12*r.s.e['years']
         k = r.s.now['n']; calm = n > 2; W.answer(dict(id=r.id, n=k, y=6 if (r.s.F[r.s.now['b'], 8] < r.s.F[r.s.now['a'], 8]) == calm else 4))
         if r.doubt: asked += 1; assert r.view()['doubt']['text'].endswith('？'); W.answer(dict(id=r.id, n=k, y=5, sure=True)); assert r.doubt is None
     assert r.state == 'similar' and 3 <= n <= 8; print(f'AI 關掉也走得完，回了 {n} 次，反問 {asked} 次')
@@ -74,5 +59,5 @@ def near():
         finally: E.CLOSE = old
     print('最靠近的組合：距離、門檻、差別的字都對')
 if __name__ == '__main__':
-    for part in (numbers, smallest, words, talk, near): part()
+    for part in (numbers, smallest, talk, near): part()
     print('全部通過')

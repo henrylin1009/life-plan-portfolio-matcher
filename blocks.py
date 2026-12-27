@@ -43,7 +43,7 @@ def check(d, bad):
         if any(a[0] > b[0] for a, b in zip(p, p[1:])) or p[0][0] == p[-1][0] or p[0][0] == p[1][0] or p[-1][0] == p[-2][0] or any(a[0] == c[0] for a, c in zip(p, p[2:])) or whole and (p[0][0] != age or p[-1][0] != end): bad('圖上的點次序不對')
         return p
     B = d.get('blocks') or []
-    if not isinstance(B, list) or len(B) > 10 or any(not isinstance(b, dict) or b.get('dir') not in ('in', 'out') or type(b.get('id')) is not int or type(b.get('until')) not in (int, type(None)) or any(not isinstance(b.get(k) or False, bool) for k in ('must', 'loan', 'off')) for b in B): bad('圖上有一塊不對')
+    if not isinstance(B, list) or len(B) > 16 or any(not isinstance(b, dict) or b.get('dir') not in ('in', 'out') or type(b.get('id')) is not int or type(b.get('until')) not in (int, type(None)) or any(not isinstance(b.get(k) or False, bool) for k in ('must', 'loan', 'off')) for b in B): bad('圖上有一塊不對')
     if len({b['id'] for b in B}) < len(B): bad('圖上有一塊不對')
     stop = d.get('stop')
     if type(stop) not in (int, type(None)) or stop is not None and not -1 <= stop <= end: bad('圖上停止工作的年紀不對')

@@ -17,12 +17,12 @@ def begin(c, **k):
 def compare(d, side=lambda n: 0):
     n = 0
     while d['state'] == 'question':
-        n += 1; assert d['n'] == n or d['n'] > n; c = post('compare', id=d['id'], kind='cmp'); assert len(c['cards']) == 2 and len(c['pages']) == 3 and sorted(c['order']) == [0, 1]
+        n += 1; assert d['n'] == n or d['n'] > n; c = post('compare', id=d['id'], kind='cmp'); assert len(c['cards']) == 2 and 3 <= len(c['stops']) <= 5 and all(len(z['total'][k]) == len(z['grown'][k]) == len(c['at']) for z in c['sides'] for k in range(3)) and sorted(c['order']) == [0, 1]
         d = post('answer', id=d['id'], n=d['n'], y=side(n))
         if d.get('doubt'): d = post('answer', id=d['id'], n=d['n'], y=side(n), sure=True)
     assert 1 <= n <= 8; return d, n
 def walk(c, side=lambda n: 0, at=0):
-    d = begin(c); assert d['state'] == 'question' and d['done'] == 0, d; m = post('reel', id=d['id']); assert m['groups'] and all(g['paths'] for g in m['groups']) and m['more']
+    d = begin(c); assert d['state'] == 'question' and d['done'] == 0, d
     d, n = compare(d, side); assert d['state'] == 'similar' and 3 <= n <= 8; return post('step', id=d['id'], what='take', at=at), n
 def functions():
     """What the chat on the blocks page uses: how often a plan is enough, a sum at an age, the smallest change that is enough, and what the AI may send back."""
@@ -37,12 +37,14 @@ def functions():
     assert P('do', {}, [dict(money[0])], '1m', [], '買超跑 1m', [], None) == (None, {}) and P('do', {}, [dict(money[0])], '買超跑', [], '買超跑', [], None)[0]      # a price nobody said is not used
     d = [dict(money[0])]; P('do', {}, d, '1m', [], '買超跑 1m', [], None); assert 'age' not in d[0]; d = [dict(money[0])]; P('do', {}, d, '1m', [], '40 歲買超跑 1m', [], None); assert d[0]['age'] == 40
     assert P('say', dict(say='我試過了，會多 3 次。'), [], '', [], '', [], None)[0] and P('find', dict(goal=dict(what='sum', age=60, amount=2e7)), [], '', [], '60 歲想有 2000 萬', [], None)[1]['ways'] and P('find', dict(goal=dict(what='sum', age=60, amount=3e7)), [], '', [], '60 歲想有 2000 萬', [], None)[0]
+    E = {'房租': (32, 39), '買車': (36, 37), '買房': (39, 65), '小孩': (36, 56)}; assert chat.years(E)[0] == dict(ages='32 to 36', costs=['房租'])
+    assert all(chat.apart(t, E) for t in ('房租還沒結束，又同時要付房貸', '買車和買房疊在一起', 'The car and the home come at the same time')) and not any(chat.apart(t, E) for t in ('孩子還小，房租還沒結束', '買車和小孩同時開始，買房在後面', 'Rent runs while the car and kids start, and the home follows after rent ends.', '早一點停下來，就少了幾年薪水'))
     assert P('say', dict(say='好。', show=[2, 9, 2]), [], '', [], '', [], [1, 2])[1] == dict(show=[2]) and chat.counted('1m') >= {1e6} and 1e6 not in chat.counted('1 month'); lang.CUR.set('cad'); print('聊天的三個 function：通過')
 def talk():
     """The chat at the side: without the AI it says so and nothing breaks, wrong input is turned away, and trying a change gives the same count as the page."""
     c = next(iter(PEOPLE.values())); a = post('try', client=c); b = post('ready', client=c, who='t'); assert a['ok'] and a['best'] == b['fit']['best'] and a['level'] == b['fit']['level'], (a, b['fit'])
-    assert post('talk', page='chart', text='晚兩年退休', client=c, who='t')['kind'] == 'off' and post('talk', page='q6', text='房租', at='inc', here=[['房租', '0']])['kind'] == 'off'
-    for d in (dict(page='x', text='a'), dict(page='q6', text=''), dict(page='q6', text='a'*301), dict(page='cmp', text='a', id='none'), dict(page='done', text='a')): post('talk', 400, **d)
+    assert post('talk', page='chart', text='晚兩年退休', client=c, who='t')['kind'] == 'off'
+    for d in (dict(page='x', text='a'), dict(page='chart', text=''), dict(page='chart', text='a'*301), dict(page='q6', text='a'), dict(page='cmp', text='a', id='none'), dict(page='done', text='a')): post('talk', 400, **d)
     d = begin(c)
     if d['state'] == 'question': assert post('talk', page='cmp', text='差在哪', id=d['id'])['kind'] == 'off'; post('talk', 400, page='done', text='a', id=d['id'])
     import chat
@@ -97,18 +99,18 @@ def switch():
     print('問 AI 的開關：預設是關的')
 def case():
     """The what-if on the compare page: the numbers follow, the 3 years, the plan and the safe portfolios do not, back and reset give the old ones, and the answer teaches with the numbers that were shown."""
-    c = PEOPLE['沒大事']; d = begin(c); i = d['id']; r = W.ROOMS[i]; safe = r.s.ok.copy(); form = json.dumps(r.form); look = lambda **k: post('compare', id=i, **k); rows = lambda g: [[q['value'] for q in P['rows']] for P in g['pages']]
-    a = look(); less = dict(size=dict(inc=-10), stop=-3); b = look(case=less); assert rows(a)[0] == rows(b)[0] and rows(a)[1:] != rows(b)[1:] and a['key'] == b['key'] and rows(look()) == rows(a) == rows(look(case={})) and b['stop'] == a['stop']-36
-    assert rows(look(case=dict(size=dict(inc=30))))[2] != rows(a)[2]
+    c = PEOPLE['沒大事']; d = begin(c); i = d['id']; r = W.ROOMS[i]; safe = r.s.ok.copy(); form = json.dumps(r.form); look = lambda **k: post('compare', id=i, **k); rows = lambda g: [[[round(z[k][j][[*g['at']].index(q['at'])], 6) for j in range(3)] for z in g['sides'] for k in ('total', 'grown')] for q in g['stops']]
+    a = look(); less = dict(size=dict(inc=-10), stop=-3); b = look(case=less); assert [q['at'] for q in a['stops']] == [q['at'] for q in b['stops']] and rows(a) != rows(b) and [z['grown'] for z in a['sides']] == [z['grown'] for z in b['sides']] and a['key'] == b['key'] and rows(look()) == rows(a) == rows(look(case={}))
+    assert rows(look(case=dict(size=dict(inc=30))))[-1] != rows(a)[-1]
     for bad_ in (dict(size=dict(inc=-7)), dict(size=dict(inc=-35)), dict(size=dict(have=-10)), dict(size=dict(xx=5)), dict(stop=-11), dict(stop=6), dict(stop='x'), dict(size=[1]), [1], 'x'): post('compare', 400, id=i, case=bad_)
     s = r.s; t0 = s.t.lp.copy(); n = d['n']; post('answer', id=i, n=n, y=4, sure=True); plain = s.t.lp-t0; post('back', id=i); assert (s.t.lp == t0).all(); post('answer', id=i, n=n, y=4, sure=True, case=less); new = s.t.lp-t0; assert abs(new-plain).max() > 1e-6 and (s.ok == safe).all() and json.dumps(r.form) == form
-    import numpy as np, whatif; print(f'換個情況：{rows(a)} 變 {rows(b)}，學到的方向一樣的有 {np.corrcoef(new, plain)[0, 1]:.2f}')
+    import numpy as np, whatif; print(f'換個情況：{rows(a)[-1]} 變 {rows(b)[-1]}，學到的方向一樣的有 {np.corrcoef(new, plain)[0, 1]:.2f}')
     d = post('back', id=i); assert (s.t.lp == t0).all(); X = whatif.terms(s, (s.now['a'], s.now['b'])); assert abs(s.t.ahead(s.now['pair'], X=X)-s.t.ahead(s.now['pair'])).max() < 1e-9      # with nothing changed it is the old score
     d, _ = compare(d); assert d['state'] == 'similar'
     old = begin(PEOPLE['退休']); post('compare', 400, id=old['id'], case=dict(stop=-1)); post('compare', id=old['id'], case=dict(size=dict(pen=-10)))
 def agree():
     """The last page, both reports and the clues for the AI say the same three things: the lowest point, the change that helps most, and when the money runs out."""
-    import json as J, letter, report; seen_ = 0
+    import json as J, lang, letter, report; seen_ = 0
     for n, c in PEOPLE.items():
         d = begin(c)
         if d['state'] == 'gap': continue                          # the money does not last, so there is no last page
@@ -120,13 +122,15 @@ def agree():
             seen_ += 1; top = min(page['best']['tried'], key=lambda g: g['part']); assert b['text'] == top['text'] and b['was'] == R['ok'] == 100-t['k'] and b['ok'] > b['was'] and b['text'] in K, (n, b, t)
             if '少花' in b['text']: assert '從現在到' in b['text'] and (b['early'] is None or b['early'] > 0), b
         assert post('letter', id=d['id'], said=['你好'], keep=[], facts=[]) == dict(text=None, told=R['told'], why='off'); fixed(R, n)      # no AI here: the page shows the fixed sentences
+    P = {'P1': '買車：36 歲開始，一次 4 萬（需求，要付）', 'P2': '小孩：40 歲開始，每月 1,200 元，到 56 歲（需求，要付）'}; E_ = {k: lang.local(v, 'en') for k, v in P.items()}
+    assert not lang.ZH.search(' '.join(E_.values())) and letter.misplaced('從 36 歲開始的育兒開銷', P, 'zh') and letter.misplaced('Child costs start at age 36', E_, 'en') and not letter.misplaced('36 歲買車，40 歲有小孩', P, 'zh') and not letter.misplaced('You buy a car at 36 and have kids at 40', E_, 'en')      # a right age next to the wrong event
     assert seen_; print(f'三個數字：{len(PEOPLE)} 個人的結論頁、兩份報告和 AI 線索都一樣，{seen_} 個有最有用的一件')
 def fixed(R, n):
     """The fixed sentences hold for this client: every number is one of the report, nothing is promised or ordered, and all of it has English."""
     import lang
     T = R['told']; flat = [x for v in T.values() for x in ([v] if isinstance(v, str) else [y for p in v for y in p])]; all_ = ' '.join(flat); nums = lambda t: {x.replace(',', '').rstrip('.') for x in re.findall(r'\d[\d,.]*', t.replace('\u2060', ''))}
     assert all(flat) and len(T['do']) == 2 and len({q for q, _ in T['ask']}) == 3 and not nums(all_)-nums(json.dumps(R, ensure_ascii=False))-{'90', '100'}, (n, T)
-    assert not re.search('一定(?!要付)|很穩|適合你|推薦|應該|None|[{}]|。。', all_), (n, all_); assert not R['must'] or R['ok'] >= 90 or '比我們用的標準 90 次少' in T['why'], (n, T)
+    assert not re.search('一定(?!要付)|很穩|適合你|推薦|應該|None|[{}]|。。', all_), (n, all_); assert not R['must'] or R['ok'] >= 90 or '比我們用的標準 90 個少' in T['why'], (n, T)
     assert not [x for x in flat if lang.ZH.search(lang.en(x))], [x for x in flat if lang.ZH.search(lang.en(x))]
 def link():
     """The link without AI: also on a server that has a key, no question goes out, whatever is asked for. The other link does ask."""
@@ -136,7 +140,7 @@ def link():
     try:
         for off in (dict(ai='off'), {}):
             d = begin(PEOPLE['退休'], **off); c = post('compare', id=d['id'], **off); post('talk', None, id=d['id'], text='我想早點退休', page='cmp', **off) if off else None
-            if not off: assert post('compare', id=d['id'], key=c['key'], ai=True)['yours'] is None and out; out.clear()
+            if not off: assert not out; post('talk', None, id=d['id'], text='差在哪', page='cmp'); assert out; out.clear()
             d, _ = compare(d); d = post('step', id=d['id'], what='take', at=0, **off); r = post('letter', id=d['id'], said=[], keep=[], facts=[], **off); assert r['text'] is None and r['told']['title'] and r['why'] == ('off' if off else 'busy') and bool(out) != bool(off), (off, r, out)
     finally: ai.USE, ai._ask, W.has_key = was
     print('沒有 AI 的網址：伺服器有 AI 也一次都沒有問；AI 連不上時用固定句子')

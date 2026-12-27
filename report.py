@@ -51,7 +51,7 @@ def together(s, form, row):
     W = wanted(s, form); c = S.whole(form) if W['wants'] else None
     if c is None: return None
     L = min(say.look(s), c['years']); got, bad, _ = askai.numbers(s, c, s.MX[row], L, c['years']); n = 100-ending.missed(bad); need = 100-ending.missed(float((E.fates(S.futures(s.e['years']), s.MX[row], s.e)[1] > 0).mean())); when = say.when(s, L)
-    return dict(n=n, need=need, names=W['wants'], text=W['words'], all=f'目標也一起做，{when}一般剩 {got[when+"一般有"]}。', low=('買了就不用再付房租，所以沒有比較緊。' if W['rent'] and n > need else '') if n >= 100*s.e['sure'] else f'目標還沒到 {s.e["sure"]*100:.0f} 次，不夠穩。')
+    return dict(n=n, need=need, names=W['wants'], text=W['words'], all=f'目標也一起做，{when}一般剩 {got[when+"一般有"]}。', low=('買了就不用再付房租，所以沒有比較緊。' if W['rent'] and n > need else '') if n >= 100*s.e['sure'] else f'目標還沒到 {s.e["sure"]*100:.0f} 個，不夠穩。')
 
 def gap(s, net, form):
     """A month in retirement: how much has to come out of the savings. None = nobody retires in this plan."""

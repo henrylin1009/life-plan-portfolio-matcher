@@ -30,17 +30,17 @@ The adviser gets a page that can be read in 30 seconds: who this client is, what
 
 ## What the client sees
 
-Nine pages in three stages, after a start page.
+Seven pages in three stages, after a start page. Everything is told with one idea: a hundred of you walk through the same plan, and only the luck of the investments differs.
 
 | Stage | Pages |
 |---|---|
-| **Plan** | 1 to 4: age and money, income and spending, retirement, big events. 5: the plan as blocks, which can be dragged and changed. This page also says whether the plan holds. |
-| **Taste** | 6: 2,000 ways the money could go. 7: a few comparisons between two portfolios. 8: a map of the portfolios closest to the client's taste, where they pick one. |
-| **Portfolio** | 9: the conclusion, with a report for the client and one for an adviser. |
+| **Plan** | 1: which of five situations is most like you, one tap. 2: the plan that comes with it, as a list to tick and a picture; every amount can be changed in place. 3: does the money last? First one of you walks the plan, then one with bad luck, then a hundred. |
+| **Taste** | 4: a few comparisons between two portfolios: all the money and the investments alone, at three to five moments of the client's own plan. 5: a map of the portfolios closest to the client's taste, where they pick one. |
+| **Portfolio** | 6 and 7: the conclusion, and a report for the client and one for an adviser. |
 
-A chat stands beside every page. "What if I retire at 60?" or "what can I do about it?" is turned into changes of the plan. The model works them out, and the plan only changes when the client presses the button.
+A chat stands beside the plan, the comparisons, the map and the conclusion. "What if I retire at 60?" or "what can I do about it?" is turned into changes of the plan. The model works them out, and the plan only changes when the client presses the button.
 
-On the first page the client says how fast prices rise. A button beside the language shows every amount in Taiwan, Canadian or US dollars, on every page. It uses one rough, fixed exchange rate of December 2026 and rounds what it converts, so the plan and the results stay the same. The language button changes only the words. Investments are always worked out with data in US dollars, and exchange rate moves are not modelled; the page and the reports say so.
+How fast prices rise can be set on the plan page. A button beside the language shows every amount in Taiwan, Canadian or US dollars, on every page. It uses one rough, fixed exchange rate of December 2026 and rounds what it converts, so the plan and the results stay the same. The language button changes only the words. Investments are always worked out with data in US dollars, and exchange rate moves are not modelled; the page and the reports say so.
 
 ## How it works
 
@@ -98,9 +98,9 @@ After the steps above. `test_model.py` checks the fast engine against sums done 
 | `market.py`, `raw.py` | turns the raw data into six monthly series |
 | `session.py`, `learn.py`, `probe.py`, `blocks.py`, `choices.py` | one client's run, from plan to answer |
 | `whatif.py` | the compare page with a changed case |
-| `say.py`, `words.py`, `cards.py`, `spans.py`, `ending.py`, `film.py`, `record.py`, `carry.py`, `report.py`, `you.py` | words and numbers for each screen and both reports |
+| `say.py`, `words.py`, `cards.py`, `spans.py`, `ending.py`, `record.py`, `carry.py`, `report.py`, `you.py` | words and numbers for each screen and both reports |
 | `tell.py` | the fixed sentences of the last page and both reports: for the link without AI, and when the AI can not be reached |
-| `ai.py`, `chat.py`, `letter.py`, `yours.py`, `askai.py`, `facts.py` | the language model: the chat, the reports, the compare page, what it is told, and the check of what it says |
+| `ai.py`, `chat.py`, `letter.py`, `yours.py`, `askai.py`, `facts.py` | the language model: the chat, the reports, what it is told, and the check of what it says |
 | `lang.py`, `lang.txt` | Chinese to English, one line for each sentence, and the amounts of the Chinese page |
 | `test_*.py` | the tests |
 
