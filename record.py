@@ -28,6 +28,6 @@ def make(s, form=None):
     past = []
     for q in s.log:
         l, r = spans.sides(s, q['a'], q['b']); y = q['y']; left = (q['a'] if y == 4 else q['b']) == l; name = ('比較穩', '比較衝') if s.F[r, 8] >= 1.25*s.F[l, 8] or abs(s.F[l, 4]-s.F[r, 4]) < .01 else ('配息較少', '配息較多') if s.F[l, 4] < s.F[r, 4] else ('配息較多', '配息較少'); got = '差不多，選不出來' if y == 5 else f'選了{"左邊" if left else "右邊"}，{name[0 if left else 1]}的那個'
-        past.append(dict(題=q['n'], 左邊=held(s, l), 右邊=held(s, r), 答案=got+('（問過以後改選的）' if q.get('turned') else ''), 打開看過的頁=q.get('seen') or []))
+        past.append(dict(題=q['n'], 左邊=held(s, l), 右邊=held(s, r), 答案=got, 打開看過的頁=q.get('seen') or []))
     if past: out['每一題'] = past
     return out

@@ -64,7 +64,7 @@ def told(s):
     for q in s.log:
         if q['y'] == 5: continue
         p = pair(s, q['a'], q['b']); k = 0 if q['y'] in (0, 1, 4) else 1
-        if not p['same']: a, b = p['sides'][k], p['sides'][1-k]; out.append(dict(took=a['kind'], gave=b['kind'], good=a['good'], cost=a['cost'], got=p['amounts'][k], lost=p['amounts'][1-k], a=p['raw'][k], b=p['raw'][1-k], n=q['n'], turned=bool(q.get('turned'))))
+        if not p['same']: a, b = p['sides'][k], p['sides'][1-k]; out.append(dict(took=a['kind'], gave=b['kind'], good=a['good'], cost=a['cost'], got=p['amounts'][k], lost=p['amounts'][1-k], a=p['raw'][k], b=p['raw'][1-k], n=q['n']))
     return out
 def why(s):
     """Card 1. Only what was really chosen."""

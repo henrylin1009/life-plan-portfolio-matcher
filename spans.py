@@ -80,12 +80,12 @@ def views(s, rows, whole=None):
     """Everything the pages show of these portfolios, worked out once for each: the money of the whole plan (goals paid too), the money of today alone over the first years, what is needed, and how often it is enough. Raw numbers in today's money."""
     keep = s.__dict__.setdefault('views_', {}); rows = [int(r) for r in rows]; new = [r for r in dict.fromkeys(rows) if r not in keep]
     if new:
-        at = grid(s, whole); way = path(s); full = E.without_goals(whole) if whole else s.e; ln = lines(s, new, s.e, at); lg = np.maximum(ln, lines(s, new, full, at)) if whole else [None]*len(new); n = min(SHORT, s.e['years']*12); money = float(s.e['money']); must = bool((E._items(s.e)[0]['line'] != 0).any())
+        at = grid(s, whole); way = path(s); full = E.without_goals(whole) if whole else s.e; both = sorted({*at, *way}); ln_ = lines(s, new, s.e, both); ln = ln_[:, [both.index(m) for m in at]]; on_way = ln_[:, [both.index(m) for m in way]]; lg = np.maximum(ln, lines(s, new, full, at)) if whole else [None]*len(new); n = min(SHORT, s.e['years']*12); money = float(s.e['money']); must = bool((E._items(s.e)[0]['line'] != 0).any())
         def one(r):
             z = Side(s, r, full); v = np.percentile(z.v[:, at], (*BAND, 50), axis=0); g = z.g[:, :n+1]*money/100; low = np.percentile(np.minimum.accumulate(g, 1), 10, axis=0); up = np.percentile(g, (50, 90), axis=0)
             return dict(band=v[:-1], mid=v[-1], total=np.percentile(z.v[:, way], LUCK, axis=0), grown=np.percentile(z.g[:, way], LUCK, axis=0)-100, near=dict(low=low, mid=up[0], high=up[1]), goals=z.count() if whole else None, needs=z.count() if not whole else Side(s, r).count() if must else None)
         with ThreadPoolExecutor(4) as pool: got = list(pool.map(one, new))
-        for r, v, a, b in zip(new, got, ln, lg): keep[r] = dict(v, row=r, at=at, need=a if must else None, goal=b)
+        for r, v, a, b, l in zip(new, got, ln, lg, on_way): keep[r] = dict(v, row=r, at=at, need=a if must else None, goal=b, line=l if must else None)
     return [keep[r] for r in rows]
 def fan(v, deep=False):
     """One portfolio for a picture. deep: all the shades, else only from bad to good luck."""
@@ -97,10 +97,10 @@ def held_mix(s, r): w = s.MX[r]; return '、'.join(f'{say.NAMES[k]} {w[k]*100:.0
 def paid(name): return {'買房': '買完房', '買車': '買完車'}.get(name, f'付完{name}')
 def times(k): return '不到 1 個' if k < 1 else f'{k} 個'
 def make(s, x, y, whole=None):
-    """Everything the compare screen shows for the portfolios in rows x and y. The calmer one is on the left, what is inside is not told here. total: all the money of the plan with bad, usual and good luck. grown: the money of today alone, nothing added or taken out, in percent since today. Both after inflation.
+    """Everything the compare screen shows for the portfolios in rows x and y. The calmer one is on the left, what is inside is not told here. total: all the money of the plan with bad, usual and good luck. grown: the money of today alone, nothing added or taken out, in percent since today. need: the money that must be there at each moment, next to total. All after inflation.
     whole: the client who pays for the goals too, None = no goals."""
     x, y = sides(s, x, y); F = s.F; far = F[y, 8] >= 1.25*F[x, 8]; pays = abs(F[x, 4]-F[y, 4]); names = ['穩一點', '衝一點'] if far or pays < .01 else ['配息少一點', '配息多一點'] if F[x, 4] < F[y, 4] else ['配息多一點', '配息少一點']
-    return dict(cards=[dict(row=r, name=q) for r, q in zip((x, y), names)], at=path(s), sides=[dict(total=[short(l) for l in v['total']], grown=[short(l) for l in v['grown']]) for v in views(s, (x, y), whole)],
+    return dict(cards=[dict(row=r, name=q) for r, q in zip((x, y), names)], at=path(s), sides=[dict(total=[short(l) for l in v['total']], grown=[short(l) for l in v['grown']], need=None if v['line'] is None else short(v['line'])) for v in views(s, (x, y), whole)],
         stops=[dict(at=n*12, year=n, name=('' if name == '退休' and n != stop(s) else name) or (f'到 {say.when(s, n)}' if n == s.e['years'] and s.c.get('age') else '')) for n, name in stops(s, whole)])
 # ---------- small things for the texts of the AI
 def nums(t): return {float(v.replace(',', '')) for v in re.findall(r'\d[\d,]*(?:\.\d+)?', t)}

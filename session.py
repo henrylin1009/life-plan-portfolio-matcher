@@ -187,7 +187,7 @@ def as_form(c):
 
 class Session:
     """like: another talk with the same answers, whose tastes are kept (used by "what if")."""
-    def __init__(self, client, seed=1, R=None, like=None): self.c = client; self.seed = seed; self.R = R; self.like = like; self.log = []; self.now = None; self.gap = None; self.ok = []; self.known = {}; self.pinch = {}; self.idle = None; self.before = []; self.done = self.extra = False; self.crash = None; self.doubts = []; self.who = False; self.rounds = self.more = 0; self.cap = self.no = None
+    def __init__(self, client, seed=1, R=None, like=None): self.c = client; self.seed = seed; self.R = R; self.like = like; self.log = []; self.now = None; self.gap = None; self.ok = []; self.known = {}; self.pinch = {}; self.idle = None; self.before = []; self.done = self.extra = False; self.crash = None; self.who = False; self.rounds = self.more = 0; self.cap = self.no = None
     def run(self, tick=None, table=None, stage=lambda text: None):
         """The slow part. True = something is reachable, False = see gap. table: the big table if it was already worked out. stage: told what is being done now."""
         self.MX = E.build_mixes()

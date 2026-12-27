@@ -65,5 +65,5 @@ def who(s):
     def row(t):
         p = t['price']; k = (t['took'].replace('bad', 'fall'), t['gave'].replace('bad', 'fall')); num_ = None if p is None else f'{p:.0f}' if p >= 10 else f'{p:.1f}'
         note = '' if 'bad' in (t['took'], t['gave']) or k not in SHOWS or '{}' in SHOWS[k] and (p or 0) < .1 else SHOWS[k].format(num_)
-        return dict(n=t['n'], gave=said(t['gave'], t['lost'], w), got=said(t['took'], t['got'], w), note=note+('這題你看過提醒以後才改選。' if t['turned'] else ''), turned=t['turned'])
+        return dict(n=t['n'], gave=said(t['gave'], t['lost'], w), got=said(t['took'], t['got'], w), note=note)
     return dict(you.page(s), count=len(s.log), all=[row(t) for t in real], same=sum(q['y'] == 5 for q in s.log))

@@ -1,5 +1,6 @@
 """The page "this is you": the direction of the trade, the price at which the client changes sides, and the one choice that shows it best. The model says all of it, no AI."""
 import learn, say
+NEAR = 1.5                                                       # two prices this close are told as one, also when the answers cross a little
 KIND = {learn.SWING: 'fall', learn.PAY: 'pay'}
 TITLE = {'calm': '你願意少賺，換少跌。', 'bold': '你願意多跌，換多賺。', 'pay': '你願意以後少一點，換每年多領一點。', None: '還看不出你偏哪邊。'}
 def sides(s):
@@ -18,6 +19,15 @@ def line(s, k):
     if paid and no: return f'{one}，少賺 {m(max(paid))} 元你還願意，到 {m(min(no))} 元你就選多賺。'
     if paid: return f'{one}，你願意少賺大約 {m(max(paid))} 元。'
     return f'{one}，就算只要少賺 {m(min(no))} 元，你也不願意。'
+def worth(s):
+    """One sentence that the client never said, read from all comparisons between a fall and money at the end: what one dollar less lost in a bad year is worth. Between the highest price that was paid and the lowest that was turned down. None = the answers do not show it."""
+    T = [t for t in say.told(s) if {t['took'], t['gave']} == {'fall', 'end'} and t['a'] and t['b']]; paid = max((price(t, 'fall') for t in T if t['took'] == 'fall'), default=None); no = min((price(t, 'fall') for t in T if t['gave'] == 'fall'), default=None)
+    w = say.when(s, say.look(s)); w += '時' if w.endswith('歲') else ''; m = lambda v: f'{v:.0f}' if v >= 3 else f'{v:.1f}'.replace('.0', ''); one = '為了壞的一年少跌 1 元，'
+    if paid is None and no is None or min(v for v in (paid, no) if v is not None) < .1: return None
+    if no is None: return f'{one}你願意 {w}少 {m(paid)} 元。'
+    if paid is None: return f'壞的一年少跌 1 元，就算 {w}只少 {m(no)} 元，你也不願意。'
+    if max(paid, no) <= NEAR*min(paid, no): return f'{one}你大約願意 {w}少 {m((paid*no)**.5)} 元。'
+    return None if paid > no else f'{one}你願意 {w}少 {m(paid)} 元，但是少 {m(no)} 元就不願意。'
 def best(s, k, side):
     """The choice on the learned side with the most given up for what came back, and how many of the comparisons about this went that way."""
     kind = KIND[k]; T = [t for t in say.told(s) if t['took'] and t['gave'] and kind in (t['took'], t['gave'])]; mine = [t for t in T if (t['took'] == kind) == (side == 1)]; plain = [t for t in mine if 'end' in (t['took'], t['gave']) and t['a'] and t['b']]

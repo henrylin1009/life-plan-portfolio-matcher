@@ -75,8 +75,8 @@ def job_for(c, wait=False):
 
 class Room:
     """One client. state: working, gap, pick, question, similar, result or error."""
-    def __init__(self, client, like=None): self.like = like; self.id = secrets.token_urlsafe(12); self.lock = threading.Lock(); self.fan = self.fans = None; self.cards = {}; self.pairs = {}; self.ailock = threading.Lock(); self.form = None; self.doubt = None; self.finds = {}; self.questions = []; self.offers = []; self.early = {}; self.changed = []; self.known = (None, None); self.begin(client)
-    def begin(self, client): self.cases = OrderedDict(); self.pairs = {}; self.finds = {}; self.cards = {}; self.doubt = None; self.client = client; self.s = None; self.state = 'working'; self.part = 0.; self.stage = 'mixes'; self.dropped = False; threading.Thread(target=self.work, daemon=True).start()
+    def __init__(self, client, like=None): self.like = like; self.id = secrets.token_urlsafe(12); self.lock = threading.Lock(); self.fan = self.fans = None; self.cards = {}; self.pairs = {}; self.ailock = threading.Lock(); self.form = None; self.finds = {}; self.questions = []; self.offers = []; self.early = {}; self.changed = []; self.known = (None, None); self.begin(client)
+    def begin(self, client): self.cases = OrderedDict(); self.pairs = {}; self.finds = {}; self.cards = {}; self.client = client; self.s = None; self.state = 'working'; self.part = 0.; self.stage = 'mixes'; self.dropped = False; threading.Thread(target=self.work, daemon=True).start()
     def tick(self, v):
         self.part = max(self.part, v)                             # it can run twice, see below, and never goes back
         if self.dropped: raise Stop
@@ -113,9 +113,8 @@ class Room:
         if not s: return out
         out['fit'] = self.fit(s)
         if self.state in ('question', 'similar', 'result'): out.update(learned=learn.last(s), asked=len(s.log), rounds=s.rounds)
-        if self.doubt: out['doubt'] = self.doubt
         if self.state == 'question': out.update(n=s.now['n'], done=len(s.log), least=LEAST, kind=s.now.get('kind'))
-        if self.state == 'similar': out.update(similar=choices.page(s, self.form, self.whole()), more=s.no is None and s.one_more() is not None)
+        if self.state == 'similar': out.update(similar=choices.page(s, self.form, self.whole()), taste=choices.taste(s, self.form, self.whole()), more=s.no is None and s.one_more() is not None)
         if self.state == 'result': J = choices.rows(s, self.form, self.whole()); out.update(bumpy=s.rounds < s.ROUNDS and cards.others(s, s.shown())['calm'] is not None, near=len(J), at=J.index(s.shown()) if s.shown() in J else 0)
         return out
 
@@ -132,18 +131,24 @@ def room(d):
 LEAST = 3                                                         # answers needed before the client may skip to the result
 ASK = os.environ.get('IGM_ASK') == 'on'                            # Ask AI on the last page. Put away for now: its button stays hidden and its two addresses refuse
 def setup(_): return dict(ask=ASK, colors=COLORS, ai=has_key(), cloud=CLOUD, names=say.NAMES)
-MADE = OrderedDict(); MADE_LOCK = threading.Lock()                 # talks made before the client asks: page -> [numbers, Room]
+MADE = OrderedDict(); MADE_LOCK = threading.Lock(); MOST = int(os.environ.get('IGM_MADE', 4))       # talks made before the client asks, for so many pages at a time: page -> [numbers, Room]
 def same(c): return json.dumps(c, sort_keys=True)
 def ready(d):
     """Does the plan hold: asked by the page with the blocks after every change, and everything for the next page is ready with it. The answer comes when it is done.
-    who: the page that asks. Its newest numbers win, the older ones are stopped."""
+    who: the page that asks. Its newest numbers win, the older ones are stopped.
+    quick: only how often the best portfolio is enough. The page asks this first and for the rest right after, so the client does not wait for the big table."""
     who = d.get('who'); who = who[:40] if isinstance(who, str) else ''; k = same(d.get('client')); end = time.time()+60
+    if d.get('quick') is True:
+        with MADE_LOCK:
+            old = MADE.get(who)
+            if old and old[0] != k: old[1].dropped = True; del MADE[who]
+        if not old or old[0] != k or old[1].state in ('working', 'error'): return dict(ok=True, fit=counted(d.get('client'), None))
     with MADE_LOCK:
         old = MADE.get(who)
         if old and old[0] == k and old[1].state != 'error': mine = old
         else:
             mine = MADE[who] = [k, Room(S.clean(d.get('client')))]; gone = [old] if old else []; MADE.move_to_end(who)
-            while len(MADE) > 2: gone.append(MADE.popitem(last=False)[1])
+            while len(MADE) > MOST: gone.append(MADE.popitem(last=False)[1])
             for g in gone: g[1].dropped = True
     r = mine[1]
     while r.state == 'working' and not r.dropped and time.time() < end: time.sleep(.03)
@@ -176,8 +181,7 @@ def back(d):
     r = room(d)
     with r.lock:
         s = r.s
-        if r.doubt: r.doubt = None; s.doubts[-1]['reply'] = '退回去重看'      # nothing was counted yet: the same question again
-        elif r.state in ('question', 'similar', 'result') and s.undo(): r.move()
+        if r.state in ('question', 'similar', 'result') and s.undo(): r.move()
         return r.view()
 def two(r):
     """The two portfolios next to each other on the page now, in the order in which their buttons are numbered."""
@@ -205,36 +209,15 @@ def compare(d):
 def answer(d):
     r = room(d); y = d.get('y')
     if type(y) is not int or not -1 <= y <= 6: raise S.Bad('y', '請按四個按鈕其中一個')
-    ask = None; seen = d.get('seen') if isinstance(d.get('seen'), list) else []; sure = d.get('sure') is True
-    with r.lock:
-        s = r.s
-        if r.state == 'question' and d.get('n') == s.now['n'] and y in (4, 5, 6) and not r.doubt:
-            a, b = s.now['a'], s.now['b']; shown = any(k == tuple(sorted((a, b))) for k, _ in r.pairs)
-            if shown and (ask := probe.look(s, y, terms(r, d))):      # nothing counts yet: first the client says whether it stays
-                s.doubts.append(dict(n=s.now['n'], pair=s.now['pair'], kind=ask['kind'], text=probe.text(ask))); r.doubt = dict(n=s.now['n'], y=y, kind=ask['kind'], text=s.doubts[-1]['text'])
-    if ask:
-        threading.Thread(target=rehearse, args=(r, y, d), daemon=True).start()
-        with r.lock: return r.view()
+    seen = d.get('seen') if isinstance(d.get('seen'), list) else []
     with r.lock:
         if r.state == 'question' and d.get('n') == r.s.now['n']:  # an old or double click changes nothing
-            turned = bool(r.doubt) and y == 10-r.doubt['y']
-            if r.doubt: r.s.doubts[-1]['reply'] = '改選另一張' if turned else '差不多，選不出來' if y == 5 else '就這樣，不改'; r.doubt = None
             if y < 0:                                             # no recommendation without a few answers and the last check
                 if len(r.s.log) < LEAST: raise S.Bad('y', f'先答 {LEAST} 題，才能看推薦')
                 r.s.skip()
-            else: X = terms(r, d); r.s.answer(y, X=X); r.s.log[-1].update(case=X is not None, seen=[f'{y} 年後'+(f'，{name}' if name else '') for y, name in spans.stops(s, r.whole()) if y in seen], turned=turned)
+            else: s = r.s; X = terms(r, d); odd = probe.odd(s, y, X); s.answer(y, X=X); s.log[-1].update(case=X is not None, odd=odd, seen=[f'{y} 年後'+(f'，{name}' if name else '') for y, name in spans.stops(s, r.whole()) if y in seen])
             r.move()
         return r.view()
-def rehearse(r, y, d):
-    """While the client reads the question back: the next compare screen as if the answer stays, so it is there at once. Everything is put back afterwards, the dice too."""
-    with r.lock:
-        s = r.s
-        if not r.doubt or r.doubt['y'] != y: return
-        dice = s.t.rng.bit_generator.state; now = s.now; s.answer(y, X=terms(r, d)); q = s.next()
-        if q:
-            case, t, _ = seen(r, d); w = tuple(sorted((int(q['a']), int(q['b'])))), case
-            if w not in r.pairs: r.pairs[w] = spans.make(t, q['a'], q['b'], None if case else r.whole())
-        s.undo(); s.now = now; s.t.rng.bit_generator.state = dice
 def story(d):
     """The page at the end. Worked out once for each portfolio."""
     r = room(d)
@@ -360,7 +343,7 @@ def wanted(d):
     return int(a), float(v)
 def counted(client, goal):
     """How often the best portfolio is enough with this plan, and how often the sum is there at that age. For the sum: the best of eleven portfolios from calm to bold, of those that hold the plan as well as it can be."""
-    c = settle(S.clean(client)); e = E.without_goals(c); R = S.futures(e['years']); best = float(E.search(R, e)); must = E._items(e)[0]['line'].any(); out = dict(best=carry.full(best), level=E.level(best, e['sure']) if must else 'green')
+    c = settle(S.clean(client)); e = E.without_goals(c); R = S.futures(e['years']); best = float(E.search(R, e)); must = E._items(e)[0]['line'].any(); out = dict(best=carry.full(best), level=E.level(best, e['sure']) if must else 'green', must=bool(must))
     if goal:
         y = goal[0]-int(client['plan']['age'])
         if not 1 <= y <= e['years']: raise S.Bad('goal', '那個年紀不在這個計畫裡。')

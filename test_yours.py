@@ -33,13 +33,12 @@ def smallest():
     for t in L: assert (f'少花 {v:,}' in t) if '少花' in t else (f'晚 {y} 年' in t) if '退休' in t else '旅行' in t, (t, v, y)
     print('改法是最小的一步：', L)
 def talk():
-    """Without AI everything goes on. The question back has fixed words, and "about the same" is a middle answer."""
-    r = room(PEOPLE['沒大事']); n = 0; asked = 0
+    """Without AI everything goes on. "About the same" is a middle answer, and no answer is asked back."""
+    r = room(PEOPLE['沒大事']); n = 0
     while r.state == 'question' and n < 20:
         n += 1; c = W.compare(dict(id=r.id, kind='cmp')); assert 3 <= len(c['stops']) <= 5 and c['stops'][-1]['at'] == 12*r.s.e['years']
         k = r.s.now['n']; calm = n > 2; W.answer(dict(id=r.id, n=k, y=6 if (r.s.F[r.s.now['b'], 8] < r.s.F[r.s.now['a'], 8]) == calm else 4))
-        if r.doubt: asked += 1; assert r.view()['doubt']['text'].endswith('？'); W.answer(dict(id=r.id, n=k, y=5, sure=True)); assert r.doubt is None
-    assert r.state == 'similar' and 3 <= n <= 8; print(f'AI 關掉也走得完，回了 {n} 次，反問 {asked} 次')
+    assert r.state == 'similar' and 3 <= n <= 8; print(f'AI 關掉也走得完，回了 {n} 次')
 def near():
     """The closest ones: the distance is the lost score over the possible people, the best one is always there, the others are near enough and different enough, and the small words come from the numbers."""
     for name in ('目標', '沒大事', '退休', '黃'):

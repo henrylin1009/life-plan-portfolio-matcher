@@ -17,9 +17,8 @@ def begin(c, **k):
 def compare(d, side=lambda n: 0):
     n = 0
     while d['state'] == 'question':
-        n += 1; assert d['n'] == n or d['n'] > n; c = post('compare', id=d['id'], kind='cmp'); assert len(c['cards']) == 2 and 3 <= len(c['stops']) <= 5 and all(len(z['total'][k]) == len(z['grown'][k]) == len(c['at']) for z in c['sides'] for k in range(3)) and sorted(c['order']) == [0, 1]
+        n += 1; assert d['n'] == n or d['n'] > n; c = post('compare', id=d['id'], kind='cmp'); assert len(c['cards']) == 2 and 3 <= len(c['stops']) <= 5 and all(len(z['total'][k]) == len(z['grown'][k]) == len(z['need'] or c['at']) == len(c['at']) for z in c['sides'] for k in range(3)) and sorted(c['order']) == [0, 1]
         d = post('answer', id=d['id'], n=d['n'], y=side(n))
-        if d.get('doubt'): d = post('answer', id=d['id'], n=d['n'], y=side(n), sure=True)
     assert 1 <= n <= 8; return d, n
 def walk(c, side=lambda n: 0, at=0):
     d = begin(c); assert d['state'] == 'question' and d['done'] == 0, d
@@ -43,6 +42,7 @@ def functions():
 def talk():
     """The chat at the side: without the AI it says so and nothing breaks, wrong input is turned away, and trying a change gives the same count as the page."""
     c = next(iter(PEOPLE.values())); a = post('try', client=c); b = post('ready', client=c, who='t'); assert a['ok'] and a['best'] == b['fit']['best'] and a['level'] == b['fit']['level'], (a, b['fit'])
+    c = {**c, 'money': c['money']+1000}; a = post('ready', client=c, who='t', quick=True); b = post('ready', client=c, who='t'); assert a['ok'] and 'fan' not in a and all(a['fit'][k] == b['fit'][k] for k in ('best', 'level', 'must')) and 'fan' in post('ready', client=c, who='t', quick=True), (a, b['fit'])      # the quick answer is the same as the whole one
     assert post('talk', page='chart', text='晚兩年退休', client=c, who='t')['kind'] == 'off'
     for d in (dict(page='x', text='a'), dict(page='chart', text=''), dict(page='chart', text='a'*301), dict(page='q6', text='a'), dict(page='cmp', text='a', id='none'), dict(page='done', text='a')): post('talk', 400, **d)
     d = begin(c)

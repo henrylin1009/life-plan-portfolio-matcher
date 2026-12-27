@@ -297,13 +297,11 @@ AI 幫你比 || AI compares for you
 現在 AI 沒辦法比，先看圖就好。 || The AI can't compare right now. The charts still tell you everything.
 看一下 || Take a look
 就這樣 || Keep it
-改選另一張 || Pick the other one
 「{x1}」你還沒看。{x2}，這邊大約有 {$1}，另一邊有 {$2}。先看一眼嗎？ || You haven't opened "{x1}" yet. {x2}: about {$1} here, {$2} on the other side. Take a quick look?
 {n} 歲時一般情況 || Typically at age {n}
 {n} 歲時運氣差的話 || At age {n} with bad luck
 付完{x}，運氣差的話 || After {x}, with bad luck
 付完{x}，一般情況 || After {x}, typically
-前面看起來你{x1}，這次選了{x2}。還是想選這張嗎？ || So far it looks like you {x1}. This time you picked {x2}. Do you still want this one?
 比較想要路上平穩 || prefer a smooth road
 比較能接受上上下下 || can live with ups and downs
 想多領一點配息 || like getting more dividends
@@ -513,7 +511,6 @@ AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer
 學到的 || what was learned
 問過的 || asked back
 客戶回答 || the client answered
-就這樣，不改 || kept it
 還沒回答 || not answered yet
 每一題 || every comparison
 答案 || answer
@@ -618,7 +615,6 @@ AI 現在沒辦法回答，下面是模型重新算的。 || The AI can't answer
 比較衝 || the bolder one
 配息較多 || the one with more dividends
 配息較少 || the one with fewer dividends
-（問過以後改選的） || (changed after being asked)
 {x} {n}% || {x} {n}%
 希望運氣差的時候，{n} 歲也多剩一點 || you want more left at age {n} even with bad luck
 希望一般情況下，{n} 歲手上多留一點 || you want more in hand at age {n} in the typical case
@@ -751,7 +747,6 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 每年少領 1 元，以後能多約 {n} 元，你選了以後多。 || Each dollar less a year brought about {n} dollars later, and you chose later.
 少跌和多領只能選一個，這次你選少跌。 || Fall less or get more paid out: here you chose to fall less.
 少跌和多領只能選一個，這次你選多領。 || Fall less or get more paid out: here you chose more paid out.
-這題你看過提醒以後才改選。 || You switched here after a second look.
 每一題你都說差不多，所以照你一開始挑的位置。 || You said about the same every time, so we stay with your first pick.
 每一題你都說差不多，所以選整體比較好的那個。 || You said about the same every time, so we take the best all-round one.
 起伏這次沒有問到，所以我不猜。 || Ups and downs did not come up, so I won't guess.
@@ -1021,7 +1016,6 @@ AI 現在沒辦法回答，等一下再試一次。上面三題還是可以按�
 拖積木或線來改。 || Drag a block or a line to change it.
 線上按兩下多一個點，點上按兩下拿掉。 || Double-tap a line to add a point, double-tap a point to remove it.
 都是今天的錢。 || All in today's dollars.
-改計畫 || Change my plan
 AI 正在看你的問題…… || The AI is reading your question...
 模型正在算…… || The model is working it out...
 AI 現在沒有回應。 || The AI isn't responding right now.
@@ -1394,7 +1388,6 @@ AI 的話由 Google 的 Gemini 寫，數字都是模型算的。 || The AI text 
 運氣差時，退休那年的錢比較多 || has more money at retirement with bad luck
 一般運氣時，後來的錢比較多 || has more money later on with typical luck
 運氣差時，後來的錢比較多 || has more money later on with bad luck
-再確認一次 || One quick check
 約 {n}% || about {n}%
 連線斷了一下，正在接回你剛才的地方，大約半分鐘…… || The connection dropped. Bringing you back to where you were, about half a minute...
 幾歲買 || Buy at age
@@ -1543,7 +1536,6 @@ AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering r
 你 || You
 選「{x}」，看結論 || Pick "{x}"
 就這個，看結論 || This one, go on
-換一個 || Pick another
 把 {n}% 的{x1}，換成{x2} || Swaps {n}% {x1} for {x2}
 和最像你的一樣 || Same as closest
 比最像你的多 {$} || {$} more than closest
@@ -1573,7 +1565,6 @@ AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering r
 運氣差到運氣好 || Bad to good luck
 需求線 || Need line
 目標線 || Goal line
-現在的計畫會不見，確定嗎？ || This plan will be lost. Are you sure?
 確定，從頭再來 || Yes, start over
 先不要 || Not now
 你的喜好 || Taste
@@ -1668,14 +1659,12 @@ AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering r
 穩一點 || Steadier
 配息多一點 || More dividends
 配息少一點 || Fewer dividends
-有點太顛，再比一題 || Too bumpy, one more
 不像我，再比一題 || Not me, one more
 你的組合，每 100 元這樣放 || Your portfolio, out of every $100
 4 什麼時候要用錢 || 4 When money is needed
 5 先問這幾件 || 5 Ask these first
 6 可以怎麼改 || 6 What could change
 7 為什麼是這個組合 || 7 Why this portfolio
-前面看起來你想多領一點配息，這次選了配息比較少的那邊。還是想選這張嗎？ || Earlier you seemed to want more dividends. This time you picked fewer. Still this one?
 加一塊 || Add a block
 多一點現金 || More cash
 少一點現金 || Less cash
@@ -1879,11 +1868,11 @@ AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering r
 題 || No.
 選了 || Took
 沒選 || Left
-多確定 || How sure
 直接選 || Chose at once
+跟前面選的方向不一樣 || Went the other way than before
+怎麼選的 || How it was picked
+錢在這條線以上，一定要付的錢，100 個你裡至少 90 個付得完 || Above this line, at least 90 out of 100 of you can pay everything that must be paid
 差不多，選不出來 || Too close to call
-再問一次，沒有改 || Asked again, kept it
-再問一次，改選這個 || Asked again, switched to this
 客戶說過結論不像自己，再比了一題，結果還是一樣。 || The client said the result was not like them and compared once more. The result stayed the same.
 哪些是客戶填的，哪些是先猜的 || What the client filled in and what was guessed
 客戶填的 || Filled in by the client
@@ -2114,7 +2103,6 @@ AI 現在沒有回應。先看上面的圖就好。 || The AI is not answering r
 這個組合，100 個你裡 {n} 個夠用 || This portfolio is enough for {n} out of 100 of you
 這個組合，錢多半不夠用 || With this portfolio the money mostly does not last
 這個組合，最合你的喜好 || This portfolio fits your taste best
-確定，全部重來 || Yes, start over
 正在看你一路上的選擇，寫給你…… || Looking at your choices along the way, writing this for you…
 這份沒有用 AI，今天的次數用完了。 || This was made without AI. Today's free AI is used up.
 這份沒有用 AI，它現在沒有回應。 || This was made without AI. It is not answering right now.
@@ -2404,24 +2392,13 @@ AI 寫的 || Written by AI
 滑長條，兩張圖會一起變。 || Slide over the bars and both pictures change.
 點一根，看旁邊的圖 || Tap a bar to see its picture
 最多放 12 項，先拿掉一項再加。 || 12 items at most. Take one off first.
-這是你的計畫 || This is your plan
-每一年還剩這麼多 || This much is left each year
-色塊是每年的支出 || The blocks are what you spend each year
-一般運氣，用最夠用的組合 || Typical luck, with the portfolio that lasts most often
 金額 || Amount
-先讓一個你走一次 || First, one of you walks through life
-薪水和花費照計畫，投資的運氣有好有壞 || Pay and spending follow your plan, investments have good and bad years
-這個你的錢，用到了 {n} 歲 || This one has enough until {n}
-再讓一個運氣差的你走一次 || Now one of you with bad luck
-計畫一模一樣，只有運氣不同 || The very same plan, only the luck is different
-這個你的錢，{n} 歲就用完了 || This one runs out of money at {n}
-這個你的錢也夠用，只是剩得比較少 || This one has enough too, only less is left
-100 個你一起走 || Now 100 of you together
-每個人的計畫都一樣，只有運氣不同 || All with the same plan, only the luck is different
-100 個你裡，沒有人夠用 || None of your 100 lives has enough
-紅色的，是錢提早用完的 || The red ones run out of money early
-每一個都走到最後 || Every one of them makes it to the end
-看一遍就好，點圖可以跳過。 || Just watch once. Tap the picture to skip.
+點圖可以跳過。 || Tap the picture to skip.
+1 個你，照計畫過到 {n} 歲 || 1 of you follows the plan to age {n}
+100 個你，計畫一樣，運氣不同 || 100 of you, same plan, different luck
+{n} 個你，錢用到最後 || {n} of you have money to the end
+100 個你，錢都不夠用到最後 || 100 of you, none has money to the end
+100 個你，錢全部用到最後 || All 100 of you have money to the end
 擺出你的人生 || Lay out your life
 讓 100 個你走一次 || Send 100 of you through it
 選你喜歡的走法 || Pick the way you like
@@ -2456,3 +2433,20 @@ AI 寫的 || Written by AI
 照客戶填的計畫，100 個一樣的客戶裡有 {n} 個夠用，比我們用的標準 90 個少。 || With the plan the client entered, the money is enough for {n} out of 100 such clients, fewer than the 90 we use as our mark.
 一起算進去，100 個一樣的客戶裡有 {n} 個夠用。 || With it counted too, the money is enough for {n} out of 100 such clients.
 一起算進去，100 個一樣的客戶裡有 不到 1 個夠用。 || With it counted too, the money is enough for less than 1 out of 100 such clients.
+這是學出來的你 || This is what your choices say
+從你剛剛選的題目，一題一題看出來的。 || Read from the choices you just made, one by one.
+看最靠近我的組合 || See the closest portfolios
+看最像我的組合 || See my portfolio
+越窄，越確定 || Narrower means surer
+照你的喜好，走這一條 || Your taste leads to this road
+你的路 || Your road
+別條夠用的路 || Other roads that are enough
+剩最多 || Most left
+剩最少 || Least left
+灰線是所有夠用的路，綠線是照你的喜好挑出來的那一條 || Grey: all the roads that are enough. Green: the one picked by your taste
+不在意配息 || Dividends don't matter
+想多領配息 || More dividends
+為了壞的一年少跌 1 元，你大約願意 {x}少 {n} 元。 || To lose $1 less in a bad year, you would give up about ${n} {x}.
+為了壞的一年少跌 1 元，你願意 {x}少 {n} 元。 || To lose $1 less in a bad year, you would give up ${n} {x}.
+為了壞的一年少跌 1 元，你願意 {x}少 {n} 元，但是少 {n2} 元就不願意。 || To lose $1 less in a bad year, you would give up ${n} {x}, but not ${n2}.
+壞的一年少跌 1 元，就算 {x}只少 {n} 元，你也不願意。 || To lose $1 less in a bad year, you would not give up even ${n} {x}.

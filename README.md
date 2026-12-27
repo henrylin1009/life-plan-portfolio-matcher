@@ -6,7 +6,7 @@ A small web app for the first meeting between an adviser and a client. The clien
 
 **This is a demo, not investment advice.** Use invented numbers only.
 
-<p><img src="docs/plan.png" width="200" alt="The plan as blocks"> <img src="docs/compare.png" width="200" alt="Two portfolios side by side"> <img src="docs/result.png" width="200" alt="The result"> <img src="docs/report.png" width="200" alt="The report for the adviser"></p>
+<p><img src="docs/plan.png" width="200" alt="The plan as blocks"> <img src="docs/compare.png" width="200" alt="Two portfolios side by side"> <img src="docs/taste.png" width="200" alt="What the choices say"> <img src="docs/result.png" width="200" alt="The result"> <img src="docs/report.png" width="200" alt="The report for the adviser"></p>
 
 The pictures show a made-up client.
 
@@ -30,15 +30,15 @@ The adviser gets a page that can be read in 30 seconds: who this client is, what
 
 ## What the client sees
 
-Seven pages in three stages, after a start page. Everything is told with one idea: a hundred of you walk through the same plan, and only the luck of the investments differs.
+Eight pages in three stages, after a start page. Everything is told with one idea: a hundred of you walk through the same plan, and only the luck of the investments differs.
 
 | Stage | Pages |
 |---|---|
 | **Plan** | 1: which of five situations is most like you, one tap. 2: the plan that comes with it, as a list to tick and a picture; every amount can be changed in place. 3: does the money last? First one of you walks the plan, then one with bad luck, then a hundred. |
-| **Taste** | 4: a few comparisons between two portfolios: all the money and the investments alone, at three to five moments of the client's own plan. 5: a map of the portfolios closest to the client's taste, where they pick one. |
-| **Portfolio** | 6 and 7: the conclusion, and a report for the client and one for an adviser. |
+| **Taste** | 4: a few comparisons between two portfolios: all the money and the investments alone, at three to five moments of the client's own plan, with a red line for what the plan needs. 5: what the choices say: the two tastes, what the client would give up for a smaller fall, and where that leads among all the mixes that are enough. 6: a map of the portfolios closest to the client's taste, where they pick one. |
+| **Portfolio** | 7 and 8: the conclusion, and a report for the client and one for an adviser. |
 
-A chat stands beside the plan, the comparisons, the map and the conclusion. "What if I retire at 60?" or "what can I do about it?" is turned into changes of the plan. The model works them out, and the plan only changes when the client presses the button.
+A chat stands beside the plan, the comparisons, the map and the conclusion. "What if I retire at 60?" or "what can I do about it?" is turned into changes of the plan. The model works them out. On the plan page the change is made at once, with a button to undo it; on every other page the chat only shows what would happen and the plan stays as it is.
 
 How fast prices rise can be set on the plan page. A button beside the language shows every amount in Taiwan, Canadian or US dollars, on every page. It uses one rough, fixed exchange rate of December 2026 and rounds what it converts, so the plan and the results stay the same. The language button changes only the words. Investments are always worked out with data in US dollars, and exchange rate moves are not modelled; the page and the reports say so.
 
@@ -55,7 +55,7 @@ How fast prices rise can be set on the plan page. A button beside the language s
 4. **Choice.** The mixes that are safe enough are ranked by
    `growth - a * swings + c * yield + 1/3 * result with bad luck`
 
-A what-if in the chat only needs the best count, so it does not run all 3,003 mixes. It runs a coarse grid of about 250, then the neighbours of the best three until nothing gets better. On 150 random plans it gave the same count as the full table every time, in about an eighth of the time. Changing the plan for real still runs everything.
+A what-if in the chat only needs the best count, so it does not run all 3,003 mixes. It runs a coarse grid of about 250, then the neighbours of the best three until nothing gets better. On 150 random plans it gave the same count as the full table every time, in about an eighth of the time. Changing the plan for real shows this quick count first, then runs everything in the background.
 
 The 2,000 futures are built from 12-month blocks of real monthly history. Long-run averages are moved to one international set of assumptions, based on the J.P. Morgan Asset Management 2026 long-term assumptions, before fees: 7.0% for every stock market, 4.3% for bonds and 3.1% for cash. "Bad luck" means that 10 of 100 futures are worse.
 

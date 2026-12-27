@@ -28,3 +28,16 @@ def page(s, form, whole):
         out.append(dict(name=name, far=round(float(d[J[i]]), 2), apart=apart(s, r, R[0]) if i else '', out=[[int(-w_[k]), say.NAMES[k]] for k in range(6) if w_[k] < 0], into=[[int(w_[k]), say.NAMES[k]] for k in range(6) if w_[k] > 0], mix=[dict(k=k, name=say.NAMES[k], share=int(round(float(W[i][k])*100))) for k in range(6) if W[i][k] > 1e-9], nums=nums))
     n = len(out); f = say.fit(s); tight = f['level'] != 'green' or f['count'] < FEW*f['total']
     return dict(title='這個最靠近你' if n == 1 else f'這 {n} 個最靠近你', why=w['title'], only=None if n > 1 else '你的計畫比較緊，沒有別的這麼近。' if tight else '別的都沒有這麼近。', edge=max(E.CLOSE, *(q['far'] for q in out)), rows=out)
+ROADS = 15                                                       # so many grey roads, from the least growth to the most
+def taste(s, form, whole):
+    """The page "this is you": where the client stands in both tastes (0 = left, 100 = right, wide = half the width of the bar, None = not asked), the one price, and the road of the portfolio that fits best among all that are enough."""
+    import carry, learn, spans
+    if not s.log: return None
+    row = int(s.ok[rows(s, form, whole)[0]])
+    if row not in (road := s.__dict__.setdefault('road_', {})):
+        o = s.ok[np.argsort(s.F[s.ok, 0])]; at = [12*y for y in range(s.e['years']+1)]; f = carry.fan(s, row)
+        road[row] = dict(mid=f['mid'], need=f['need'], grey=s.__dict__.setdefault('grey_', None) or [spans.short(np.median(spans.Side(s, int(o[i])).v[:, at], axis=0)) for i in np.unique(np.linspace(0, len(o)-1, min(ROADS, len(o))).round().astype(int))]); s.grey_ = road[row]['grey']
+    bars = []
+    for k, p in zip((learn.SWING, learn.PAY), learn.end(s)['parts']):
+        m, d, _ = learn.belief(s.t, s.t.lp, k); bars.append(dict(text=p['text'], at=round(100*(1-m if k == learn.SWING else m)) if learn.asked(s, k) else None, wide=round(100*d)))
+    return dict(bars=bars, worth=you.worth(s), age=s.c.get('age'), **road[row])

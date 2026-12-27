@@ -120,10 +120,10 @@ def stocks(s, row, cash):
     return '幾乎全是股票，因為計畫需要成長。' if cash is not None and cash < 100*s.e['sure'] else '幾乎全是股票，因為喜好偏衝。' if you.lean(s) == 'bold' else '幾乎全是股票。'
 def mixed(s, r): w = s.MX[int(r)]; return [dict(k=k, name=say.NAMES[k], share=round(float(w[k])*100)) for k in range(6) if w[k] > 1e-9]
 def asked(s):
-    """Every comparison: both in full, which one was taken, and whether it was asked about once more."""
-    back = {q['n']: q for q in s.doubts}; out = []
+    """Every comparison: both in full, which one was taken, and whether it did not fit the answers before it."""
+    out = []
     for q in s.log:
-        y = q['y']; a, b = (q['a'], q['b']) if y in (0, 1, 4) else (q['b'], q['a']); d = back.get(q['n']); out.append(dict(n=q['n'], got=mixed(s, a), left=mixed(s, b), how='差不多，選不出來' if y == 5 else '再問一次，改選這個' if q.get('turned') else '再問一次，沒有改' if d else '直接選', case=bool(q.get('case'))))
+        y = q['y']; a, b = (q['a'], q['b']) if y in (0, 1, 4) else (q['b'], q['a']); out.append(dict(n=q['n'], got=mixed(s, a), left=mixed(s, b), how='差不多，選不出來' if y == 5 else '跟前面選的方向不一樣' if q.get('odd') else '直接選', case=bool(q.get('case'))))
     return out
 
 def near(r):
