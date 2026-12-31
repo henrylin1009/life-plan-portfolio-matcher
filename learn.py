@@ -14,6 +14,7 @@ def belief(t, lp, k):
     """(middle place, spread, chance of being on the upper side)."""
     p = np.exp(lp-lp.max()); p /= p.sum(); u = places(t, k); m = float(p @ u); return m, float((p @ (u-m)**2)**.5), float(p @ (u > .5))
 def seen(s, q, k):
+    if q.get('view'): return (k == PAY) == (q['view'] == 'pay')      # only what the picture showed
     a, b = s.F[q['a']], s.F[q['b']]; return abs(a[4]-b[4]) >= SAW[PAY] if k == PAY else max(a[8], b[8]) >= SAW[SWING]*max(min(a[8], b[8]), 1e-4)
 def asked(s, k): return any(seen(s, q, k) for q in s.log)
 def side(m, d, up):

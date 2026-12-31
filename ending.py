@@ -17,7 +17,7 @@ def event(s, y):
     """The big thing that must be paid at that age, if it is one."""
     c = s.c; names = c.get('names') or []; return next((names[j] for j, n in enumerate(c['needs']) if n['must'] and n['year']+(c.get('age') or 0) == y and j < len(names)), None)
 def missed(part): return int(np.ceil(part*100-1e-9))              # 100 minus the times that are enough, which are rounded down: the two always add up
-def times(part): k = missed(part); return f'約 {k} 個' if k else '0 個'
+def times(part): k = missed(part); return f'約 {k} 種' if k else '0 種'
 def changes(s):
     """One thing changed at a time, the same portfolio: [(words, client)]. Only what this client has."""
     c = s.c; Y = c['years']; out = []; stop = next((i['end'] for i in c['ins'] if i.get('pay') and i['end'] < Y), None)
@@ -52,8 +52,8 @@ def best(s, row, was):
     tried = sorted(got, key=lambda g: g['part'])
     if not tried: return None
     top = tried[0]; help_ = 100*(was['part']-top['part']); a, b = times(was['part']), times(top['part'])
-    if help_ < HELPS: t = '你已經很夠，改這些差別不大。' if was['part'] < .02 else '這幾件事，單獨改一件幫助都不大。'; more = f'試過{"、".join(g["text"] for g in got)}。'+('最多的一件也只差不到 1 個。' if was['part'] else '')
-    else: t = f'最有用的一件：{top["text"]}。'; more = f'100 個你裡付不出來的，會從{a}變成{b}。'+(f'也試過{"、".join(g["text"] for g in got if g is not top)}，沒有這麼有用。' if len(got) > 1 else '')
+    if help_ < HELPS: t = '你已經很夠，改這些差別不大。' if was['part'] < .02 else '這幾件事，單獨改一件幫助都不大。'; more = f'試過{"、".join(g["text"] for g in got)}。'+('最多的一件也只差不到 1 種。' if was['part'] else '')
+    else: t = f'最有用的一件：{top["text"]}。'; more = f'100 種市場裡付不出來的，會從{a}變成{b}。'+(f'也試過{"、".join(g["text"] for g in got if g is not top)}，沒有這麼有用。' if len(got) > 1 else '')
     return dict(title=t, more=more, tried=[dict(g, says=times(g['part'])) for g in got], helps=help_ >= HELPS)
 def weakest(s, row, tr):
     """The most serious of a few fixed kinds, each measured against its own limit (1 = just there). facts: all the AI gets to say about it."""
@@ -63,19 +63,19 @@ def weakest(s, row, tr):
             m = say.big(p*s.e['money']); note = '，高股息股算一半' if w[4] > 1e-9 else ''; got.append((p/HOME, dict(kind='place', title=f'有 {p*100:.0f}% 放在{name}的股票{note}。', text=f'現在大約是 {m}。{name}的股市不好的時候，這一塊會一起跌。', facts={'弱點': '太集中在一個地方', '放在'+name+'股票的比例': f'{p*100:.0f}%', '現在大約是': m, '意思': f'{name}的股市不好時，這一塊會一起跌'})))
     must = tr is not None; e = end(row)
     if must and sure < TIGHT and f[9] < -.08:
-        got.append((1+(TIGHT-sure)/(TIGHT-s.e['sure']+1e-9), dict(kind='tight', title='路比較顛，錢也只是剛好夠。', text=f'一定要付的錢，100 個你裡有 {int(sure*100+1e-6)} 個付得出來，標準是 {s.e["sure"]*100:.0f} 個。壞的一年，{say.big(s.e["money"])}會剩 {say.big(s.e["money"]*(1+f[9]))}。', facts={'弱點': '選的組合起伏大，但是錢只是剛好夠', '一定要付的錢，100 個你裡付得出來': f'{int(sure*100+1e-6)} 個', '標準': f'{s.e["sure"]*100:.0f} 個', '壞的一年，10 萬會剩': f'{10*(1+f[9]):.1f} 萬'})))
+        got.append((1+(TIGHT-sure)/(TIGHT-s.e['sure']+1e-9), dict(kind='tight', title='路比較顛，錢也只是剛好夠。', text=f'一定要付的錢，100 種市場裡有 {int(sure*100+1e-6)} 種付得出來，標準是 {s.e["sure"]*100:.0f} 種。壞的一年，{say.big(s.e["money"])}會剩 {say.big(s.e["money"]*(1+f[9]))}。', facts={'弱點': '選的配置起伏大，但是錢只是剛好夠', '一定要付的錢，100 種市場裡付得出來': f'{int(sure*100+1e-6)} 種', '標準': f'{s.e["sure"]*100:.0f} 種', '壞的一年，10 萬會剩': f'{10*(1+f[9]):.1f} 萬'})))
     if (not must or sure >= WIDE) and stocks <= CALM+1e-9:
         j = [r for r in good if F[r, 8] >= 1.25*f[8] and (not must or E.surest(F[r]) >= WIDE-.01)]
         if j:
             r = int(max(j, key=lambda r: F[r, 0]*(F[r, 8] <= .10)-9*(F[r, 8] > .10))); o = end(r); more = o['end']/max(e['end'], 1.)
-            if more >= 1.3: got.append((more/1.3, dict(kind='slow', title='錢很夠，但是走得很慢。', text=f'{when}一般會有 {say.big(e["end"])}。同樣夠安全、起伏大一點的組合，一般會有 {say.big(o["end"])}。', facts={'弱點': '錢很充裕，但是選得很穩，長得慢', f'{when}一般會有': say.big(e['end']), '同樣夠安全、起伏大一點的組合，一般會有': say.big(o['end'])})))
+            if more >= 1.3: got.append((more/1.3, dict(kind='slow', title='錢很夠，但是走得很慢。', text=f'{when}一般會有 {say.big(e["end"])}。同樣夠安全、起伏大一點的配置，一般會有 {say.big(o["end"])}。', facts={'弱點': '錢很充裕，但是選得很穩，長得慢', f'{when}一般會有': say.big(e['end']), '同樣夠安全、起伏大一點的配置，一般會有': say.big(o['end'])})))
     if f[4] >= PAYS:
         j = [r for r in good if F[r, 8] <= 1.05*f[8] and F[r, 4] <= f[4]-.01]
         if j:
             r = int(max(j, key=lambda r: F[r, 0])); o = end(r); lost = 1-e['end']/max(o['end'], 1.)
-            if lost >= LOST: got.append((min(lost/LOST/2, 2.), dict(kind='pay', title='多領的配息，是用以後的成長換的。', text=f'配息和利息一年 {f[4]*100:.1f}%。{when}一般會有 {say.big(e["end"])}，起伏差不多但配息少一點的，會有 {say.big(o["end"])}。', facts={'弱點': '配息多，但長得比較少', '每年配息和利息': f'{f[4]*100:.1f}%', f'{when}一般會有': say.big(e['end']), '起伏差不多、配息少一點的組合會有': say.big(o['end'])})))
+            if lost >= LOST: got.append((min(lost/LOST/2, 2.), dict(kind='pay', title='多領的配息，是用以後的成長換的。', text=f'配息和利息一年 {f[4]*100:.1f}%。{when}一般會有 {say.big(e["end"])}，起伏差不多但配息少一點的，會有 {say.big(o["end"])}。', facts={'弱點': '配息多，但長得比較少', '每年配息和利息': f'{f[4]*100:.1f}%', f'{when}一般會有': say.big(e['end']), '起伏差不多、配息少一點的配置會有': say.big(o['end'])})))
     if must and tr['count']:
-        got.append((max(tr['part']/.05, 9.*(tr['part'] >= .01)), dict(kind='age', title=f'如果會不夠，多半是 {aged(s, tr["usual"])}{event(s, tr["usual"])+"的時候" if event(s, tr["usual"]) else "前後"}。' if tr['share'] > .5 else '有些未來裡，錢會不夠。', text=f'100 個你裡{times(tr["part"])}，一定要付的錢會付不出來，最早是 {aged(s, tr["first"])}。', facts={'弱點': '老了以後錢可能不夠', '100 個你裡付不出一定要付的錢': times(tr['part']), '最早的年紀': aged(s, tr['first']), '最常見的年紀': aged(s, tr['usual'])})))
+        got.append((max(tr['part']/.05, 9.*(tr['part'] >= .01)), dict(kind='age', title=f'如果會不夠，多半是 {aged(s, tr["usual"])}{event(s, tr["usual"])+"的時候" if event(s, tr["usual"]) else "前後"}。' if tr['share'] > .5 else '有些未來裡，錢會不夠。', text=f'100 種市場裡{times(tr["part"])}，一定要付的錢會付不出來，最早是 {aged(s, tr["first"])}。', facts={'弱點': '老了以後錢可能不夠', '100 種市場裡付不出一定要付的錢': times(tr['part']), '最早的年紀': aged(s, tr['first']), '最常見的年紀': aged(s, tr['usual'])})))
     b = 10*(1+min(float(f[9]), 0)); got.append((.0, dict(kind='fall', title='最大的弱點，是壞的那一年。' if b < 9.95 else '沒有明顯的弱點，但是長得慢。', text=f'10 年裡大約 1 次，{say.big(s.e["money"])}會剩 {say.big(s.e["money"]*b/10)}。' if b < 9.95 else f'{when}一般會有 {say.big(e["end"])}。', facts={'弱點': '壞的一年會跌' if b < 9.95 else '幾乎不跌，但長得慢', '10 年裡大約 1 次，10 萬會剩': f'{b:.1f} 萬', f'{when}一般會有': say.big(e['end'])})))
     got.sort(key=lambda g: -g[0]); return dict(got[0][1], all=[(g['kind'], round(v, 2)) for v, g in got], others=[dict(title=g['title'], text=g['text']) for v, g in got[1:] if v >= .4])
 def lives(s, row, whole):

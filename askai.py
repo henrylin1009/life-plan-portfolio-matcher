@@ -3,7 +3,7 @@ The changes are made in the picture the client drew, exactly as if the client ha
 import copy, json, re, sys
 from types import SimpleNamespace
 import numpy as np
-import blocks as B, engine as E, session as S, say, ai, cards, spans, ending, lang
+import blocks as B, engine as E, session as S, say, ai, cards, spans, ending, lang, tell
 WHAT = ('move', 'price', 'drop', 'spend', 'earn', 'retire', 'no_income', 'sudden', 'prices', 'money', 'end', 'mix'); MIX = dict(steadier='穩一點', bolder='衝一點', cash='全部現金', stocks='全部股票')
 ADVISER = '這要問顧問，這裡只算計畫改了以後，錢夠不夠用。可以先看這個：'; LOST = '我還不知道要改哪一件事。你是想看這個嗎？'; OFF = '這不在你的計畫裡，所以算不出來。可以算的像這樣：'; TOPIC = dict(tax='稅', account='帳戶', product='要買哪一個產品', market='市場以後會怎樣', law='法律的事', advice='該不該做')
 class No(Exception): pass
@@ -117,14 +117,14 @@ def weights(s, name):
     j = s.shown(); o = cards.others(s, j)
     if name in ('steadier', 'bolder'):
         w = next((b['weights'] for b in o['bars'] if b['name'] == ('穩一點' if name == 'steadier' else '冒險一點')), None)
-        if w is None: raise No('沒有更穩的組合可以換了。' if name == 'steadier' else '沒有更衝、又夠安全的組合可以換了。')
+        if w is None: raise No('沒有更穩的配置可以換了。' if name == 'steadier' else '沒有更衝、又夠安全的配置可以換了。')
         return np.array(w)
     return np.eye(6)[3] if name == 'cash' else np.array(next(b['weights'] for b in o['bars'] if b['name'] == '全部股票'))
 def numbers(s, c, w, L, most):
     """One portfolio in the futures of one plan: how often something that must be paid is not, and the money at the age the pages look at. most: the longer of the two plans, so both walk through the same futures."""
     e = E.without_goals(c); R = S.futures(most)[:, :e['years']*12]; y = E.fates(R, w, e)[1]; left = E.story(R, w, e)['left']; must = bool(E._items(e)[0]['line'].any()); real = [max(float(l[L-1]), 0.)/(1+c.get('grow', 0.))**L for l in left[:2]]
     out = {}
-    if must: out['100 個你裡，付不出一定要付的錢'] = ending.times(float((y > 0).mean()))
+    if must: out['100 種市場裡，付不出一定要付的錢'] = ending.times(float((y > 0).mean()))
     out[f'{say.when(s, L)}一般有'] = say.big(real[1]); out[f'{say.when(s, L)}運氣差有'] = say.big(real[0]); return out, float((y > 0).mean()), must
 def wishes(s, c, w, bad):
     """The chance of each thing the client would like: paid, and everything needed still paid later."""
@@ -137,7 +137,7 @@ def work(s, form, ch):
         for d in ch[:4]:
             if d.get('what') == 'mix':
                 if d.get('name') not in MIX: raise No('unclear')
-                w = weights(s, d['name']); said.append(dict(steadier='換成穩一點的組合', bolder='換成衝一點的組合', cash='全部放現金', stocks='全部放股票')[d['name']])
+                w = weights(s, d['name']); said.append(dict(steadier='換成穩一點的配置', bolder='換成衝一點的配置', cash='全部放現金', stocks='全部放股票')[d['name']])
             else: said.append(one(f, d))
         if not said: raise No('unclear')
         for k in ('income', 'living'): f['plan'][k] = tidy(f['plan'][k])
@@ -164,12 +164,12 @@ def direct(s, form, got, ch, r=None):
     d = next((d for d in ch if d['what'] == 'retire'), None)
     if d is None or not got['must']: return [], []
     ok = got['then'] <= 1-s.e['sure']+1e-9; stop = stop_of(form['plan']); at_ = int(d['age']) if d.get('age') else stop+int(d.get('years') or 0); n = ending.times(got['then'])
-    say_ = [f'可以。100 個你裡，{n}付不出一定要付的錢。' if ok else f'不行。照現在的花法，大約 {got["age"]}錢就用完。' if got['age'] else f'不行。100 個你裡，{n}付不出一定要付的錢。']
+    say_ = [f'可以。100 種市場裡，{n}付不出一定要付的錢。' if ok else f'不行。照現在的花法，大約 {got["age"]}錢就用完。' if got['age'] else f'不行。100 種市場裡，{n}付不出一定要付的錢。']
     if len(ch) > 1: return say_, []
     y = stops(s, form, r)
     if y is None: return say_+([] if ok else ['只改停止工作的年紀，還找不到夠用的。']), []
     if y == at_: return say_+['這也是最早可以的年紀。'], []
-    return say_+[f'同樣的組合，最早大約 {y} 歲可以。'], [] if y == stop else [(f'看 {y} 歲停止工作', [dict(what='retire', age=y)])]
+    return say_+[f'同樣的配置，最早大約 {y} 歲可以。'], [] if y == stop else [(f'看 {y} 歲停止工作', [dict(what='retire', age=y)])]
 def near(form, d, y=None):
     """Two questions about the same thing that can be worked out, as [words, changes]. y: the youngest age to stop that works."""
     p = form['plan']; what = (d or {}).get('what'); age, end = p['age'], p['end']; L = []; b = None
@@ -186,7 +186,7 @@ def near(form, d, y=None):
     if what == 'sudden': L = [('突然要付 2 萬呢？', [dict(what='sudden', amount=20000)]), ('突然要付 5 萬呢？', [dict(what='sudden', amount=50000)])]
     if what == 'prices': L = [('物價每年漲 4% 呢？', [dict(what='prices', percent=4)]), ('物價每年漲 3% 呢？', [dict(what='prices', percent=3)])]
     if what == 'money': L = [('一開始多放 1 萬呢？', [dict(what='money', by=10000)]), ('一開始多放 5 萬呢？', [dict(what='money', by=50000)])]
-    if what == 'mix': L = [('換成穩一點的組合呢？', [dict(what='mix', name='steadier')]), ('換成衝一點的組合呢？', [dict(what='mix', name='bolder')])]
+    if what == 'mix': L = [('換成穩一點的配置呢？', [dict(what='mix', name='steadier')]), ('換成衝一點的配置呢？', [dict(what='mix', name='bolder')])]
     return L+[t for t in tries(form) if t[1] not in [c for _, c in L]]
 def offers(s, form, d, r=None):
     """The first two of near() that really can be worked out."""
@@ -210,7 +210,7 @@ def reason(form, d, no):
             a = b['points'][0][0]; x = int(d['age']) if isinstance(d.get('age'), (int, float)) else a+int(d.get('years') or 0)
             return f'{b["name"]}已經在 {a} 歲了。' if x == a else f'你問的是 {x} 歲{b["name"]}。你現在 {age} 歲，{x} 歲已經過了。' if x < age else f'你問的是 {x} 歲{b["name"]}。計畫只算到 {end} 歲。'
         return f'你問的是{b["name"]}的花費。'+no
-    head = dict(spend='你問的是每月的花費。', earn='你問的是每月的收入。', no_income='你問的是沒有收入的時候。', sudden='你問的是突然要付的錢。', prices='你問的是物價。', money='你問的是一開始放多少錢。', end='你問的是算到幾歲。', mix='你問的是換一個組合。').get(what, '')
+    head = dict(spend='你問的是每月的花費。', earn='你問的是每月的收入。', no_income='你問的是沒有收入的時候。', sudden='你問的是突然要付的錢。', prices='你問的是物價。', money='你問的是一開始放多少錢。', end='你問的是算到幾歲。', mix='你問的是換一個配置。').get(what, '')
     return head+(no if no != 'unclear' else '還差一個數字。')
 def tidy(p):
     """Whole ages, no doubled points, at most two at one age."""
@@ -229,7 +229,7 @@ def tries(form):
     if b: out.append((f'{b["name"]}晚兩年呢？', [dict(what='move', name=b['name'], years=2)]))
     if p['living'][0][1] > 400: out.append(('每月少花 200 呢？', [dict(what='spend', by=-200)]))
     if stop and stop-2 > p['age']: out.append(('早兩年退休呢？', [dict(what='retire', years=-2)]))
-    out += [('突然要付 2 萬呢？', [dict(what='sudden', amount=20000)]), ('物價每年漲 4% 呢？', [dict(what='prices', percent=4)]), ('換成穩一點的組合呢？', [dict(what='mix', name='steadier')])]; return out[:3]
+    out += [('突然要付 2 萬呢？', [dict(what='sudden', amount=20000)]), ('物價每年漲 4% 呢？', [dict(what='prices', percent=4)]), ('換成穩一點的配置呢？', [dict(what='mix', name='steadier')])]; return out[:3]
 HEAR = '''A client looks at the result of their investment plan and asks something, in Chinese or English. You only turn the question into changes of the plan. Output JSON only: {"kind": ..., "changes": [...], "back": ""}.
 kind:
 - change: the client asks what happens if something in the plan is different. Fill changes, at most 4, only what the client said.
@@ -277,7 +277,7 @@ def plan_words(form):
     import facts
     p = form['plan']; n = lang.shown; one = lambda b: b['points'][1][0] == b['points'][0][0]+1; g = lambda b: ', '.join(f'{n(v*12)/12 if one(b) and i < 2 else n(v):,.0f} at {a}' for i, (a, v) in enumerate(b['points'])); return dict(age=p['age'], plan_ends_at=p['end'], retires_at=stop_of(p) or None, invested_now=n(form['money']), pay=lang.deep(facts.path(p['income'], stop_of(p))), living_costs=lang.deep(facts.path(p['living'], stop_of(p))), events=[dict(name=b['name'], english=lang.en(b['name']), kind='income' if b['dir'] == 'in' else 'cost', age=b['points'][0][0], **({'price': n(b['price'])} if b.get('price') else {}), money_a_month=g(b)) for b in p['blocks'] if not b.get('off')])
 COUNT = re.compile(r'\d|[一二兩三四五六七八九十百千萬半倍](?![點下些件樣直起般定])|明年|後年|\b(one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty|sixty|seventy|hundred|thousand|half|double|twice|next year|an? (year|decade|month))\b', re.I)
-ABOUT = dict(retire=r'退休|不工作|停止工作|\b(retire|stop work)', no_income=r'失業|沒工作|\b(lose my job|laid off|unemployed)', spend=r'花|\bspend', earn=r'賺|薪水|收入|\b(earn|salary|pay|raise)\b', prices=r'物價|通膨|\b(inflation|prices)\b', mix=r'組合|\bportfolio', money=r'多放|本金|\binvest', sudden=r'買|\bbuy')      # only used to offer questions about the same thing
+ABOUT = dict(retire=r'退休|不工作|停止工作|\b(retire|stop work)', no_income=r'失業|沒工作|\b(lose my job|laid off|unemployed)', spend=r'花|\bspend', earn=r'賺|薪水|收入|\b(earn|salary|pay|raise)\b', prices=r'物價|通膨|\b(inflation|prices)\b', mix=r'配置|\bportfolio', money=r'多放|本金|\binvest', sudden=r'買|\bbuy')      # only used to offer questions about the same thing
 HOW = {'zh': '要改多少？例如「晚 2 年」或「每月少 200 元」。', 'en': 'By how much? For example "2 years later" or "$200 less a month".'}
 def hear(form, text, past, tongue):
     """What was asked. past: the question before and what was asked back."""
@@ -298,7 +298,7 @@ def hear(form, text, past, tongue):
         return 'unclear', ch, re.sub('^請問', '', str(r.get('back') or '').replace('您', '你')) if '?' in str(r.get('back')) or '？' in str(r.get('back')) else HOW[tongue]
     if any(d['what'] == 'no_income' and not d.get('years') for d in ch): return 'unclear', ch, '沒有收入大概會有幾年？' if tongue == 'zh' else 'For how many years would there be no pay?'
     kind = r.get('kind')
-    if kind in ('adviser', 'unclear', 'other') and not ch and (re.search(PROMISE+'|'+COUNTED+r'|(?:幾種|多少種).{0,4}組合|how many (?:portfolio|mix)', text, re.I) or re.search(r'多少|幾|什麼時候|how much|how many|\bwhen\b', text, re.I) and not re.search(r'該|要不要|哪|買|賣|漲|股市|市場|明年|should|which|buy|sell|market|next year|go up|rise', text, re.I) or re.search(r'保險|insur', text, re.I) and re.search(r'夠|enough', text, re.I)): return 'page', [], ''      # asks what the result says, not what to do
+    if kind in ('adviser', 'unclear', 'other') and not ch and (re.search(PROMISE+'|'+COUNTED+r'|(?:幾種|多少種).{0,4}配置|how many (?:portfolio|mix)', text, re.I) or re.search(r'多少|幾|什麼時候|how much|how many|\bwhen\b', text, re.I) and not re.search(r'該|要不要|哪|買|賣|漲|股市|市場|明年|should|which|buy|sell|market|next year|go up|rise', text, re.I) or re.search(r'保險|insur', text, re.I) and re.search(r'夠|enough', text, re.I)): return 'page', [], ''      # asks what the result says, not what to do
     if kind == 'earliest' and (m := re.search(r'(\d{2,3}) ?歲|\b(?:at|by|when i am|when i\'m) (?:age )?(\d{2,3})\b', text, re.I)): return 'change', [dict(what='retire', age=int(m[1] or m[2]))], ''      # an age was named after all
     if kind == 'unclear' and not ch: ch = [dict(what=w) for w, p in ABOUT.items() if re.search(p, text, re.I)][:1]
     r['back'] = re.sub('^請問', '', str(r.get('back') or '').replace('您', '你'))
@@ -338,7 +338,7 @@ def put(how, data, tongue, plain=False, same=True, client=None, question=None):
         why = '不要寫數字' if plain and isinstance(t, str) and re.search(r'\d', t) else '結果變了不少，不要說差不多' if not same and isinstance(t, str) and re.search(r'差不多|沒什麼變|幾乎一樣|hardly|barely|almost the same|much the same', t) else wrong(t, known, tongue)
         if why is None: return spans.neat(t) if tongue == 'zh' else t.strip()
         print('問 AI，重寫：', why, file=sys.stderr); bad = ('\nYour last answer can not be used: ' if tongue == 'en' else '\n你剛才的回答不能用：')+why
-CAUSE = dict(move=('這筆錢晚一點才出去，先放在組合裡久一點', '這筆錢早一點就出去，放在組合裡的時間變短'), price=('要付的錢變多', '要付的錢變少'), drop='這筆錢不用付了，留在組合裡', spend=('每個月留下來的錢變少', '每個月留下來的錢變多'), earn=('每個月留下來的錢變多', '每個月留下來的錢變少'), retire=('多領幾年薪水，也少花幾年存款', '少領幾年薪水，也多花幾年存款'), no_income='那段時間沒有薪水，要先用存款過日子', sudden='多付了一筆錢，後面能長大的錢變少', prices=('東西變貴，一樣的錢能買的變少', '東西沒漲那麼快，一樣的錢能買的比較多'), money=('一開始放進去的錢比較多，一起長大', '一開始放進去的錢比較少'), end='只是算到不同的歲數', mix='換了組合，漲跌和成長都不一樣')
+CAUSE = dict(move=('這筆錢晚一點才出去，先放在配置裡久一點', '這筆錢早一點就出去，放在配置裡的時間變短'), price=('要付的錢變多', '要付的錢變少'), drop='這筆錢不用付了，留在配置裡', spend=('每個月留下來的錢變少', '每個月留下來的錢變多'), earn=('每個月留下來的錢變多', '每個月留下來的錢變少'), retire=('多領幾年薪水，也少花幾年存款', '少領幾年薪水，也多花幾年存款'), no_income='那段時間沒有薪水，要先用存款過日子', sudden='多付了一筆錢，後面能長大的錢變少', prices=('東西變貴，一樣的錢能買的變少', '東西沒漲那麼快，一樣的錢能買的比較多'), money=('一開始放進去的錢比較多，一起長大', '一開始放進去的錢比較少'), end='只是算到不同的歲數', mix='換了配置，漲跌和成長都不一樣')
 def gap(form, d):
     """How far a new amount or age is from the one in the plan, for its direction."""
     p = form['plan']; b = next((b for b in p['blocks'] if b['name'] == d.get('name')), None); w = d['what']
@@ -374,19 +374,21 @@ def musts(s, r):
     return out
 def shown(s, page):
     """What the page knows already."""
-    r = int(s.ok[s.shown()]); t = page.get('trouble') or {}; l = page['lives']; out = {'組合': held(s, r), **({'最大的弱點': page['weak']['title']+page['weak']['text']} if page['weak'].get('kind') != 'fall' else {'最大的弱點': '壞的那一年會跌'}), f'{l["when"]}，運氣差、普通、運氣好': l['three'], f'{l["last"]}，運氣差、普通、運氣好': l['end']}
-    if t: out['從現在到最後，100 個你裡付不出一定要付的錢'] = t['says']
+    r = int(s.ok[s.shown()]); t = page.get('trouble') or {}; l = page['lives']; out = {'配置': held(s, r), **({'最大的弱點': page['weak']['title']+page['weak']['text']} if page['weak'].get('kind') != 'fall' else {'最大的弱點': '壞的那一年會跌'}), f'{l["when"]}，運氣差、普通、運氣好': l['three'], f'{l["last"]}，運氣差、普通、運氣好': l['end']}
+    if page.get('hundred'): t = {}; out.pop('最大的弱點', None)
+    if t: out['從現在到最後，100 種市場裡付不出一定要付的錢'] = t['says']
     if t.get('count'): out['這些不夠，多半發生在'] = t['span']
-    if page.get('together'): g = page['together']; out['需求和目標'] = f'需求 100 個你裡做得到 {g["need"]} 個，目標也一起做是 {g["n"]} 個。'+g['text']+g['all']+g['low']
-    if (m := musts(s, r)): out['100 個你裡，大筆的錢'] = m
-    if page.get('best'): out['改一件事'] = page['best']['title']+page['best']['more']
+    if page.get('hundred'): h = page['hundred']; out['100 種人生裡夠用（頁面上的數字）'] = f'{h["n"]} 種'; out['改一件事，100 種人生裡夠用的會變成'] = {tell.way(q): f'{q["n"]} 種' for q in h['causes']}
+    if page.get('together') and not page.get('hundred'): g = page['together']; out['需求和目標'] = f'需求 100 種市場裡做得到 {g["need"]} 種，目標也一起做是 {g["n"]} 種。'+g['text']+g['all']+g['low']
+    if not page.get('hundred') and (m := musts(s, r)): out['100 種市場裡，大筆的錢'] = m
+    if page.get('best') and not page.get('hundred'): out['改一件事'] = page['best']['title']+page['best']['more']
     if page.get('dip'): d = page['dip']; out['整段路最深的一次跌，20 種未來有 1 種會這樣'] = f'{d["top"]}會剩 {d["left"]}，約 {d["whole"]}回到原來'
     return out
 PROMISE = r'保證|一定.{0,6}(?:夠|賺|會|能)|肯定|guarantee|promise|certain|for sure|100 ?%'
 ASKED = r'稅|帳戶|TFSA|RRSP|債|信用卡|存款|太太|先生|老公|老婆|另一半|伴侶|家人|爸|媽|保險|經驗|\btax|account|\bdebt|credit card|savings|partner|wife|husband|spouse|family|parent|insur|experience'
 COUNTED = r'算進|有沒有算|有算|\b(?:counted|included|include)\b'
 MEANS = r'意思|標準|怎麼算|怎樣算|\bmean|\bcount as|\bbar\b'
-MORE = {'zh': ('- 先說沒有人能保證，再用這個組合 100 個你裡幾個付不出來回答。\n', '- 問到「沒有問過，所以不知道」裡的事，就說我沒有問過，所以不知道。\n', '- 問的是有沒有算進去。大事照「要不要緊」回答：寫要付的就是有算進去，寫沒有算進夠不夠的就直接說沒有算進去。\n'), 'en': ('- First say no one can guarantee it, then say how many times in 100 this portfolio runs short.\n', '- If it is under "never asked, so not known", say it like this: "I never asked you about that, so I don\'t know." You are "I", the client is "you".\n', '- They ask whether something is counted. For a big expense follow "to be paid or OK to skip": to be paid means it is counted, not counted in enough or not means it is not counted, so say no.\n')}
+MORE = {'zh': ('- 先說沒有人能保證，再用這個配置 100 種市場裡幾種付不出來回答。\n', '- 問到「沒有問過，所以不知道」裡的事，就說我沒有問過，所以不知道。\n', '- 問的是有沒有算進去。大事照「要不要緊」回答：寫要付的就是有算進去，寫沒有算進夠不夠的就直接說沒有算進去。\n'), 'en': ('- First say no one can guarantee it, then say how many times in 100 this portfolio runs short.\n', '- If it is under "never asked, so not known", say it like this: "I never asked you about that, so I don\'t know." You are "I", the client is "you".\n', '- They ask whether something is counted. For a big expense follow "to be paid or OK to skip": to be paid means it is counted, not counted in enough or not means it is not counted, so say no.\n')}
 def without(client, text):
     """What has nothing to do with the question is not handed over, because the AI likes to add it."""
     if not client: return client

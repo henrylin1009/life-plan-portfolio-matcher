@@ -638,21 +638,57 @@ def fair(F, money, a, b):
     """Is this worth asking? Each side is clearly better in something the page shows, and where one side ends with more than twice the money, the other side is better by 3 steps in something else."""
     u = clear(F, money, a, b); twice = 1/2/STEP[0]; other = u[..., 1:]
     return (u.max(-1) >= 1) & (u.min(-1) <= -1) & ((u[..., 0] <= twice) | (other.min(-1) <= -3)) & ((u[..., 0] >= -twice) | (other.max(-1) >= 3))
+VIEWS = {'short': (0, 1), 'long': (0, 1), 'pay': (0, 2)}         # each question shows one kind of picture: the first years of the investments, all the money at the end, or what is paid every year. The terms of the formula that such a picture shows
+FEAR = .2, .6                                                    # swings on a short picture weigh exp(N(.2, .6)) times as much as they do for this person in the middle, on a long one as much less. Not the same for everyone, so it is learned too. Our own choice: a prior that only allowed "short is scarier" was clearly worse for people for whom it is not
+FIRM, LEAST_Q, MOST_Q = 1., 5, 10                                # the questions stop when the recommendation is expected to be this close to the best one (in points of the score's range), after at least and at most so many. From made-up clients: about 8 questions, 1.4 points off on average, against 2.1 with 5 fixed ones
 class Talk:
     """What is learned from the taps: the weights of the terms of one formula."""
     def __init__(self, f, ok, seed=0, n=3000):
         self.way = grades; self.rng = r = np.random.default_rng(seed); self.f = f; self.ok = ok; W = self.tastes = np.ones((n, 6)); W[:, 1] = CALM_TOP*r.uniform(0, 1, n)**CALM; W[:, 2] = r.uniform(0, 1, n)*(r.random(n) >= NO_YIELD); W[:, 3] = NICE*bool(points(f['client'], False)); W[:, 4] = BAD_END; W[:, 5] = np.exp(r.normal(0, 1, n))*(r.random(n) >= NO_EXTRA)*(f['client']['goal'] > 0)
-        X = terms(f, ok); U = W @ X.T; size = np.maximum(np.ptp(U, 1), 1e-9)[:, None]; self.S = U/size; self.X, self.size = X, size; self.lp = np.zeros(n) if f['client'].get('nerve') is None else NERVE[f['client']['nerve']]*(W[:, 1]-W[:, 1].mean())/W[:, 1].std(); self.asked = []
+        X = terms(f, ok); U = W @ X.T; size = np.maximum(np.ptp(U, 1), 1e-9)[:, None]; self.S = U/size; self.X, self.size = X, size; self.far = np.exp(np.random.default_rng([seed, 7]).normal(*FEAR, n)); self.lp = np.zeros(n) if f['client'].get('nerve') is None else NERVE[f['client']['nerve']]*(W[:, 1]-W[:, 1].mean())/W[:, 1].std(); self.asked = []
         top = np.unique(self.S.argmax(1)); self.pool = np.unique(np.r_[top, self.rng.choice(len(ok), min(250, len(ok)), replace=False)])
-    @property
-    def part(self): return self.tastes[:, [0, 2]] @ self.X[:, [0, 2]].T/self.size      # the score when only the money and the yield are told. Seldom asked for and large, so not kept
+    def seen_as(self, view):
+        """The weights with which each possible person judges this kind of picture."""
+        W = self.tastes[:, VIEWS[view]].copy()
+        if view != 'pay': W[:, 1] *= self.far if view == 'short' else 1/self.far
+        return W
+    def left(self):
+        """How far from their best portfolio the recommendation is expected to be, in points."""
+        p = self.p(); return 100*float(p @ self.S.max(1)-(p @ self.S).max())
+    def views(self):
+        """What may be asked next: first one of each kind, then the yield or whichever of short and long came up less often, so that the two can teach each other."""
+        n = {v: sum(q[2] == v for q in self.asked if len(q) > 2) for v in VIEWS}; new = [v for v in VIEWS if not n[v]]
+        if new: return new[:1]
+        return ['pay']+[v for v in ('short', 'long') if n[v] == min(n['short'], n['long'])]
+    def tells(self, view, Q, apart=1.25):
+        """The pairs with a real price in this kind of picture. short: more growth for clearly more swings. long: more at the end for less with bad luck, because bolder is often better in both and then everybody would pick it. pay: more every year for less at the end."""
+        F = self.f['table'][self.ok]; a, b = Q.T; d = F[a]-F[b]; g = self.X[a, 0]-self.X[b, 0]; v = np.maximum(F[:, 8], 1e-4); far = np.maximum(v[a]/v[b], v[b]/v[a])
+        if view == 'pay': good = (g*d[:, 4] < 0) & (d[:, 0]*d[:, 4] < 0) & (np.abs(d[:, 4]) >= .007)
+        else: good = (g*d[:, 8] > 0) & (far >= apart)
+        if view == 'long': good &= (d[:, 0]*d[:, 1] < 0) & (np.abs(d[:, 0]) >= .05) & (np.abs(d[:, 1]) >= .03)
+        gone = {q[:2] if q[2:] == (view,) else None for q in self.asked}; return Q[good & np.array([(x, y) not in gone and (y, x) not in gone for x, y in Q.tolist()], bool)]
+    def next_picture(self, apart=1.25):
+        """(pair, view): the question with one kind of picture that is expected to improve the recommendation most. None = there is nothing left to ask. apart: for the first one, the two swing at least so many times as much, or are the furthest there is."""
+        p = self.p(); now = self.recommend(); Sk = self.S[:, self.pool]; Q0 = np.r_[np.c_[self.pool, np.full(len(self.pool), now)], self.rng.choice(self.pool, (200, 2))]; Q0 = Q0[Q0[:, 0] != Q0[:, 1]]; some = self.rng.choice(len(p), 400, p=p)
+        def best(views):
+            top = (-1., None, None)
+            for view in views:
+                Q = self.tells(view, Q0, apart)
+                if not len(Q) and apart > 1.25 and view == 'short' and len(Q := self.tells(view, Q0)): v = self.f['table'][self.ok, 8]; r = np.abs(np.log(np.maximum(v[Q[:, 0]], 1e-4)/np.maximum(v[Q[:, 1]], 1e-4))); Q = Q[r >= r.max()-1e-9]
+                if not len(Q): continue
+                W = self.seen_as(view); D = (self.X[Q[:, 0]]-self.X[Q[:, 1]])[:, VIEWS[view]]; pr = np.maximum(three(W[some] @ D.T/self.size[some]), 1e-9); m = pr.mean(0); T = np.argsort((m*np.log(m)).sum(-1)-(pr*np.log(pr)).sum(-1).mean(0))[:24]      # the 24 that tell most, from a sample of the people
+                pr = three(W @ D[T].T/self.size); gain = sum(((p[:, None]*pr[:, :, y]).T @ Sk).max(1) for y in range(3)); k = int(gain.argmax())
+                if gain[k] > top[0]: top = float(gain[k]), tuple(int(v) for v in Q[T[k]]), view
+            return top[1:]
+        got = best(self.views()); return got if got[0] else best(VIEWS)
+    def firm(self, most=MOST_Q): n = len(self.asked); return n >= most or n >= LEAST_Q and self.left() <= FIRM
     def p(self): p = np.exp(self.lp-self.lp.max()); return p/p.sum()
     def recommend(self): return int((self.p() @ self.S).argmax())            # the same as solve(f, ok, tastes, p())
     def next_question(self, focus=None, own=None, apart=1.25):
         """The pair (new, now) whose answer is expected to improve the recommendation most, and by how much. apart: only pairs that look different, one side swings so many times as much or pays a point more dividend; the first question asks for more. focus: what the client just gave as a reason. Among the questions that are nearly as useful, the one that tells most about it; nothing else changes."""
         p, S, now = self.p(), self.S, self.recommend()
         Q = np.r_[np.c_[self.pool, np.full(len(self.pool), now)], self.rng.choice(self.pool, (200, 2))] if own is None else np.c_[self.pool, np.full(len(self.pool), own)]      # own: everything next to the client's own pick
-        Q = Q[[a != b and (a, b) not in self.asked and (b, a) not in self.asked for a, b in map(tuple, Q)]]
+        Q = Q[[a != b and not any(q[:2] in ((a, b), (b, a)) for q in self.asked) for a, b in map(tuple, Q)]]
         if len(Q): Q = Q[fair(self.f['table'][self.ok], self.f['client']['money'], Q[:, 0], Q[:, 1])]      # nothing is asked where one side wins everything the client can see
         if not len(Q): return None, 0.
         v = np.maximum(self.f['table'][self.ok, 8], 1e-4); d = self.f['table'][self.ok, 4]; far = np.maximum(v[Q[:, 0]]/v[Q[:, 1]], v[Q[:, 1]]/v[Q[:, 0]]); see = far >= apart
@@ -667,14 +703,13 @@ class Talk:
         b = int(g.argmax()); here = Q[T, 1] == now
         if here.any() and g[here].max() >= STAY*g[b]: b = int(np.where(here, g, -9).argmax())
         return tuple(int(v) for v in Q[T[b]]), float(gain[b])
-    def ahead(self, pair, part=False, X=None):
-        """How much more each possible person likes the first of the two. X: the terms of the two as they were shown, when the page showed them with a changed case."""
+    def ahead(self, pair, view=None, X=None):
+        """How much more each possible person likes the first of the two. view: only this kind of picture was shown, so nothing else is judged. X: the terms of the two as they were shown, when the page showed them with a changed case."""
+        if view: a, b = X if X is not None else self.X[list(pair)]; return self.seen_as(view) @ (a-b)[list(VIEWS[view])]/self.size[:, 0]
         if X is not None: return (self.tastes @ (X[0]-X[1]))/self.size[:, 0]
-        S = self.part if part else self.S; return S[:, pair[0]]-S[:, pair[1]]
-    def update(self, pair, y, part=False, X=None):
-        """part: the client only heard about the money and the yield, so nothing else may learn from this answer."""
-        d = self.ahead(pair, part, X); self.lp += np.log((grades(d)[:, y] if y < 4 else three(d)[:, y-4])+1e-9); self.asked.append(pair)
-    def should_stop(self, gain, most=12): return len(self.asked) >= most or (len(self.asked) >= 3 and gain < .0012)
+        return self.S[:, pair[0]]-self.S[:, pair[1]]
+    def update(self, pair, y, view=None, X=None):
+        d = self.ahead(pair, view, X); self.lp += np.log((grades(d)[:, y] if y < 4 else three(d)[:, y-4])+1e-9); self.asked.append((*pair, view) if view else tuple(pair))
 
 def calmer_bolder(talk):
     """Beside the recommendation: the best one with at least a fifth less swings, and the best one with a fifth more swings and more money in the end. None = there is none."""

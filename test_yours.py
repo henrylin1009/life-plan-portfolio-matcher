@@ -16,7 +16,6 @@ def pair(s): o = s.ok[np.argsort(s.F[s.ok, 8])]; return int(o[len(o)//5]), int(o
 def numbers():
     for name, c in PEOPLE.items():
         r = room(c); s = r.s; whole = r.whole(); lv = {'黃': 'yellow', '紅': 'red'}.get(name, 'green'); assert r.fit(s)['level'] == lv, (name, r.fit(s)['level'], r.fit(s)['best']); assert (whole is not None) == (name == '目標'), name
-        if name == '紅': assert not len(s.ok); continue
         d = spans.make(s, *pair(s), whole); f = Y.findings(s, d, c, whole)
         for card in d['cards']:
             row = card['row']; z = spans.Side(s, row); n = z.count(); assert n == int(E.surest(s.F[row])*100+1e-9); assert (s.e['money'] >= z.line([0])[0]-1) == (n >= 90)
@@ -34,11 +33,11 @@ def smallest():
     print('改法是最小的一步：', L)
 def talk():
     """Without AI everything goes on. "About the same" is a middle answer, and no answer is asked back."""
-    r = room(PEOPLE['沒大事']); n = 0
+    r = room(PEOPLE['沒大事']); n = 0; seen_ = []
     while r.state == 'question' and n < 20:
-        n += 1; c = W.compare(dict(id=r.id, kind='cmp')); assert 3 <= len(c['stops']) <= 5 and c['stops'][-1]['at'] == 12*r.s.e['years']
+        n += 1; c = W.compare(dict(id=r.id, kind='cmp')); seen_.append(c['view']); assert len(c['stops']) == 1 and c['stops'][0]['at'] == (36 if c['view'] == 'short' else 12*r.s.e['years'])
         k = r.s.now['n']; calm = n > 2; W.answer(dict(id=r.id, n=k, y=6 if (r.s.F[r.s.now['b'], 8] < r.s.F[r.s.now['a'], 8]) == calm else 4))
-    assert r.state == 'similar' and 3 <= n <= 8; print(f'AI 關掉也走得完，回了 {n} 次')
+    assert r.state == 'similar' and E.LEAST_Q <= n <= E.MOST_Q and seen_[:3] == ['short', 'long', 'pay'] and abs(seen_.count('short')-seen_.count('long')) <= 1, (n, seen_); print(f'AI 關掉也走得完，回了 {n} 次')
 def near():
     """The closest ones: the distance is the lost score over the possible people, the best one is always there, the others are near enough and different enough, and the small words come from the numbers."""
     for name in ('目標', '沒大事', '退休', '黃'):

@@ -90,8 +90,8 @@ def goals_of(form): return [b['name'] for b in form['plan']['blocks'] if b['dir'
 def findings(s, d, form, whole):
     """The sheet for two portfolios: {enough, bear, change (only when it is needed)}, what each side is good at, and the numbers that have to be in the words."""
     a, b = (NAMES[c['name']] for c in d['cards']); A, B = (side(s, c['row'], form, whole) for c in d['cards']); big = say.big; n = spans.times; when = A['when']; two = lambda k, to=big: pair(a, b, A[k], B[k], to); far = lambda x, y, r=CLEAR: abs(x-y) > r*max(x, y, 1.)
-    enough = {'需求，100 個你裡做得到': two('needs', n)} if A['needs'] is not None else {}
-    if whole: enough['目標也一起做，100 個你裡做得到'] = two('goals', n)
+    enough = {'需求，100 種市場裡做得到': two('needs', n)} if A['needs'] is not None else {}
+    if whole: enough['目標也一起做，100 種市場裡做得到'] = two('goals', n)
     enough[f'{when}總共的錢，一般運氣'] = two('mid'); enough[f'{when}總共的錢，運氣差'] = two('bad'); t, u = A['tight'], B['tight']
     if t and far(t['mid'], u['mid'], TIGHT) and big(t['mid']) != big(u['mid']): enough[f'最緊的時候，{t["name"]}，一般運氣還剩'] = {a: big(t['mid']), b: big(u['mid'])}
     good = {a: [], b: []}; more = lambda k, r, words: far(A[k], B[k], r) and good[a if A[k] > B[k] else b].append(words)
@@ -103,7 +103,7 @@ def findings(s, d, form, whole):
     years = min(3, s.e['years']); out = dict(names=[a, b], whole=bool(whole), good=good, enough=enough, bear={'現在的錢': big(s.e['money']), f'前 {years} 年運氣差時，最低剩': two('low')})
     if whole:
         short = [(m, z) for m, z in ((a, A), (b, B)) if z['goals'] < round(100*s.e['sure'])]
-        if short: out['change'] = {f'{m}：要在 100 個你裡有 {s.e["sure"]*100:.0f} 個做得到目標，選一樣就夠': changes(s, z['row'], form) or '試過少花、晚退休、目標小一點，單獨一樣都不夠' for m, z in short}
+        if short: out['change'] = {f'{m}：要在 100 種市場裡有 {s.e["sure"]*100:.0f} 種做得到目標，選一樣就夠': changes(s, z['row'], form) or '試過少花、晚退休、目標小一點，單獨一樣都不夠' for m, z in short}
     return out
 def table(z):
     """The moments of one portfolio in words, for Ask AI and the adviser."""

@@ -36,12 +36,14 @@ def words(s, n):
         small=f'{w}一般 {big(n["end"])}，運氣差 {big(n["bad"])}。{f"壞年跌 {big(n['fall'])}" if n["fall"] else "壞年大約不會虧"}，一年配息和利息 {big(n["pay"])}。', then=f'{w}那年，帳戶上實際看到的數字：一般 {big(n["then"][0])}，運氣差 {big(n["then"][1])}。')
 def base(s):
     L = s.c['living']; return f'都是今天的錢，看 {when(s, look(s))}的時候。'+(f'1 個月生活費算 {L:,.0f} 元，不含房租和大事。' if L >= 100 else '')
-def pair(s, x, y):
-    """Two rows next to each other: one good thing and one cost each, the same number in the same words on both sides. What differs by less than half a step is never told as a difference."""
+SHOWN = dict(short=('fall', 'end'), long=('bad', 'end'), pay=('pay', 'end'))      # what a choice was about, for each kind of picture
+def pair(s, x, y, view=None):
+    """Two rows next to each other: one good thing and one cost each, the same number in the same words on both sides. What differs by less than half a step is never told as a difference. view: only one kind of picture was shown, so the rest is not told either."""
     A, B = (nums(s, lines(s, r), s.F[int(r)]) for r in (x, y)); L = s.c['living']; w = when(s, look(s)); d = {k: A[k]-B[k] for k in STEP}; top = {k: max(A[k], B[k], 1.) for k in STEP}
     u = dict(end=d['end']/top['end']/STEP['end'], bad=d['bad']/top['bad']/STEP['bad'], fall=(B['part']-A['part'])/STEP['fall'], pay=(A['share']-B['share'])/STEP['pay'])      # above 0: x is better
     if u['fall']*d['fall'] > 0: u['fall'] = 0.                    # the part and the money point different ways: not a clear difference
     if u['pay']*d['pay'] < 0: u['pay'] = 0.
+    if view: u = {k: v if k in SHOWN[view] else 0. for k, v in u.items()}
     say = dict(end=(f'{w}多', f'{w}少'), bad=(f'運氣差，{w}多', f'運氣差，{w}少'), fall=('壞的一年少跌', '壞的一年多跌'), pay=('每年多領', '每年少領')); amount = lambda k: life(d[k], L) or '約 '+big(abs(d[k]))
     up, down = max(u, key=u.get), min(u, key=u.get); up = up if u[up] >= CLEAR else None; down = down if u[down] <= -CLEAR else None; rest = '其他的，兩邊差不多'
     if up and down:
@@ -63,7 +65,7 @@ def told(s):
     out = []
     for q in s.log:
         if q['y'] == 5: continue
-        p = pair(s, q['a'], q['b']); k = 0 if q['y'] in (0, 1, 4) else 1
+        p = pair(s, q['a'], q['b'], q.get('view')); k = 0 if q['y'] in (0, 1, 4) else 1
         if not p['same']: a, b = p['sides'][k], p['sides'][1-k]; out.append(dict(took=a['kind'], gave=b['kind'], good=a['good'], cost=a['cost'], got=p['amounts'][k], lost=p['amounts'][1-k], a=p['raw'][k], b=p['raw'][1-k], n=q['n']))
     return out
 def why(s):
@@ -71,7 +73,7 @@ def why(s):
     c = told(s); road = [t for t in c if {t['took'], t['gave']} & {'fall', 'bad'} and 'end' in (t['took'], t['gave'])]; n = len(road); flat = sum(t['took'] != 'end' for t in road); last = (road or c or [None])[-1]
     last = last if last and last['took'] and last['gave'] else None; swap = last and dict(gave=last['cost'], gave_money=last['lost'], got=last['good'], got_money=last['got'])
     if s.took is not None:      # what this change itself costs and gives, against the one the answers led to
-        t = '這是你自己換的組合。'; p = pair(s, s.ok[s.shown()], s.ok[s.t.recommend()]); a = p['sides'][0]; k = p['kinds']; swap = dict(gave=a['cost'], gave_money=p['amounts'][1], got=a['good'], got_money=p['amounts'][0]) if all(k) else None
+        t = '這是你自己換的配置。'; p = pair(s, s.ok[s.shown()], s.ok[s.t.recommend()]); a = p['sides'][0]; k = p['kinds']; swap = dict(gave=a['cost'], gave_money=p['amounts'][1], got=a['good'], got_money=p['amounts'][0]) if all(k) else None
     elif not c: t = '兩邊對你來說都差不多。' if s.log else '你沒有比，所以照你的情況選。'
     elif not n: t = '比較的時候，你在意的是領錢。' if sum(q['took'] == 'pay' for q in c)*2 > len(c) else '你有時選這邊，有時選那邊。'
     elif n == 1: t = f'你選了比較{"平" if flat else "快"}的路。'
@@ -97,7 +99,7 @@ def dip(s, row):
                 often='20 次有 1 次會跌這麼深，哪一年都可能。' if abs(part-v) < .02 else f'20 次有 1 次會跌 {v*100:.0f}% 左右，哪一年都可能。')
 def hundred(chance, base):
     """A chance as so many of 100, next to the number on top of the same card. One or two futures of 2,000 are no difference, so then both say the same."""
-    k = int(chance*100+1e-6); k = base if 0 <= k-base <= 1 else k; return '100 個你裡全部都夠' if k == 100 else f'100 個你裡有 {k} 個' if k else '100 個你裡不到 1 個'
+    k = int(chance*100+1e-6); k = base if 0 <= k-base <= 1 else k; return '100 種市場裡全部都夠' if k == 100 else f'100 種市場裡有 {k} 種' if k else '100 種市場裡不到 1 種'
 def ending(s, made):
     """The seven cards. made: what cards.make worked out."""
     j = s.shown(); row = int(s.ok[j]); me = own(s, row); R = S.futures(s.e['years']); W = np.array([b['weights'] for b in made['others']['bars']]); F = E.simulate(R, W, s.e); y = look(s); mine = nums(s, lines(s, row), s.F[row]); bars = []

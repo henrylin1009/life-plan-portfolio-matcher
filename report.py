@@ -110,7 +110,7 @@ def sides(s):
     """How often the client took the calmer and the bolder of the two, and how often neither."""
     F = s.F; out = dict(calm=0, bold=0, n=len(s.log))
     for q in s.log:
-        if q['y'] == 5: continue
+        if q['y'] == 5 or q.get('view') == 'pay': continue
         a, b = (q['a'], q['b']) if q['y'] in (0, 1, 4) else (q['b'], q['a'])
         if F[a, 8] != F[b, 8]: out['calm' if F[a, 8] < F[b, 8] else 'bold'] += 1
     return out
@@ -138,8 +138,13 @@ def make(r, page, F):
     """page: the last page. F: the client's answers from facts()."""
     s = r.s; row = int(s.ok[s.shown()]); must = page['living']['kind'] == 'pay'; net = months(s); mine = yours.side(s, row, r.form, r.whole()); after = mine['after']
     cash = int((E.fates(S.futures(s.e['years']), CASH, s.e)[1] == 0).mean()*100+1e-9) if must else None; bills = [o['name'] for o in life(s, r.form) if o['must'] and not o['inc'] and o['name'] != '退休']
-    return dict(must=must, level=say.fit(s)['level'] if must else None, top=say.fit(s)['best'], ok=page['living']['ok'], cash=cash, taste=you.lean(s), stocks=stocks(s, row, cash), sides=sides(s), mix=mixed(s, row), bills=bills, last=page['lives']['last'], lives=page['lives'], together=page['together'],
+    out = dict(must=must, level=say.fit(s)['level'] if must else None, top=say.fit(s)['best'], ok=page['living']['ok'], cash=cash, taste=you.lean(s), stocks=stocks(s, row, cash), sides=sides(s), mix=mixed(s, row), bills=bills, last=page['lives']['last'], lives=page['lives'], together=page['together'], hundred=page.get('hundred'),
                 low=say.big(mine['low']), span=mine['span'], money=say.big(s.e['money']), after=after and dict(name=after['name'], bad=say.big(after['bad'])), gap=gap(s, net, r.form), worse=worse(s, r.form, row) if must else None, best=helps(s, r.form, row, page) if must else None, similar=near(r), asked=asked(s), clash=bool(you.ask(s, s.no)), facts=F, changed=r.changed, back=page['back_for'])
+    h = page.get('hundred')
+    if h:                                                        # one count in the whole report, the same as on the page: in how many of the hundred lives the money lasts
+        out.update(ok=h['n'], cash=h['cash'], worse=h['worse'], together=None, best=None, stocks=stocks(s, row, h['cash']+100*s.e['sure']-80), level='green' if h['n'] >= 80 else 'yellow' if h['n'] >= 50 else 'red')
+        for q, o in zip(out['similar']['rows'], h['others']): q['needs'] = o['n']
+    return out
 
 def told(form):
     """The plan in the client's words, only to see what was changed between two tries."""

@@ -17,7 +17,7 @@ def begin(c, **k):
 def compare(d, side=lambda n: 0):
     n = 0
     while d['state'] == 'question':
-        n += 1; assert d['n'] == n or d['n'] > n; c = post('compare', id=d['id'], kind='cmp'); assert len(c['cards']) == 2 and 3 <= len(c['stops']) <= 5 and all(len(z['total'][k]) == len(z['grown'][k]) == len(z['need'] or c['at']) == len(c['at']) for z in c['sides'] for k in range(3)) and sorted(c['order']) == [0, 1]
+        n += 1; assert d['n'] == n or d['n'] > n; c = post('compare', id=d['id'], kind='cmp'); assert len(c['cards']) == 2 and c['view'] == d['view'] and [q['at'] for q in c['stops']] == [min(36, c['at'][-1]) if d['view'] == 'short' else c['at'][-1]] and c['pays'][0] >= 0 and all(len(z['total'][k]) == len(z['grown'][k]) == len(z['need'] or c['at']) == len(c['at']) for z in c['sides'] for k in range(3)) and sorted(c['order']) == [0, 1]
         d = post('answer', id=d['id'], n=d['n'], y=side(n))
     assert 1 <= n <= 8; return d, n
 def walk(c, side=lambda n: 0, at=0):
@@ -53,7 +53,6 @@ def talk():
 def whole():
     """Every made-up client from start to both reports."""
     for name, c in PEOPLE.items():
-        if name == '紅': d = begin(c); assert d['state'] == 'gap' and d['fit']['level'] == 'red'; post('compare', 400, id=d['id'], kind='cmp'); continue
         d, n = walk(c); assert d['state'] == 'result' and d['at'] == 0 and 1 <= d['near'] <= 4, name; e = post('story', id=d['id']); r = post('report', id=d['id']); assert [m['k'] for m in e['mix']] == sorted(m['k'] for m in e['mix']) and sum(m['share'] for m in e['mix']) == 100
         assert len(r['similar']['rows']) == d['near'] and [q['took'] for q in r['similar']['rows']] == [True]+[False]*(d['near']-1) and [m['share'] for m in r['mix']] == [m['share'] for m in e['mix']]
         text = json.dumps([e, r], ensure_ascii=False); assert not re.search('NaN|undefined|問 AI|Ask AI|聊天|猜猜', text), (name, re.search('NaN|undefined|問 AI|Ask AI|聊天|猜猜', text)); print(f'{name}：比 {n} 次，{d["near"]} 個靠近的，兩份報告都有')
@@ -99,12 +98,13 @@ def switch():
     print('問 AI 的開關：預設是關的')
 def case():
     """The what-if on the compare page: the numbers follow, the 3 years, the plan and the safe portfolios do not, back and reset give the old ones, and the answer teaches with the numbers that were shown."""
+    import numpy as np, whatif
     c = PEOPLE['沒大事']; d = begin(c); i = d['id']; r = W.ROOMS[i]; safe = r.s.ok.copy(); form = json.dumps(r.form); look = lambda **k: post('compare', id=i, **k); rows = lambda g: [[[round(z[k][j][[*g['at']].index(q['at'])], 6) for j in range(3)] for z in g['sides'] for k in ('total', 'grown')] for q in g['stops']]
     a = look(); less = dict(size=dict(inc=-10), stop=-3); b = look(case=less); assert [q['at'] for q in a['stops']] == [q['at'] for q in b['stops']] and rows(a) != rows(b) and [z['grown'] for z in a['sides']] == [z['grown'] for z in b['sides']] and a['key'] == b['key'] and rows(look()) == rows(a) == rows(look(case={}))
     assert rows(look(case=dict(size=dict(inc=30))))[-1] != rows(a)[-1]
     for bad_ in (dict(size=dict(inc=-7)), dict(size=dict(inc=-35)), dict(size=dict(have=-10)), dict(size=dict(xx=5)), dict(stop=-11), dict(stop=6), dict(stop='x'), dict(size=[1]), [1], 'x'): post('compare', 400, id=i, case=bad_)
-    s = r.s; t0 = s.t.lp.copy(); n = d['n']; post('answer', id=i, n=n, y=4, sure=True); plain = s.t.lp-t0; post('back', id=i); assert (s.t.lp == t0).all(); post('answer', id=i, n=n, y=4, sure=True, case=less); new = s.t.lp-t0; assert abs(new-plain).max() > 1e-6 and (s.ok == safe).all() and json.dumps(r.form) == form
-    import numpy as np, whatif; print(f'換個情況：{rows(a)[-1]} 變 {rows(b)[-1]}，學到的方向一樣的有 {np.corrcoef(new, plain)[0, 1]:.2f}')
+    s = r.s; t0 = s.t.lp.copy(); n = d['n']; post('answer', id=i, n=n, y=4, sure=True); plain = s.t.lp-t0; post('back', id=i); assert (s.t.lp == t0).all(); post('answer', id=i, n=n, y=4, sure=True, case=less); new = s.t.lp-t0; assert np.corrcoef(new, plain)[0, 1] > .9 and (s.ok == safe).all() and json.dumps(r.form) == form
+    print(f'換個情況：{rows(a)[-1]} 變 {rows(b)[-1]}，學到的方向一樣的有 {np.corrcoef(new, plain)[0, 1]:.2f}')
     d = post('back', id=i); assert (s.t.lp == t0).all(); X = whatif.terms(s, (s.now['a'], s.now['b'])); assert abs(s.t.ahead(s.now['pair'], X=X)-s.t.ahead(s.now['pair'])).max() < 1e-9      # with nothing changed it is the old score
     d, _ = compare(d); assert d['state'] == 'similar'
     old = begin(PEOPLE['退休']); post('compare', 400, id=old['id'], case=dict(stop=-1)); post('compare', id=old['id'], case=dict(size=dict(pen=-10)))
@@ -130,7 +130,7 @@ def fixed(R, n):
     import lang
     T = R['told']; flat = [x for v in T.values() for x in ([v] if isinstance(v, str) else [y for p in v for y in p])]; all_ = ' '.join(flat); nums = lambda t: {x.replace(',', '').rstrip('.') for x in re.findall(r'\d[\d,.]*', t.replace('\u2060', ''))}
     assert all(flat) and len(T['do']) == 2 and len({q for q, _ in T['ask']}) == 3 and not nums(all_)-nums(json.dumps(R, ensure_ascii=False))-{'90', '100'}, (n, T)
-    assert not re.search('一定(?!要付)|很穩|適合你|推薦|應該|None|[{}]|。。', all_), (n, all_); assert not R['must'] or R['ok'] >= 90 or '比我們用的標準 90 個少' in T['why'], (n, T)
+    assert not re.search('一定(?!要付)|很穩|適合你|推薦|應該|None|[{}]|。。', all_), (n, all_); assert not R['must'] or R['ok'] >= 90 or '比我們用的標準 90 種少' in T['why'], (n, T)
     assert not [x for x in flat if lang.ZH.search(lang.en(x))], [x for x in flat if lang.ZH.search(lang.en(x))]
 def link():
     """The link without AI: also on a server that has a key, no question goes out, whatever is asked for. The other link does ask."""

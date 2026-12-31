@@ -5,7 +5,7 @@ ODD = .20; AFTER = 2                                             # clash: the an
 def taken(q, y): return (q['a'], q['b']) if y == 4 else (q['b'], q['a'])      # rows of the table: the side taken, the other one
 def chance(s, y, X=None):
     """How likely this answer was, from what was known before it."""
-    t, q = s.t, s.now; return float(t.p() @ E.three(t.ahead(q['pair'], q['part'], X))[:, y-4])
+    t, q = s.t, s.now; return float(t.p() @ E.three(t.ahead(q['pair'], q['view'], X))[:, y-4])
 def odd(s, y, X=None):
     """True = this answer points the other way than what the answers before it taught. The client is never stopped for it, only the report for the adviser says so."""
     if s.now.get('kind') or y not in (4, 6) or len(s.log) < AFTER or chance(s, y, X) >= ODD: return False

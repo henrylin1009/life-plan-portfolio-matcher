@@ -62,7 +62,7 @@ def clean(d):
     if len(c['avoid']) == 6 or (c['cap'] < 1 and set(range(6))-set(c['avoid']) <= set(E.HIGH)): raise Bad('avoid', '至少要留一類能放的資產')
     c['against'] = 'own' if d.get('against') == 'own' else 'cash'
     now = d.get('now') or None
-    if now is not None and (not isinstance(now, list) or len(now) != 6 or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 100 for v in now) or abs(sum(now)-100) > .01): raise Bad('now', '現在的組合加起來要剛好 100%')
+    if now is not None and (not isinstance(now, list) or len(now) != 6 or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 100 for v in now) or abs(sum(now)-100) > .01): raise Bad('now', '現在的配置加起來要剛好 100%')
     c['now'] = [v/100 for v in now] if now else None
     def rows(kind, most, what):
         v = d.get(kind) or []
@@ -207,7 +207,7 @@ class Session:
         if E._items(c)[0]['line'].any():
             if c['other_use']:
                 own = self.F.copy(); own[:, 11] = own[:, -1]; less = len(E.safety({**self.f, 'table': own}, self.MX)); more = len(self.ok); pay = f'帳戶不夠時，會用別處的錢付。要付的錢，只靠這個帳戶付得完的機會是 {say(w[7])}，加上別處的錢是 {say(f[11])}。'
-                pay += ('如果鎖住，沒有一種組合夠穩' if not less else f'如果鎖住，守得住的只有 {less:,} 種組合')+f'，現在有 {more:,} 種，所以推薦可能跟鎖住時不一樣。' if less < more else ''
+                pay += ('如果鎖住，沒有一種配置夠穩' if not less else f'如果鎖住，守得住的只有 {less:,} 種配置')+f'，現在有 {more:,} 種，所以推薦可能跟鎖住時不一樣。' if less < more else ''
             else: pay = '別處的錢鎖住，不會拿來付支出。付不付得出來，只看這個帳戶。'
         if c['other_ready'] and now: spare = f'急用的 {c["spare_months"]:g} 個月花費，'+('用別處的現金就夠了，這個帳戶不用另外留。' if c['other'] >= now else '別處的現金先抵掉一部分。')
         return dict(money=T.short(c['other']), account=T.short(c['money']), pay=pay, spare=spare, use=c['other_use'], rows=[['壞的一年（10 年約 1 次）', T.year(f[9]), T.year(w[4])], [self.label(0), T.money(np.exp(f[0])), T.money(np.exp(w[5]))], [self.label(1), T.money(np.exp(f[1])), T.money(np.exp(w[6]))]])
@@ -248,11 +248,11 @@ class Session:
         if self.now: return self.now
         if self.done and not self.extra: return None
         t, F, x = self.t, self.V, self.x
-        pair, gain = t.next_question('短期跌' if self.extra else self.log[-1]['why'] if self.log else None, apart=1.25 if self.log else FIRST)      # the first two are far apart, or the furthest there is
-        if pair is None or (t.should_stop(gain, self.c['most']) and not self.extra): self.done = True; self.extra = False; return None
+        pair, view = (None, None) if t.firm(min(self.c['most'], E.MOST_Q)) and not self.extra else t.next_picture(1.25 if self.log else FIRST)      # the first two are far apart, or the furthest there is
+        if pair is None: self.done = True; self.extra = False; return None
         a, b = self.ok[pair[0]], self.ok[pair[1]]; here = pair[1] == t.recommend(); up, down = T.differences(F[a], F[b], x[a], x[b])
         if not up+down: self.done = True; self.extra = False; return None         # nothing the client could see
-        self.now = dict(n=len(self.log)+1, pair=pair, a=int(a), b=int(b), here=bool(here), up=up, down=down, d=x[a]-x[b], text='你要換嗎？', part=False); return self.now
+        self.now = dict(n=len(self.log)+1, pair=pair, a=int(a), b=int(b), here=bool(here), up=up, down=down, d=x[a]-x[b], text='你要換嗎？', view=view); return self.now
     def facts(self, row):
         """Everything the program lets anyone say about one portfolio: short sentences, each with its own number."""
         c = self.e; s = self.story(row); f = self.F[row]; Y = c['years']; out = {}
@@ -266,18 +266,18 @@ class Session:
         b = self.before.pop(); self.t.lp = b.pop('lp'); self.t.asked = b.pop('asked'); self.t.rng.bit_generator.state = b.pop('dice'); self.__dict__.update(b); return True
     def answer(self, y, why=None, X=None):
         """why: only decides what the next question is about. X: see Talk.ahead."""
-        self.save(); q = {**self.now, 'why': why}; self.now = None; self.fell = dict(took=T.mix(self.MX[q['a' if y in (0, 1, 4) else 'b']]), left=T.mix(self.MX[q['b' if y in (0, 1, 4) else 'a']]), sure=y in (0, 3, 4, 6)) if self.extra else self.fell; self.extra = False; self.t.update(q['pair'], y, q['part'], X); self.log.append({**q, 'y': y, 'answer': E.ANSWERS[y], 'new': T.mix(self.MX[q['a']]), 'old': T.mix(self.MX[q['b']])})
+        self.save(); q = {**self.now, 'why': why}; self.now = None; self.fell = dict(took=T.mix(self.MX[q['a' if y in (0, 1, 4) else 'b']]), left=T.mix(self.MX[q['b' if y in (0, 1, 4) else 'a']]), sure=y in (0, 3, 4, 6)) if self.extra else self.fell; self.extra = False; self.t.update(q['pair'], y, q['view'], X); self.log.append({**q, 'y': y, 'answer': E.ANSWERS[y], 'new': T.mix(self.MX[q['a']]), 'old': T.mix(self.MX[q['b']])})
         if q.get('kind'): self.settle(y)
     # ---------- after the comparisons: one of the similar portfolios (alt), a calmer one, or one more comparison
     ROUNDS = 2; MORE = 2                                         # how often "too bumpy" and "one more" can be asked for
-    def put(self, new, now, kind):
+    def put(self, new, now, kind, view='short'):
         """One more comparison between two places in ok, although the questions were over. kind: calm = too bumpy, more = the client wants one more."""
         a, b = int(self.ok[new]), int(self.ok[now]); up, down = T.differences(self.V[a], self.V[b], self.x[a], self.x[b]); self.save(); self.done = True
-        self.now = dict(n=len(self.log)+1, pair=(int(new), int(now)), a=a, b=b, here=True, up=up, down=down, d=self.x[a]-self.x[b], text='你要換嗎？', part=False, kind=kind, was=self.shown())
+        self.now = dict(n=len(self.log)+1, pair=(int(new), int(now)), a=a, b=b, here=True, up=up, down=down, d=self.x[a]-self.x[b], text='你要換嗎？', view=view, kind=kind, was=self.shown())
     def one_more(self):
-        """The pair for one more comparison, or None when there is nothing left that would tell anything."""
+        """The pair and the kind of picture for one more comparison, or None when there is nothing left that would tell anything."""
         if self.more >= self.MORE: return None
-        way = self.t.rng.bit_generator.state; pair, _ = self.t.next_question(apart=1.25); self.t.rng.bit_generator.state = way; return pair
+        way = self.t.rng.bit_generator.state; pair, view = self.t.next_picture(); self.t.rng.bit_generator.state = way; return pair and (pair, view)
     def settle(self, y):
         """After a comparison that was asked for: the portfolio is worked out again. Somebody who found it too bumpy never gets a bumpier one than the one just taken; after the last round it is the one taken."""
         q = self.log[-1]; kind = q.get('kind'); F = self.F[self.ok, 8]; new, now = q['pair']; got = new if y == 4 else now; self.alt = None; self.who = False      # the list is made again
@@ -445,4 +445,4 @@ class Session:
         lose = max(range(4), key=lambda k: best[:, k].max()-x[k] if self.V[ok, k].any() else -9); top, mine = T.show(lose, self.V[ok[best[:, lose].argmax()]]), T.show(lose, D)
         numbers = [[self.label(k), T.show(k, D), self.note(k, f, w)] for k in range(4) if k != 2 or E.has_need(c)]+[list(h[:3]) for h in self.held(f) if h[4]['year'] < c['years']]+([[f'第 {c["years"]} 年底，達到目標的機會', pct(f[2]), None]] if c['goal'] else [])+self.bad_years(f)+[['一路上可能的大跌', pct(-f[3]), self.part(-f[3])] if c.get('against') == 'own' else ['途中最慘的時候，比全放現金', f'{"少" if f[14] < 0 else "多"} {abs(f[14])*100:.0f}%', '20 次有 1 次更差']]+([['可以少的花費，一般付得出', cut['usual'], f'有 {cut["chance"]} 的機會要先減']] if cut else [])
         return dict(weights=[float(v) for v in w], mix=T.mix(w), funds=T.funds(w), numbers=numbers, needs=([dict(text='一定要付的錢'+('和要保有的錢，全部都夠' if E.points(c, True) else '，全部付得出來')+'的機會'+('（算上別處的錢）' if c.get('other_use') else ''), must=True, chance=T.chance(f[11]))] if E._items(c)[0]['line'].any() else [])+[dict(text=f'第 {n["year"]} 年有 {T.short(n["amount"])}的機會', must=n['must'], chance=T.chance(p), keep=True) for *_, p, n in self.held(f)]+[dict(text=T.need({**d, 'amount': float(f'{d["amount"]:.3g}')}), must=False, chance=d['both']) for d in self.dreams(w)],
-                    fee=f'{fee*100:.2f}%', fee_money=f'{c["money"]*fee:,.0f} 元', gave_up=f'{self.label(lose)}：最好的組合是 {top}，這個是 {mine}' if top != mine else None)
+                    fee=f'{fee*100:.2f}%', fee_money=f'{c["money"]*fee:,.0f} 元', gave_up=f'{self.label(lose)}：最好的配置是 {top}，這個是 {mine}' if top != mine else None)
